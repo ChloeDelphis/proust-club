@@ -115,9 +115,10 @@
 .drawerTitle {
   flex: 1;
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-brand);
   font-size: var(--text-lg);
-  font-weight: 500;
+  font-style: normal;
+  font-weight: 400;
   white-space: nowrap;
 }
 

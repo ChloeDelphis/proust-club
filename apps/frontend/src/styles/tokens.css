@@ -98,7 +98,6 @@
 
   /* Typography — font families for display titles, the brand, reading text,
      and interface chrome. */
-  --font-display: 'Fraunces', Georgia, serif;
   --font-brand: 'EB Garamond', Georgia, serif;
   --font-frieze: 'Noto Serif Display', Georgia, serif;
   --font-reading: 'Source Serif 4', Georgia, serif;
