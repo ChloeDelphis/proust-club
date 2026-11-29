@@ -104,7 +104,7 @@
   padding: var(--space-2-5);
   border: none;
   border-radius: var(--radius-md);
-  background: var(--color-surface-inverse);
+  background: var(--color-accent);
   color: var(--color-text-on-accent);
   cursor: pointer;
   font-size: var(--text-md);
