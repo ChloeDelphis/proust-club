@@ -2,7 +2,7 @@
 
 ## Decision
 
-Run CodeQL from the versioned `.github/workflows/codeql.yml` workflow for `java-kotlin` and `javascript-typescript`, using `build-mode: none` and the default query suite. The workflow publishes code-scanning results to GitHub; branch protection is configured separately from the workflow.
+Run CodeQL from the versioned `.github/workflows/codeql.yml` workflow for Java and JavaScript/TypeScript, using `build-mode: none` and the default query suite. The workflow publishes code-scanning results to GitHub; branch protection is configured separately from the workflow.
 
 ## Context and rationale
 

@@ -10,7 +10,7 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Component;
 
 // Shared by every controller that authenticates programmatically instead of going through
-// Spring Security's filter-based login flow (see ADR-002) — each needs the exact same manual
+// Spring Security's filter-based login flow — each needs the exact same manual
 // replay of what that flow normally does for free (session id rotation, CSRF rotation, session
 // registration; see SecurityConfig.sessionAuthenticationStrategy()).
 @Component

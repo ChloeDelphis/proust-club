@@ -1,6 +1,6 @@
 name: CodeQL
 
-# No paths: filter — deliberate, see "Trigger" in ADR-014 for the reasoning.
+# No paths filter: run on every PR, including documentation-only changes.
 on:
   pull_request:
     branches: [master]
@@ -33,10 +33,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # "java-kotlin" is CodeQL's language name for Java too — this backend is pure Java.
-          - language: java-kotlin
-            # build-mode: none, deliberately not manual/autobuild — see "Build mode for
-            # java-kotlin" in ADR-014 for the reasoning and the documented fallback trigger.
+          # This backend is Java-only; `java` is CodeQL's supported Java alias.
+          - language: java
+            # CodeQL extracts Java without a build; backend CI separately runs Gradle.
             build-mode: none
           - language: javascript-typescript
             build-mode: none
@@ -49,8 +48,7 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
-          # No `queries:` override — default suite kept deliberately, see "Query suite"
-          # in ADR-014 before adding security-extended.
+          # Keep the default query suite until current alerts have been triaged.
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@cdf488f595d80d6e07e03d4674febd5ab45fa938 # v4.37.9

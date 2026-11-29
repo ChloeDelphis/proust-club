@@ -19,8 +19,8 @@ public class AuthUserDetailsService implements UserDetailsService {
     }
 
     // The "username" parameter here is the login credential — an email under this project's
-    // model (see ADR-013), despite the interface's naming. Never logged with the raw value: our
-    // own exception message stays generic on purpose (see docs/architecture/ADR-013 for why —
+    // model, despite the interface's naming. Never logged with the raw value: our
+    // own exception message stays generic on purpose —
     // Spring Security's own AbstractUserDetailsAuthenticationProvider separately logs the raw
     // value at DEBUG, a framework behavior we can't change, only avoid triggering by keeping that
     // logger below DEBUG in every environment).

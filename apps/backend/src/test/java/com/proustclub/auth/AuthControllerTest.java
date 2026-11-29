@@ -397,7 +397,7 @@ class AuthControllerTest {
     }
 
     // Structural anti-enumeration guard, deliberately not a wall-clock timing test (noisy, flaky
-    // either direction) — see ADR-013. Proves findByEmail() is reached exactly once in both cases,
+    // either direction). Proves findByEmail() is reached exactly once in both cases,
     // exclusively through AuthUserDetailsService via AuthenticationManager: no manual pre-lookup
     // in AuthController/AuthService could ever short-circuit DaoAuthenticationProvider's own
     // timing-attack mitigation for an unknown email.

@@ -33,7 +33,7 @@ jobs:
           # This step runs a real `pnpm install` internally. apps/frontend/.pnpmfile.mjs blocks
           # any pnpm add/update/install/remove that isn't marked this way — CI trusts the
           # already-committed, already-reviewed lockfile rather than re-running check:supply-chain
-          # here (see docs/features/supply-chain-check.md and ADR-008). Scoped to this step only —
+          # here (see docs/features/supply-chain-check.md). Scoped to this step only —
           # no later step in this job needs it, and scoping narrowly means a step added later that
           # does invoke pnpm add/update/install/remove doesn't silently inherit the bypass.
           PROUST_SAFE_PNPM: "1"
