@@ -33,7 +33,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Keep this identifier stable; CodeQL uses it as part of the analysis category.
+          # This backend is Java-only; `java` is CodeQL's supported Java alias.
           - language: java
             # CodeQL extracts Java without a build; backend CI separately runs Gradle.
             build-mode: none
