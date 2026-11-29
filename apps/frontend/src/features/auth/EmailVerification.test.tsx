@@ -72,6 +72,19 @@ describe('email verification reminders', () => {
       .toBeInTheDocument()
   })
 
+  it('resends the confirmation email when the snackbar action is clicked', async () => {
+    vi.mocked(authApi.getCurrentUser).mockResolvedValue(mockUser)
+    vi.mocked(authApi.resendEmailConfirmation).mockResolvedValue(undefined)
+    const user = userEvent.setup()
+
+    render(<EmailVerificationReminder isVisible />, { wrapper })
+
+    await user.click(await screen.findByRole('button', { name: 'Renvoyer le lien de confirmation' }))
+
+    expect(authApi.resendEmailConfirmation).toHaveBeenCalled()
+    expect(await screen.findByText('Email de confirmation renvoyé.')).toBeInTheDocument()
+  })
+
   it('does not show a reminder when there is no unverified account', async () => {
     vi.mocked(authApi.getCurrentUser).mockResolvedValue({ ...mockUser, emailVerified: true })
 
