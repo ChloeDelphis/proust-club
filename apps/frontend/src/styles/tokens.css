@@ -12,8 +12,6 @@
 
   /* Blushes and pale roses */
   --blush-1: #fbf5f8;
-  --blush-2: #faf1f2;
-  --blush-3: #f8efed;
   --blush-4: #f4e9ef;
   --blush-5: #f2e6ea;
   --blush-6: #f0e4e7;
@@ -27,10 +25,8 @@
   --mauve-1: #b280a0;
   --mauve-2: #aa8193;
   --mauve-3: #947581;
-  --mauve-4: #7e656d;
   --mauve-5: #78616e;
   --plum-1: #6e3c54;
-  --plum-2: #6b3852;
   --plum-3: #542b41;
   --plum-4: #3a2430;
 
@@ -58,7 +54,7 @@
 
   /* Semantic tokens: each UI role points to a named color above. */
   --color-text: var(--plum-4);
-  --color-text-muted: var(--mauve-4);
+  --color-text-muted: var(--mauve-5);
   --color-text-quiet: color-mix(
     in srgb,
     var(--color-text-muted) 55%,
@@ -67,7 +63,7 @@
   --color-text-subtle: color-mix(
     in srgb,
     var(--plum-4) 70%,
-    var(--mauve-4) 30%
+    var(--mauve-5) 30%
   );
   --color-text-on-accent: var(--white);
 
@@ -81,21 +77,21 @@
 
   --color-border: var(--sand);
   --color-border-soft: var(--blush-7);
-  --color-border-strong: var(--mauve-4);
+  --color-border-strong: var(--mauve-5);
   --color-frieze: var(--rose-4);
   --color-result-border: var(--mauve-2);
-  --color-frieze-hover-bg: var(--blush-3);
-  --color-frieze-hover-text: var(--mauve-3);
+  --color-interactive-highlight-bg: var(--blush-1);
+  --color-interactive-highlight-fg: var(--mauve-3);
 
   --color-accent: var(--plum-1);
   --color-accent-hover: var(--plum-3);
-  --color-accent-quiet: var(--plum-2);
+  --color-accent-quiet: var(--plum-1);
 
   --color-highlight-bg: var(--apricot);
   --color-notification: var(--ochre);
 
   --color-danger-text: var(--wine-1);
-  --color-danger-bg: var(--blush-2);
+  --color-danger-bg: var(--blush-1);
   --color-danger-border: var(--rose-1);
   --color-danger-accent: var(--brick);
   --color-danger-muted: var(--wine-2);

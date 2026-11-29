@@ -107,7 +107,7 @@
 }
 
 .promptButtonSecondary:hover {
-  background: var(--color-frieze-hover-bg);
+  background: var(--color-interactive-highlight-bg);
 }
 
 .closeButton:focus-visible,

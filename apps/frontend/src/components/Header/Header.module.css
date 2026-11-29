@@ -345,8 +345,8 @@
 }
 
 .menuItem[data-highlighted] {
-  color: var(--color-frieze-hover-text);
-  background: var(--color-frieze-hover-bg);
+  color: var(--color-interactive-highlight-fg);
+  background: var(--color-interactive-highlight-bg);
   outline: none;
 }
 
