@@ -169,7 +169,7 @@ class AuthServiceTest {
         // The whole point of delegating straight to AuthenticationManager is that resolution
         // happens exclusively inside AuthUserDetailsService, reached through it — never as a
         // manual pre-check here, which would bypass DaoAuthenticationProvider's timing-attack
-        // mitigation for an unknown email (see ADR-013). This guards against that regression
+        // mitigation for an unknown email. This guards against that regression
         // creeping back in, independently of the structural integration test on AuthController.
         when(authenticationManager.authenticate(any()))
                 .thenThrow(new BadCredentialsException("Bad credentials"));

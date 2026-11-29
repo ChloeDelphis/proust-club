@@ -147,7 +147,7 @@ class PasswordResetControllerTest {
     // This path builds its Authentication directly (see PasswordResetController.confirmReset())
     // instead of going through AuthenticationManager/ProviderManager, so nothing calls
     // eraseCredentials() automatically — verifies the manual call actually happened, not just that
-    // it compiles (see ADR-013).
+    // it compiles.
     @Test
     void confirmResetErasesThePasswordHashFromTheSessionPrincipal() throws Exception {
         register("erasehash", "erasehash@example.com", "old-password-long-enough");

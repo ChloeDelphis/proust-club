@@ -132,7 +132,7 @@ public class AuthService {
     // remember to apply it themselves. Deliberately does NOT do a manual findByEmail() lookup of
     // its own — resolution happens entirely inside AuthUserDetailsService, reached through
     // AuthenticationManager, so an unknown email pays the exact same DaoAuthenticationProvider
-    // timing-attack mitigation as a wrong password (see ADR-013).
+    // timing-attack mitigation as a wrong password.
     @Transactional(readOnly = true)
     public Authentication reauthenticate(String email, String password) {
         var normalizedEmail = EmailNormalizer.normalize(email);

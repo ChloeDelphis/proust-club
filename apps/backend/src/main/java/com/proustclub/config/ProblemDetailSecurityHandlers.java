@@ -18,8 +18,8 @@ import java.io.IOException;
 import java.net.URI;
 
 // Spring Security's filter chain sits in front of Spring MVC, so exceptions/events it raises
-// (unauthenticated access, CSRF rejection, a session found expired by ConcurrentSessionFilter —
-// see ADR-010) never reach DispatcherServlet's exception resolvers — the default handlers write
+// (unauthenticated access, CSRF rejection, a session found expired by ConcurrentSessionFilter)
+// never reach DispatcherServlet's exception resolvers — the default handlers write
 // either a bare status or, for the session case, a 200 with a plain-text body. This class makes
 // all three produce the same ProblemDetail contract as the rest of the API.
 @Component

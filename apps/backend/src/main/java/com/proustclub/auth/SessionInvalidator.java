@@ -6,8 +6,7 @@ import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.stereotype.Component;
 
 // Shared by every flow that must invalidate a user's other active sessions while keeping the
-// one just established or still in use (password reset confirmation, password change) — see
-// docs/architecture/ADR-010-session-invalidation.md and ADR-013 (session identity).
+// one just established or still in use (password reset confirmation, password change).
 @Component
 public class SessionInvalidator {
 

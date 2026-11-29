@@ -1,8 +1,8 @@
 .root {
-  --timeline-bg: #fbf5f8;
-  --timeline-bookmark-bg: #F4E9EF;
-  --timeline-title-hover-bg: color-mix(in srgb, var(--timeline-bg) 95%, var(--color-frieze-hover-text));
-  --timeline-bookmark-hover-bg: color-mix(in srgb, var(--timeline-bookmark-bg) 95%, var(--color-frieze-hover-text));
+  --timeline-bg: var(--color-timeline-background);
+  --timeline-bookmark-bg: var(--color-timeline-bookmark-background);
+  --timeline-title-hover-bg: color-mix(in srgb, var(--timeline-bg) 95%, var(--color-interactive-highlight-fg));
+  --timeline-bookmark-hover-bg: color-mix(in srgb, var(--timeline-bookmark-bg) 95%, var(--color-interactive-highlight-fg));
   margin-bottom: var(--space-6);
   position: sticky;
   top: 0;
@@ -305,7 +305,7 @@
 
 .searchMatch:hover,
 .searchMatch:focus-visible {
-  fill: var(--color-frieze-hover-text);
+  fill: var(--color-interactive-highlight-fg);
 }
 
 .searchCountBadge {

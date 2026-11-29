@@ -5,104 +5,126 @@
  */
 
 :root {
-  /* Raw palette — not consumed directly by components, only by the semantic
-     tokens below. Keeps renaming/retheming (e.g. a future dark mode) from
-     requiring a search-and-replace across every component. Values are the
-     "Club joyeux" (direction B) palette. */
-  --palette-bg: #ffffff;
-  --palette-surface: #fffaf2;
-  --palette-result-card: #fff;
-  --palette-selection-bg: #F2E6EA;
-  --palette-text-selection: #D8B6C6;
-  --palette-ink: #3a2430;
-  /* Darkened ~15% from the source artifact's #8A7078 — the original value measured
-     4.05:1/4.33:1 against the page/surface backgrounds (real WCAG relative-luminance
-     calculation), below the 4.5:1 AA threshold for normal-size text. This value
-     clears it (5.17:1/5.09:1) while staying close to the original hue/tone. */
-  --palette-ink-soft: #7e656d;
-  --palette-signature: #6e3c54;
-  --palette-signature-hover: #542b41;
-  --palette-accent-coral: #e78c6b;
-  --palette-accent-lavender: #d5d0ef;
-  --palette-accent-highlight: #F7E8D4;
-  --palette-notification: #BC874F;
-  --palette-rule: #f3dec4;
-  --palette-border-soft: #e6dce1;
-  --palette-accent-quiet: #6b3852;
-  --palette-frieze: #C9AFB5;
-  --palette-result-border: #AA8193;
-  --palette-frieze-hover-bg: #F8EFED;
-  --palette-frieze-hover-text: #947581;
-  --palette-on-signature: #fff;
-  --palette-danger: var(--palette-danger-modal);
-  --palette-danger-bg: #faf1f2;
-  --palette-danger-border: #e5c8ce;
-  --palette-danger-accent: #b3423f;
-  --palette-danger-muted: #a33d48;
-  --palette-danger-modal: #a34b57;
-  --palette-danger-modal-hover: #80323f;
-  --palette-danger-modal-disabled: #f0e4e7;
-  --palette-modal-secondary: #78616e;
-  --palette-success: #2f6b45;
+  /* Color names are grouped by proximity; the tag palette is grouped by index below.
+     Numbered variants help compare shades but do not form a universal intensity scale. */
+  --white: #fff;
+  --black: #000;
 
-  /* Semantic tokens */
-  --color-text: var(--palette-ink);
-  --color-text-muted: var(--palette-ink-soft);
-  --color-text-quiet: color-mix(in srgb, var(--color-text-muted) 55%, var(--color-surface));
-  /* No second ink tone in the direction B palette — blended from the two
-     that exist rather than inventing an unsourced third hex. */
-  --color-text-subtle: color-mix(in srgb, var(--palette-ink) 70%, var(--palette-ink-soft) 30%);
-  --color-text-on-accent: var(--palette-on-signature);
+  /* Blushes and pale roses */
+  --blush-1: #fbf5f8;
+  --blush-2: #f2e6ea;
+  --blush-3: #e6dce1;
+  --rose-1: #e5c8ce;
+  --rose-2: #c9afb5;
 
-  /* Page background — distinct from --color-surface (cards/popups/inputs
-     sit a shade lighter on top of it). No component consumed a page-level
-     background token before this; the page previously relied on the
-     browser's default white. */
-  --color-page-bg: var(--palette-bg);
+  /* Mauves into plum */
+  --mauve-1: #aa8193;
+  --mauve-2: #947581;
+  --mauve-3: #78616e;
+  --plum-1: #6e3c54;
+  --plum-2: #542b41;
+  --plum-3: #3a2430;
 
-  --color-surface: var(--palette-surface);
-  --color-result-card: var(--palette-result-card);
-  --color-selection-bg: var(--palette-selection-bg);
-  --color-text-selection-bg: var(--palette-text-selection);
-  /* No distinct "subtle surface" tone in direction B either — reuses the
-     rule color, which already plays a similar "lightly demarcated" role. */
-  --color-surface-subtle: var(--palette-rule);
-  --color-surface-inverse: var(--palette-ink);
+  /* Sand, apricot, orange and yellow */
+  --sand: #f3dec4;
+  --apricot: #f7e8d4;
+  --ochre: #bc874f;
 
-  --color-border: var(--palette-rule);
-  --color-border-soft: var(--palette-border-soft);
-  --color-border-strong: var(--palette-ink-soft);
-  --color-frieze: var(--palette-frieze);
-  --color-result-border: var(--palette-result-border);
-  --color-frieze-hover-bg: var(--palette-frieze-hover-bg);
-  --color-frieze-hover-text: var(--palette-frieze-hover-text);
+  /* Greens */
+  --forest: #2f6b45;
 
-  --color-accent: var(--palette-signature);
-  --color-accent-hover: var(--palette-signature-hover);
-  --color-accent-quiet: var(--palette-accent-quiet);
+  /* Error reds */
+  --brick: #b3423f;
+  --wine-1: #a34b57;
+  --wine-2: #80323f;
 
-  /* Pale apricot highlight used for search matches and selected controls. */
-  --color-highlight-bg: var(--palette-accent-highlight);
-  --color-notification: var(--palette-notification);
+  /* Tag colors */
+  --tag-coral: #e78c6b;
+  --tag-lavender-1: #d5d0ef;
+  --tag-mint: #bfdcce;
+  --tag-gold: #f0c24b;
+  --tag-rose: #e8a7b7;
+  --tag-blue: #a8c9e0;
+  --tag-mauve: #b280a0;
+  --tag-sage: #a8cc8c;
+  --tag-peach: #f3b88a;
+  --tag-lavender-2: #a89bd4;
 
-  --color-danger-text: var(--palette-danger);
-  --color-danger-bg: var(--palette-danger-bg);
-  --color-danger-border: var(--palette-danger-border);
-  --color-danger-accent: var(--palette-danger-accent);
-  --color-danger-muted: var(--palette-danger-muted);
-  --color-danger-modal: var(--palette-danger-modal);
-  --color-danger-modal-hover: var(--palette-danger-modal-hover);
-  --color-danger-modal-disabled: var(--palette-danger-modal-disabled);
-  --color-modal-secondary: var(--palette-modal-secondary);
-  --color-success: var(--palette-success);
+  /* Semantic tokens: each UI role points to a named color above. */
+  --color-text: var(--plum-3);
+  --color-text-muted: var(--mauve-3);
+  --color-text-subtle: color-mix(
+    in srgb,
+    var(--plum-3) 70%,
+    var(--mauve-3) 30%
+  );
+  --color-text-on-accent: var(--white);
+
+  --color-page-bg: var(--white);
+  --color-surface: var(--white);
+  --color-result-card: color-mix(in srgb, var(--blush-1) 50%, var(--white));
+  --color-selection-bg: var(--blush-2);
+  --color-text-selection-bg: var(--blush-2);
+  --color-surface-subtle: var(--sand);
+  --color-surface-inverse: var(--plum-3);
+
+  --color-border: var(--sand);
+  --color-border-soft: var(--blush-3);
+  --color-border-strong: var(--mauve-3);
+  --color-frieze: var(--rose-2);
+  --color-result-border: var(--mauve-1);
+  --color-interactive-highlight-bg: var(--blush-1);
+  --color-interactive-highlight-fg: var(--mauve-2);
+
+  --color-accent: var(--plum-1);
+  --color-accent-hover: var(--plum-2);
+  --color-accent-quiet: var(--plum-1);
+
+  --color-highlight-bg: var(--apricot);
+  --color-notification: var(--ochre);
+
+  --color-danger-text: var(--wine-1);
+  --color-danger-bg: var(--blush-1);
+  --color-danger-border: var(--rose-1);
+  --color-danger-accent: var(--brick);
+  --color-danger-muted: var(--wine-1);
+  --color-danger-modal: var(--wine-1);
+  --color-danger-modal-hover: var(--wine-2);
+  --color-danger-modal-disabled: var(--blush-2);
+  --color-modal-secondary: var(--mauve-3);
+  --color-success: var(--forest);
+
+  --color-timeline-background: var(--blush-1);
+  --color-timeline-bookmark-background: var(--blush-2);
+  --color-detail-modal-backdrop: color-mix(
+    in srgb,
+    var(--black) 40%,
+    transparent
+  );
+  --color-tag-picker-backdrop: color-mix(
+    in srgb,
+    var(--black) 35%,
+    transparent
+  );
+
+  /* Tag color slots — aligned with backend Tag.colorIndex (0–9). */
+  --color-tag-1: var(--tag-coral);
+  --color-tag-2: var(--tag-lavender-1);
+  --color-tag-3: var(--tag-mint);
+  --color-tag-4: var(--tag-gold);
+  --color-tag-5: var(--tag-rose);
+  --color-tag-6: var(--tag-blue);
+  --color-tag-7: var(--tag-mauve);
+  --color-tag-8: var(--tag-sage);
+  --color-tag-9: var(--tag-peach);
+  --color-tag-10: var(--tag-lavender-2);
 
   /* Typography — font families for display titles, the brand, reading text,
      and interface chrome. */
-  --font-display: 'Fraunces', Georgia, serif;
-  --font-brand: 'EB Garamond', Georgia, serif;
-  --font-frieze: 'Noto Serif Display', Georgia, serif;
-  --font-reading: 'Source Serif 4', Georgia, serif;
-  --font-ui: 'DM Sans', system-ui, sans-serif;
+  --font-brand: "EB Garamond", Georgia, serif;
+  --font-frieze: "Noto Serif Display", Georgia, serif;
+  --font-reading: "Source Serif 4", Georgia, serif;
+  --font-ui: "DM Sans", system-ui, sans-serif;
 
   /* Typography — type scale. Each step has a visible role-sized jump, from
      compact metadata and controls to reading text and prominent titles. */
@@ -158,18 +180,14 @@
   /* Shared resting border and divider thickness */
   --border-width: 1px;
 
-  /* Elevation (box-shadow). The two near-identical "large overlay" shadows
-     (8px/30px and 8px/24px, same offset, blur within 25% of each other, same
-     alpha) were consolidated into one --shadow-lg — full-screen modal/popup
-     overlays only. A third, previously-distinct shadow (4px/16px/0.25, on a
-     small floating action button) has a different offset, not just a
-     rounding difference, so it maps to --shadow-sm (same 4px offset) rather
-     than --shadow-lg, despite the slightly lower blur/alpha. */
-  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.2);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.25);
-  --shadow-modal-soft: 0 8px 28px color-mix(in srgb, var(--color-text) 10%, transparent);
+  /* Elevation */
+  --shadow-sm: 0 4px 12px color-mix(in srgb, var(--black) 20%, transparent);
+  --shadow-lg: 0 8px 24px color-mix(in srgb, var(--black) 25%, transparent);
+  --shadow-modal-soft: 0 8px 28px
+    color-mix(in srgb, var(--color-text) 10%, transparent);
   /* Mirrors --color-accent at ~15% opacity. */
-  --shadow-focus-ring: 0 0 0 2px color-mix(in srgb, var(--palette-signature) 15%, transparent);
+  --shadow-focus-ring: 0 0 0 2px
+    color-mix(in srgb, var(--color-accent) 15%, transparent);
 
   /* Popovers must sit above sticky page chrome (e.g. TimelineBar's frieze, z-index 10),
      while modal layers remain above both. */
@@ -188,7 +206,9 @@
 /* Shared entrance keyframes for backdrop+popup overlays (QuoteDetailModal,
    TagPickerPopup) — defined once here rather than duplicated per modal. */
 @keyframes backdrop-in {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }
 
 @keyframes modal-in {

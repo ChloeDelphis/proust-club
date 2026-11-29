@@ -52,12 +52,12 @@ public class PasswordChangeController {
     public void changePassword(@Valid @RequestBody PasswordChangeRequest request, Authentication authentication, HttpServletRequest httpRequest) {
         // The real, already-registered principal for this very session — needed as-is by
         // changePassword() below (SessionInvalidator takes a real principal, never just a UUID
-        // used as a fabricated lookup key, see ADR-013).
+        // used as a fabricated lookup key).
         var principal = currentUser.resolvePrincipal(authentication);
         rateLimiter.checkPasswordChangeByAccount(principal.getUserId());
         var currentSessionId = httpRequest.getSession(false).getId();
         // authentication.getName() is the email — exactly what AuthService.reauthenticate() needs
-        // to feed back into AuthenticationManager (see ADR-013).
+        // to feed back into AuthenticationManager.
         try {
             service.verifyCurrentPassword(authentication.getName(), request.currentPassword());
         } catch (ApiException e) {

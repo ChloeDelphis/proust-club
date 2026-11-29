@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-// Replaces org.springframework.security.core.userdetails.User as the session principal (see
-// ADR-013). getUsername() returns the login credential (the normalized email — UserDetails'
+// Replaces org.springframework.security.core.userdetails.User as the session principal.
+// getUsername() returns the login credential (the normalized email — UserDetails'
 // contract is "the username used to authenticate", which Spring accepts being an email; it is
 // not required to be the app's public username), never the app's username field — callers that
 // need the stable identity or the public display name use getUserId()/getDisplayUsername()

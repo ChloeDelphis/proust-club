@@ -92,6 +92,20 @@
   box-shadow: var(--shadow-focus-ring);
 }
 
+.input:is(:autofill, :-webkit-autofill) {
+  -webkit-text-fill-color: var(--color-text);
+  caret-color: var(--color-text);
+  box-shadow: 0 0 0 1000px var(--color-page-bg) inset;
+}
+
+.input:is(:autofill, :-webkit-autofill):focus {
+  box-shadow: var(--shadow-focus-ring), 0 0 0 1000px var(--color-page-bg) inset;
+}
+
+.passwordInput:is(:autofill, :-webkit-autofill):focus {
+  box-shadow: 0 0 0 1000px var(--color-page-bg) inset;
+}
+
 .passwordControl {
   display: flex;
   align-items: center;

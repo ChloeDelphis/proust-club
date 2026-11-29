@@ -8,21 +8,12 @@
 .title {
   margin: 0 0 var(--space-6);
   color: var(--color-text);
-  font-family: var(--font-display);
+  font-family: var(--font-brand);
   font-size: var(--text-2xl);
-  font-style: italic;
-  font-weight: 500;
+  font-style: normal;
+  font-weight: 400;
   line-height: var(--line-height-tight);
   text-align: center;
-}
-
-.title::after {
-  display: block;
-  width: 4rem;
-  height: var(--border-width);
-  margin: var(--space-4) auto 0;
-  background: var(--color-border-soft);
-  content: '';
 }
 
 .section + .section {
@@ -80,7 +71,7 @@
 
 .emailVerificationCooldown {
   margin: var(--space-2) 0 0;
-  color: var(--color-text-muted);
+  color: var(--color-accent);
   font-family: var(--font-ui);
   font-size: var(--text-xs);
   line-height: var(--line-height-normal);
@@ -233,7 +224,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--color-danger-muted);
+  color: var(--color-danger-accent);
   font: 500 var(--text-sm) / var(--line-height-normal) var(--font-ui);
   text-align: left;
   cursor: pointer;

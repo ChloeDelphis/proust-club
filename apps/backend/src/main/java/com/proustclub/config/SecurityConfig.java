@@ -74,7 +74,7 @@ public class SecurityConfig {
                 .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
                 // Same ProblemDetail contract for both: Spring Security's filter chain runs before
                 // DispatcherServlet, so neither exception ever reaches Spring MVC's own resolvers
-                // (see ADR-004 / docs/features/error-handling.md for why both need this explicit wiring).
+                // (see docs/features/error-handling.md for why both need this explicit wiring).
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(securityHandlers)
                         .accessDeniedHandler(securityHandlers)
@@ -87,7 +87,7 @@ public class SecurityConfig {
                 // No cap on concurrent sessions (-1) — this isn't about limiting how many devices
                 // can be logged in at once. It only wires up ConcurrentSessionFilter, which is what
                 // actually enforces a session that PasswordResetService marks expired via
-                // SessionRegistry (see ADR-010): the filter checks the registry on every request and
+                // SessionRegistry: the filter checks the registry on every request and
                 // invalidates a session found expired there, on that session's next request.
                 .sessionManagement(session -> session
                         .sessionConcurrency(concurrency -> concurrency
@@ -104,8 +104,8 @@ public class SecurityConfig {
     }
 
     // Backing store for "all sessions of this user" lookups (see PasswordResetService). In-memory,
-    // which is enough for a single backend instance — see docs/architecture/ADR-010 for why this
-    // (rather than Spring Session + Redis) was chosen, and what it does not guarantee.
+    // which is enough for a single backend instance. It does not coordinate sessions across
+    // multiple backend instances, unlike a distributed store such as Spring Session + Redis.
     @Bean
     SessionRegistry sessionRegistry() {
         return new SessionRegistryImpl();
@@ -144,7 +144,7 @@ public class SecurityConfig {
         return CookieCsrfTokenRepository.withHttpOnlyFalse();
     }
 
-    // Our login/register controller authenticates programmatically (see ADR-002) instead of
+    // Our login/register controller authenticates programmatically instead of
     // going through Spring Security's filter-based login flow (UsernamePasswordAuthenticationFilter).
     // That flow is what normally runs this exact composite strategy on successful authentication —
     // rotating the session id (fixation protection) AND deleting the pre-auth CSRF token

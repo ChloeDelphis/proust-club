@@ -83,7 +83,7 @@ public class RateLimiter {
 
     // Keyed by the stable userId, not the login credential — these two actions are already
     // authenticated (the account is already resolved, unlike login/password-reset), so there's no
-    // reason to depend on authentication.getName() (the email) for identity here. See ADR-013.
+    // reason to depend on authentication.getName() (the email) for identity here.
     public void checkPasswordChangeByAccount(UUID userId) {
         check(passwordChangeByAccount, userId.toString(), "password-change", "account");
     }

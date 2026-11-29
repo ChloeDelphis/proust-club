@@ -1,7 +1,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--color-detail-modal-backdrop);
   /* Above TimelineBar's sticky frieze (z-index: 10) — without this, the frieze's own stacking
      layer paints over the popup since both are positioned but only the frieze had an explicit
      z-index. */
@@ -22,7 +22,7 @@
   min-height: min(38rem, calc(100vh - var(--space-8)));
   overflow: hidden;
   padding: var(--space-12) var(--space-8) var(--space-8);
-  background: var(--color-result-card);
+  background: var(--color-surface);
   border: var(--border-width) solid var(--color-frieze);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);

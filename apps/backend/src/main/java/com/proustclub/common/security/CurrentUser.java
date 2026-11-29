@@ -8,7 +8,7 @@ import java.util.UUID;
 @Component
 public class CurrentUser {
 
-    // The session principal carries the stable identity directly (see ProustClubPrincipal, ADR-013)
+    // The session principal carries the stable identity directly (see ProustClubPrincipal)
     // — no DB round-trip needed. Other feature packages that need the owning user's UUID resolve
     // it through here.
     public UUID resolveUuid(Authentication authentication) {

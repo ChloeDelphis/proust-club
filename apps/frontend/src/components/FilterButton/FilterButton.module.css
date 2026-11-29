@@ -49,11 +49,6 @@
   transition: opacity var(--motion-duration-hover) var(--motion-ease-standard);
 }
 
-.list:hover {
-  background: var(--color-frieze-hover-bg);
-  color: var(--color-text);
-}
-
 .pill.isActive {
   background: var(--color-accent);
   border-color: var(--color-accent);

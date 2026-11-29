@@ -1,6 +1,6 @@
 # Admin console
 
-The private admin console gives the operator a compact view of account and saved-content totals, a 30-day registration/deletion history, and controls for email alerts. It is served by the existing React app at `/admin`; the login page is `/admin/login`. The interface reuses Proust Club's page/surface and plum accent tokens, Fraunces display titles and DM Sans controls. It omits the reader navigation while in the admin route.
+The private admin console gives the operator a compact view of account and saved-content totals, a 30-day registration/deletion history, and controls for email alerts. It is served by the existing React app at `/admin`; the login page is `/admin/login`. The interface reuses Proust Club's page/surface and plum accent tokens, upright EB Garamond brand titles and DM Sans controls. It omits the reader navigation while in the admin route. The login page retains the centered Proust Club brand and tagline as non-clickable text.
 
 The dashboard uses the same white card surface as saved-quote cards, fine borders and a soft plum-tinted shadow, with a short frieze rule beneath its main title. Headings use the existing upright brand serif; summary values use the same interface typeface as their labels and controls.
 
@@ -37,7 +37,7 @@ The backend and frontend remain in the same deployment for this version. If a fu
 2. Start the backend and frontend. Create a normal account, confirm its email using the message captured in MailHog at `http://localhost:8025`, and log out.
 3. Generate a fresh local `ADMIN_MFA_ENCRYPTION_KEY`, set `ADMIN_BOOTSTRAP_EMAIL` to that verified account, and run `./gradlew provisionAdmin` from `apps/backend/`. Record the one-time setup URI in an authenticator and save all recovery codes in a password manager. Do not run the command a second time: it refuses if any admin already exists.
 4. Restart the backend with the same `ADMIN_MFA_ENCRYPTION_KEY` still set. The key must be stable across local restarts.
-5. Open `http://localhost:5173/admin/login`, confirm its typography, fields and button match the regular login page, and verify the password visibility control. Sign in with password and TOTP, then check the totals and activity. Sign out and verify that `/api/admin/dashboard` returns 401 without a session.
+5. Open `http://localhost:5173/admin/login`, confirm the brand header is visible but not linked, and that the “Accès réservé” title is upright, regular weight, and has no decorative rule. Confirm the fields and button match the regular login page, and verify the password visibility control. Sign in with password and TOTP, then check the totals and activity. Sign out and verify that `/api/admin/dashboard` returns 401 without a session.
 6. Sign in as a normal user and request `/api/admin/dashboard`; expect 403. A request through ordinary `/api/auth/login` for the admin account must fail generically.
 7. Toggle each notification setting, refresh the page, and confirm it persists. Register or delete a test account with the matching setting enabled and confirm the minimal message arrives in MailHog; disable the setting and repeat to confirm no message arrives. Restart the backend and confirm the preferences remain.
 8. Confirm an admin password-reset link does not create a logged-in session. Sign in again using MFA.

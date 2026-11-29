@@ -8,7 +8,7 @@ import org.springframework.web.client.RestClient;
 import java.net.http.HttpClient;
 import java.time.Duration;
 
-// See ADR-011 for the full reasoning. Deliberately does NOT implement Spring Security's
+// Deliberately does NOT implement Spring Security's
 // CompromisedPasswordChecker interface, and builds HaveIBeenPwnedRestApiPasswordChecker directly
 // rather than exposing it as a CompromisedPasswordChecker @Bean. If a bean of that exact type
 // existed in the context, Spring Security's InitializeUserDetailsBeanManagerConfigurer auto-wires

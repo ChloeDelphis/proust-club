@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { Menu } from '@base-ui/react/menu'
 import { Dialog } from '@base-ui/react/dialog'
 import { logout } from '../../api/auth'
-import { useCurrentUser } from '../../features/auth/useCurrentUser'
+import { clearUserScopedCache, useCurrentUser } from '../../features/auth/useCurrentUser'
 import VolumeList from '../../features/quotes/VolumeList/VolumeList'
 import { useVolumeSelection } from '../../features/search/useVolumeSelection'
 import styles from './Header.module.css'
@@ -15,6 +15,7 @@ export default function Header({ showEmailVerificationReminder = false }: { show
   const { data: user, isSuccess } = useCurrentUser()
   const queryClient = useQueryClient()
   const location = useLocation()
+  const navigate = useNavigate()
   const { selectedVolumeId, selectVolume } = useVolumeSelection()
   const [isNavigationOpen, setIsNavigationOpen] = useState(false)
   const touchOrigin = useRef<{ x: number; y: number } | null>(null)
@@ -43,9 +44,8 @@ export default function Header({ showEmailVerificationReminder = false }: { show
   const logoutMutation = useMutation({
     mutationFn: () => logout(),
     onSuccess: () => {
-      // Not just the auth/me key: any private per-user data cached elsewhere (future
-      // features) must not survive into a second account logging in on the same browser.
-      queryClient.clear()
+      clearUserScopedCache(queryClient)
+      navigate('/')
     },
   })
 
