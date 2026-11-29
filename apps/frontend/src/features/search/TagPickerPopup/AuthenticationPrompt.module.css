@@ -22,7 +22,7 @@
   max-height: 80vh;
   overflow-y: auto;
   padding: var(--space-8);
-  background: var(--color-result-card);
+  background: var(--color-surface);
   border: var(--border-width) solid var(--color-frieze);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);

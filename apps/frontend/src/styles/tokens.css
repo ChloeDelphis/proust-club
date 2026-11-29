@@ -62,7 +62,7 @@
 
   --color-page-bg: var(--white);
   --color-surface: var(--white);
-  --color-result-card: var(--white);
+  --color-result-card: color-mix(in srgb, var(--blush-1) 50%, var(--white));
   --color-selection-bg: var(--blush-2);
   --color-text-selection-bg: var(--blush-2);
   --color-surface-subtle: var(--sand);
