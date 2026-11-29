@@ -33,8 +33,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # This backend is Java-only; `java` is CodeQL's supported Java alias.
-          - language: java
+          # Keep the established category; `java-kotlin` also analyzes Java-only code.
+          - language: java-kotlin
             # CodeQL extracts Java without a build; backend CI separately runs Gradle.
             build-mode: none
           - language: javascript-typescript
