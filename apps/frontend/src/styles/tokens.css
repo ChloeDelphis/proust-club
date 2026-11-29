@@ -15,13 +15,12 @@
   --blush-2: #f2e6ea;
   --blush-3: #e6dce1;
   --rose-1: #e5c8ce;
-  --rose-3: #d8b6c6;
-  --rose-4: #c9afb5;
+  --rose-2: #c9afb5;
 
   /* Mauves into plum */
-  --mauve-2: #aa8193;
-  --mauve-3: #947581;
-  --mauve-4: #78616e;
+  --mauve-1: #aa8193;
+  --mauve-2: #947581;
+  --mauve-3: #78616e;
   --plum-1: #6e3c54;
   --plum-2: #542b41;
   --plum-3: #3a2430;
@@ -40,24 +39,24 @@
   --wine-2: #80323f;
 
   /* Tag colors */
-  --coral: #e78c6b;
-  --lavender-1: #d5d0ef;
-  --mint: #bfdcce;
-  --gold: #f0c24b;
-  --rose-2: #e8a7b7;
-  --blue: #a8c9e0;
-  --mauve-1: #b280a0;
-  --sage: #a8cc8c;
-  --peach: #f3b88a;
-  --lavender-2: #a89bd4;
+  --tag-coral: #e78c6b;
+  --tag-lavender-1: #d5d0ef;
+  --tag-mint: #bfdcce;
+  --tag-gold: #f0c24b;
+  --tag-rose: #e8a7b7;
+  --tag-blue: #a8c9e0;
+  --tag-mauve: #b280a0;
+  --tag-sage: #a8cc8c;
+  --tag-peach: #f3b88a;
+  --tag-lavender-2: #a89bd4;
 
   /* Semantic tokens: each UI role points to a named color above. */
   --color-text: var(--plum-3);
-  --color-text-muted: var(--mauve-4);
+  --color-text-muted: var(--mauve-3);
   --color-text-subtle: color-mix(
     in srgb,
     var(--plum-3) 70%,
-    var(--mauve-4) 30%
+    var(--mauve-3) 30%
   );
   --color-text-on-accent: var(--white);
 
@@ -71,11 +70,11 @@
 
   --color-border: var(--sand);
   --color-border-soft: var(--blush-3);
-  --color-border-strong: var(--mauve-4);
-  --color-frieze: var(--rose-4);
-  --color-result-border: var(--mauve-2);
+  --color-border-strong: var(--mauve-3);
+  --color-frieze: var(--rose-2);
+  --color-result-border: var(--mauve-1);
   --color-interactive-highlight-bg: var(--blush-1);
-  --color-interactive-highlight-fg: var(--mauve-3);
+  --color-interactive-highlight-fg: var(--mauve-2);
 
   --color-accent: var(--plum-1);
   --color-accent-hover: var(--plum-2);
@@ -92,7 +91,7 @@
   --color-danger-modal: var(--wine-1);
   --color-danger-modal-hover: var(--wine-2);
   --color-danger-modal-disabled: var(--blush-2);
-  --color-modal-secondary: var(--mauve-4);
+  --color-modal-secondary: var(--mauve-3);
   --color-success: var(--forest);
 
   --color-timeline-background: var(--blush-1);
@@ -109,16 +108,16 @@
   );
 
   /* Tag color slots — aligned with backend Tag.colorIndex (0–9). */
-  --color-tag-1: var(--coral);
-  --color-tag-2: var(--lavender-1);
-  --color-tag-3: var(--mint);
-  --color-tag-4: var(--gold);
-  --color-tag-5: var(--rose-2);
-  --color-tag-6: var(--blue);
-  --color-tag-7: var(--mauve-1);
-  --color-tag-8: var(--sage);
-  --color-tag-9: var(--peach);
-  --color-tag-10: var(--lavender-2);
+  --color-tag-1: var(--tag-coral);
+  --color-tag-2: var(--tag-lavender-1);
+  --color-tag-3: var(--tag-mint);
+  --color-tag-4: var(--tag-gold);
+  --color-tag-5: var(--tag-rose);
+  --color-tag-6: var(--tag-blue);
+  --color-tag-7: var(--tag-mauve);
+  --color-tag-8: var(--tag-sage);
+  --color-tag-9: var(--tag-peach);
+  --color-tag-10: var(--tag-lavender-2);
 
   /* Typography — font families for display titles, the brand, reading text,
      and interface chrome. */
