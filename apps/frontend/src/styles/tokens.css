@@ -5,86 +5,80 @@
  */
 
 :root {
-  /* Color names, grouped by visual proximity. Numbered variants are kept
-     adjacent for comparison; they are not a universal intensity scale. */
+  /* Color names are grouped by proximity; the tag palette is grouped by index below.
+     Numbered variants help compare shades but do not form a universal intensity scale. */
   --white: #fff;
   --black: #000;
 
   /* Blushes and pale roses */
   --blush-1: #fbf5f8;
-  --blush-4: #f4e9ef;
-  --blush-5: #f2e6ea;
-  --blush-6: #f0e4e7;
-  --blush-7: #e6dce1;
+  --blush-2: #f2e6ea;
+  --blush-3: #e6dce1;
   --rose-1: #e5c8ce;
-  --rose-2: #e8a7b7;
   --rose-3: #d8b6c6;
   --rose-4: #c9afb5;
 
   /* Mauves into plum */
-  --mauve-1: #b280a0;
   --mauve-2: #aa8193;
   --mauve-3: #947581;
-  --mauve-5: #78616e;
+  --mauve-4: #78616e;
   --plum-1: #6e3c54;
-  --plum-3: #542b41;
-  --plum-4: #3a2430;
+  --plum-2: #542b41;
+  --plum-3: #3a2430;
 
   /* Sand, apricot, orange and yellow */
   --sand: #f3dec4;
   --apricot: #f7e8d4;
-  --peach: #f3b88a;
-  --coral: #e78c6b;
   --ochre: #bc874f;
-  --gold: #f0c24b;
 
-  /* Lavender, blue, mint and green */
-  --lavender-1: #d5d0ef;
-  --lavender-2: #a89bd4;
-  --blue: #a8c9e0;
-  --mint: #bfdcce;
-  --sage: #a8cc8c;
+  /* Greens */
   --forest: #2f6b45;
 
   /* Error reds */
   --brick: #b3423f;
   --wine-1: #a34b57;
-  --wine-2: #a33d48;
-  --wine-3: #80323f;
+  --wine-2: #80323f;
+
+  /* Tag colors */
+  --coral: #e78c6b;
+  --lavender-1: #d5d0ef;
+  --mint: #bfdcce;
+  --gold: #f0c24b;
+  --rose-2: #e8a7b7;
+  --blue: #a8c9e0;
+  --mauve-1: #b280a0;
+  --sage: #a8cc8c;
+  --peach: #f3b88a;
+  --lavender-2: #a89bd4;
 
   /* Semantic tokens: each UI role points to a named color above. */
-  --color-text: var(--plum-4);
-  --color-text-muted: var(--mauve-5);
-  --color-text-quiet: color-mix(
-    in srgb,
-    var(--color-text-muted) 55%,
-    var(--color-surface)
-  );
+  --color-text: var(--plum-3);
+  --color-text-muted: var(--mauve-4);
   --color-text-subtle: color-mix(
     in srgb,
-    var(--plum-4) 70%,
-    var(--mauve-5) 30%
+    var(--plum-3) 70%,
+    var(--mauve-4) 30%
   );
   --color-text-on-accent: var(--white);
 
   --color-page-bg: var(--white);
   --color-surface: var(--white);
   --color-result-card: var(--white);
-  --color-selection-bg: var(--blush-5);
-  --color-text-selection-bg: var(--rose-3);
+  --color-selection-bg: var(--blush-2);
+  --color-text-selection-bg: var(--blush-2);
   --color-surface-subtle: var(--sand);
-  --color-surface-inverse: var(--plum-4);
+  --color-surface-inverse: var(--plum-3);
 
   --color-border: var(--sand);
-  --color-border-soft: var(--blush-7);
-  --color-border-strong: var(--mauve-5);
+  --color-border-soft: var(--blush-3);
+  --color-border-strong: var(--mauve-4);
   --color-frieze: var(--rose-4);
   --color-result-border: var(--mauve-2);
   --color-interactive-highlight-bg: var(--blush-1);
   --color-interactive-highlight-fg: var(--mauve-3);
 
   --color-accent: var(--plum-1);
-  --color-accent-hover: var(--plum-3);
+  --color-accent-hover: var(--plum-2);
   --color-accent-quiet: var(--plum-1);
 
   --color-highlight-bg: var(--apricot);
@@ -94,18 +88,27 @@
   --color-danger-bg: var(--blush-1);
   --color-danger-border: var(--rose-1);
   --color-danger-accent: var(--brick);
-  --color-danger-muted: var(--wine-2);
+  --color-danger-muted: var(--wine-1);
   --color-danger-modal: var(--wine-1);
-  --color-danger-modal-hover: var(--wine-3);
-  --color-danger-modal-disabled: var(--blush-6);
-  --color-modal-secondary: var(--mauve-5);
+  --color-danger-modal-hover: var(--wine-2);
+  --color-danger-modal-disabled: var(--blush-2);
+  --color-modal-secondary: var(--mauve-4);
   --color-success: var(--forest);
 
   --color-timeline-background: var(--blush-1);
-  --color-timeline-bookmark-background: var(--blush-4);
-  --color-detail-modal-backdrop: color-mix(in srgb, var(--black) 40%, transparent);
-  --color-tag-picker-backdrop: color-mix(in srgb, var(--black) 35%, transparent);
+  --color-timeline-bookmark-background: var(--blush-2);
+  --color-detail-modal-backdrop: color-mix(
+    in srgb,
+    var(--black) 40%,
+    transparent
+  );
+  --color-tag-picker-backdrop: color-mix(
+    in srgb,
+    var(--black) 35%,
+    transparent
+  );
 
+  /* Tag color slots — aligned with backend Tag.colorIndex (0–9). */
   --color-tag-1: var(--coral);
   --color-tag-2: var(--lavender-1);
   --color-tag-3: var(--mint);
