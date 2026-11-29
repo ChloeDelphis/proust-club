@@ -1,7 +1,9 @@
 .root {
+  --close-button-size: 1.5rem;
+
+  position: relative;
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
   gap: var(--space-3);
   max-width: min(32rem, calc(100vw - var(--space-12)));
   padding: var(--space-2-5) var(--space-4);
@@ -23,13 +25,33 @@
 
 .message {
   min-width: 0;
-  padding-top: var(--space-0-5);
+}
+
+.content {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.messageContent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-right: calc(var(--close-button-size) + var(--space-3));
+}
+
+.icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: 0 0 auto;
 }
 
 .actionButton {
   flex: 0 0 auto;
-  align-self: flex-start;
-  padding: var(--space-0-5) 0;
+  justify-self: start;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--color-accent-quiet);
@@ -52,10 +74,12 @@
 .closeButton {
   display: grid;
   place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  flex: 0 0 auto;
-  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0 0;
+  position: absolute;
+  top: 0;
+  right: var(--space-2);
+  width: var(--close-button-size);
+  height: var(--close-button-size);
+  margin: 0;
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
