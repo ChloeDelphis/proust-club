@@ -40,7 +40,7 @@ export default function EmailVerificationReminder({ isVisible }: { isVisible: bo
     lastNotifiedUser.current = user.uuid
     const canResend = cooldown === null
     const action = canResend ? {
-      label: t('accountPage.resendConfirmationLink'),
+      label: t('emailVerificationReminder.resendConfirmationLink'),
       onClick: () => {
         const activeCooldown = queryClient.getQueryData<EmailVerificationResendCooldown | null>(
           emailVerificationResendCooldownQueryKey(user.uuid),
@@ -53,7 +53,7 @@ export default function EmailVerificationReminder({ isVisible }: { isVisible: bo
         resend()
       },
     } : undefined
-    showToast(t('emailVerificationReminder.message'), { action })
+    showToast(t('emailVerificationReminder.message'), { action, icon: 'email' })
   }, [cooldown, isSuccess, isVisible, queryClient, resend, showToast, t, user])
 
   return null

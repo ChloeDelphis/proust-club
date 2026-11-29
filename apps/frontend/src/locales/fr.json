@@ -69,7 +69,8 @@
     "errorGeneric": "Le renvoi a échoué. Réessayez."
   },
   "emailVerificationReminder": {
-    "message": "Veuillez confirmer votre adresse e-mail."
+    "message": "Votre adresse email reste à confirmer.",
+    "resendConfirmationLink": "Renvoyer le lien de confirmation"
   },
   "searchForm": {
     "placeholder": "Un mot ou une phrase…",

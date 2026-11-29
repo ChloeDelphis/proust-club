@@ -67,7 +67,9 @@ describe('email verification reminders', () => {
     render(<EmailVerificationReminder isVisible />, { wrapper })
 
     expect(await screen.findByRole('status', {}, { timeout: 2000 }))
-      .toHaveTextContent('Veuillez confirmer votre adresse e-mail.')
+      .toHaveTextContent('Votre adresse email reste à confirmer.')
+    expect(await screen.findByRole('button', { name: 'Renvoyer le lien de confirmation' }))
+      .toBeInTheDocument()
   })
 
   it('does not show a reminder when there is no unverified account', async () => {
