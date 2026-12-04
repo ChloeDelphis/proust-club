@@ -10,6 +10,8 @@ The public search accepts optional `volumeId` and `partId` filters. Both are app
 
 The corpus is stored with one paragraph per database row. Blank lines in the source text mark paragraph boundaries; everything between two blank lines becomes a single `text` column value.
 
+The importer skips standalone editorial cover and byline repetitions found between section markers (the repeated work and volume titles, plus `Marcel Proust`). It matches complete lines only, so these phrases remain in searchable paragraphs when they occur as part of literary text. The versioned source file is kept intact. `ParagraphParserTest` covers both the skipped headers and preservation of the same words inside prose.
+
 This makes the search result natural: a query returns a paragraph, which is already a coherent reading unit. There is no need to reassemble chunks or deal with cross-boundary matches.
 
 ---
@@ -98,6 +100,8 @@ Note: `paragraphs` holds both `part_id` and `volume_id` directly (denormalized).
 
 ## Manual verification
 
+- Re-import the source corpus into a clean local database; confirm standalone editorial titles and bylines do not become paragraphs, the seven canonical volume titles remain available in navigation metadata, and volume page ranges remain correct.
+- Search `temps perdu`; confirm results contain literary passages rather than a standalone work title, while occurrences inside prose remain searchable.
 - Search a known phrase with no location filter, then with `volumeId` and `partId`; confirm each result belongs to the selected scope and `total` reflects the filtered count before pagination.
 - Call `GET /api/search/overview` for a known phrase; confirm each matching paragraph has one marker, volume/part counts sum to `total`, previews contain no more than five words, and no full paragraph text or tags are returned. Confirm an unknown phrase returns empty markers and counts.
 - Confirm `partId=0` returns `400`, while omitting `partId` preserves the existing search behavior.

@@ -203,6 +203,54 @@ class ParagraphParserTest {
     }
 
     @Test
+    void skipsStandaloneEditorialHeadersAfterTheFirstSectionMarker() {
+        var lines = """
+                001 | 1. Du Côté de Chez Swann
+
+                Premier paragraphe.
+
+                Du Côté de Chez Swann
+
+                Marcel Proust
+
+                A la recherche du temps perdu
+
+                225 | 2. À l'Ombre des Jeunes Filles en Fleurs
+
+                A l'Ombre des Jeunes Filles en Fleurs
+
+                Le Côté de Guermantes
+
+                Sodome et Gomorrhe
+
+                Texte réel.
+                """;
+
+        var result = parse(lines);
+
+        assertThat(result).extracting(ParsedParagraph::text)
+                .containsExactly("Premier paragraphe.", "Texte réel.");
+        assertThat(result).extracting(ParsedParagraph::pageNumber).containsExactly(1, 225);
+    }
+
+    @Test
+    void preservesEditorialHeaderPhrasesInsideLiteraryParagraphs() {
+        var lines = """
+                001 | debut
+
+                Marcel Proust évoque A la recherche du temps perdu, Du Côté de Chez Swann,
+                A l'Ombre des Jeunes Filles en Fleurs, Le Côté de Guermantes et Sodome et Gomorrhe.
+                """;
+
+        var result = parse(lines);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).text()).isEqualTo(
+                "Marcel Proust évoque A la recherche du temps perdu, Du Côté de Chez Swann, " +
+                        "A l'Ombre des Jeunes Filles en Fleurs, Le Côté de Guermantes et Sodome et Gomorrhe.");
+    }
+
+    @Test
     void romanNumeralInMiddleOfTextIsKept() {
         var lines = """
                 001 | debut
