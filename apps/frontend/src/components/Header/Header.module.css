@@ -367,9 +367,10 @@
   }
 
   .tomeMenuTrigger:hover,
-  .tomeMenuTrigger:focus-visible {
+  .tomeMenuTrigger:focus-visible,
+  .tomeMenuTrigger[data-popup-open] {
     color: var(--color-accent);
-    background: var(--color-surface-subtle);
+    background: transparent;
   }
 
   .tomeMenuTrigger:focus-visible,
