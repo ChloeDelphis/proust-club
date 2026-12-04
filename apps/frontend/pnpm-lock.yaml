@@ -17,7 +17,7 @@ overrides:
   minimatch@5>brace-expansion: 2.1.7
   minimatch@9>brace-expansion: 2.1.7
 
-pnpmfileChecksum: sha256-rzuQaA3rMouQp+jfOjD1pmnCkbB3Qqqge/iCoqXgfBE=
+pnpmfileChecksum: sha256-e044mRmK91RxeIeb5Tpzsq6trB76iLPEdNvxIjfq8gc=
 
 importers:
 
