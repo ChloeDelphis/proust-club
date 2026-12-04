@@ -1,4 +1,5 @@
 .root {
+  --brand-font-size: clamp(var(--text-3xl), 3.6vw, 3.25rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -19,7 +20,7 @@
   font-family: var(--font-brand);
   font-style: normal;
   font-weight: 400;
-  font-size: clamp(var(--text-3xl), 3.6vw, 3.25rem);
+  font-size: var(--brand-font-size);
   line-height: var(--line-height-tight);
   color: var(--color-text);
   text-decoration: none;
@@ -46,6 +47,15 @@
 .session {
   grid-column: 3;
   justify-self: end;
+}
+
+@media (width >= 48rem) {
+  .actions {
+    align-self: start;
+    font-size: var(--brand-font-size);
+    line-height: var(--line-height-tight);
+    margin-block-start: calc((1lh - 3rem) / 2);
+  }
 }
 
 .tomeMenuTrigger {
@@ -393,11 +403,8 @@
 
 @media (max-width: 30rem) {
   .root {
+    --brand-font-size: 2rem;
     padding: var(--space-3) var(--space-3) var(--space-2);
-  }
-
-  .brand {
-    font-size: 2rem;
   }
 
   .brandTagline {
