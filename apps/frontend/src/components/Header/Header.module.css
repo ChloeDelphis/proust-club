@@ -352,6 +352,7 @@
 @media (width < 48rem) {
   .tomeMenuTrigger {
     grid-column: 1;
+    align-self: start;
     justify-self: start;
     display: flex;
     align-items: center;
