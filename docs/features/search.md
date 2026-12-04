@@ -18,7 +18,7 @@ This makes the search result natural: a query returns a paragraph, which is alre
 
 ## Why ILIKE and not full-text search
 
-The core use case is *"I remember this phrase"* — the user pastes something they have read. This calls for **substring matching**, not relevance ranking.
+The core use case is _"I remember this phrase"_ — the user pastes something they have read. This calls for **substring matching**, not relevance ranking.
 
 PostgreSQL full-text search (`tsvector` / `tsquery`) tokenizes and stems the input. It is well-suited for keyword search across documents, but it does not guarantee that the exact phrase appears in the result, and it does not give back a character offset usable for highlighting.
 
@@ -72,14 +72,14 @@ One edge case handled explicitly: the characters `%`, `_`, and `\` have special 
 
 Each search hit includes everything the frontend needs to display the result in context:
 
-| Field | Source | Purpose |
-|---|---|---|
-| `text` | `paragraphs.text` | Full paragraph for display |
-| `startOffset` | `strpos()` − 1 | Start of highlight (0-based, inclusive) |
-| `endOffset` | startOffset + query length | End of highlight (0-based, exclusive) |
-| `volume` | `volumes.title` | Location breadcrumb |
-| `part` | `parts.title` | Location breadcrumb |
-| `pageNumber` | `paragraphs.page_number` | Position in the work |
+| Field         | Source                     | Purpose                                 |
+| ------------- | -------------------------- | --------------------------------------- |
+| `text`        | `paragraphs.text`          | Full paragraph for display              |
+| `startOffset` | `strpos()` − 1             | Start of highlight (0-based, inclusive) |
+| `endOffset`   | startOffset + query length | End of highlight (0-based, exclusive)   |
+| `volume`      | `volumes.title`            | Location breadcrumb                     |
+| `part`        | `parts.title`              | Location breadcrumb                     |
+| `pageNumber`  | `paragraphs.page_number`   | Position in the work                    |
 
 Results are ordered by `paragraphs.position`, which reflects the reading order of the work.
 
@@ -97,11 +97,3 @@ Note: `paragraphs` holds both `part_id` and `volume_id` directly (denormalized).
 
 `GET /api/search` is rate-limited per client IP (60 requests/minute by default) — see [Rate limiting](rate-limiting.md).
 `GET /api/search/overview` uses the same per-IP limit.
-
-## Manual verification
-
-- Re-import the source corpus into a clean local database; confirm standalone editorial titles and bylines do not become paragraphs, the seven canonical volume titles remain available in navigation metadata, and volume page ranges remain correct.
-- Search `temps perdu`; confirm results contain literary passages rather than a standalone work title, while occurrences inside prose remain searchable.
-- Search a known phrase with no location filter, then with `volumeId` and `partId`; confirm each result belongs to the selected scope and `total` reflects the filtered count before pagination.
-- Call `GET /api/search/overview` for a known phrase; confirm each matching paragraph has one marker, volume/part counts sum to `total`, previews contain no more than five words, and no full paragraph text or tags are returned. Confirm an unknown phrase returns empty markers and counts.
-- Confirm `partId=0` returns `400`, while omitting `partId` preserves the existing search behavior.

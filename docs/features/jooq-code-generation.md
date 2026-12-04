@@ -43,10 +43,3 @@ Do not edit files under `build/generated-src/jooq/main`; update the Flyway migra
 ## CI
 
 The backend CI job provides a PostgreSQL service with the same development-only credentials. The Gradle build applies Flyway migrations and generates references before compilation and the existing backend test suite.
-
-## Manual verification
-
-- Start PostgreSQL and run `./gradlew jooqCodegen` from `apps/backend`; confirm Flyway reports the schema current and jOOQ completes generation.
-- Run `./gradlew build` and confirm the generated code is available before compilation.
-- When a schema column is renamed or removed in a migration, regenerate and confirm stale repository references fail compilation until updated.
-- Review production `DSL.table(...)` usage: static table references should be generated, dynamic fixture names must specify their schema. Confirm rendered queries work with the default `"$user", public` `search_path`.
