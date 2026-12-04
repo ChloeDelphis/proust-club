@@ -29,16 +29,21 @@
   width: 2.5rem;
   aspect-ratio: 1;
   padding: 0;
-  color: var(--color-text-muted);
+  color: var(--color-frieze);
   background: transparent;
   border: 0;
   border-radius: var(--radius-full);
   cursor: pointer;
 }
 
-.expandButton:hover,
-.expandButton:focus-visible {
-  color: var(--color-accent);
+@media (hover: hover) {
+  .expandButton:hover {
+    color: var(--color-accent);
+  }
+}
+
+.expandButton:focus {
+  color: var(--color-interactive-highlight-fg);
 }
 
 .expandButton:focus-visible {
