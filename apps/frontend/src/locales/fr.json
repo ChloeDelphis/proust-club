@@ -57,9 +57,9 @@
     "loggedInAs": "Connecté en tant que {{username}}",
     "logout": "Se déconnecter",
     "accountMenuLabel": "Ouvrir le menu du compte",
-    "openNavigation": "Ouvrir le menu des tomes",
-    "navigationLabel": "Navigation des tomes et du compte",
-    "navigationTitle": "Explorer les tomes",
+    "openNavigation": "Ouvrir la navigation dans l’œuvre",
+    "navigationLabel": "Navigation dans l’œuvre et le compte",
+    "navigationTitle": "Explorer l’œuvre",
     "login": "Se connecter",
     "register": "Créer un compte"
   },
@@ -284,7 +284,14 @@
     "deleteTag": "Supprimer {{name}}"
   },
   "volumeList": {
-    "allWork": "Toute l’œuvre"
+    "allWork": "Toute l’œuvre",
+    "expandParts": "Afficher les parties de {{title}}",
+    "collapseParts": "Masquer les parties de {{title}}"
+  },
+  "workBreadcrumb": {
+    "ariaLabel": "Lieu sélectionné dans l’œuvre",
+    "returnToAllWork": "Revenir à toute l’œuvre",
+    "returnToVolume": "Revenir au tome {{title}}"
   },
   "timelineBar": {
     "loadError": "La frise n'a pas pu être chargée.",
@@ -303,7 +310,6 @@
     "zoomOutOfVolumeWithCount": "Afficher tous les résultats ; {{count}} passages trouvés dans ce tome",
     "zoomOnPart": "Filtrer les résultats sur {{title}} et zoomer sur cette partie",
     "zoomOnPartWithCount": "Filtrer sur {{title}}, {{count}} passages trouvés, et zoomer sur cette partie",
-    "returnToAllWork": "Revenir à toute l’œuvre",
     "returnToVolume": "Revenir au tome {{title}}",
     "returnToVolumeWithCount": "Revenir au tome {{title}} ; {{count}} passages trouvés dans cette partie",
     "partTrackAriaLabel": "Partie {{title}} du tome {{volume}} et positions de mes citations",

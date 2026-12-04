@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import type { VolumeResponse } from '../../../api/volume'
+import { VOLUME_ROMAN_NUMERALS } from '../../../constants/volumeRomanNumerals'
 import type { PageRange } from './positionTimelineQuotes'
 import { pageToPercent } from './positionTimelineQuotes'
 import styles from './TimelineBar.module.css'
 import { titleFontClass } from './timelineTitleSizing'
 import {
   TITLE_TRACK_HEIGHT,
-  VOLUME_ROMAN_NUMERALS,
   VIEWBOX_HEIGHT,
   percentToX,
   snapSvgXToDevicePixelCenter,

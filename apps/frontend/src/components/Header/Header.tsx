@@ -16,7 +16,7 @@ export default function Header({ showEmailVerificationReminder = false }: { show
   const queryClient = useQueryClient()
   const location = useLocation()
   const navigate = useNavigate()
-  const { selectedVolumeId, selectVolume } = useVolumeSelection()
+  const { selectedVolumeId, selectedPartId, selectVolume, selectPart } = useVolumeSelection()
   const [isNavigationOpen, setIsNavigationOpen] = useState(false)
   const touchOrigin = useRef<{ x: number; y: number } | null>(null)
   const isSearchPage = location.pathname === '/'
@@ -71,9 +71,16 @@ export default function Header({ showEmailVerificationReminder = false }: { show
               </div>
               <div className={styles.drawerVolumes}>
                 <VolumeList
+                  key={`${selectedVolumeId ?? 'all'}:${selectedPartId ?? 'volume'}`}
                   selectedVolumeId={selectedVolumeId}
+                  selectedPartId={selectedPartId}
+                  showParts
                   onSelectVolume={id => {
                     selectVolume(id)
+                    setIsNavigationOpen(false)
+                  }}
+                  onSelectPart={(partId, volumeId) => {
+                    selectPart(partId, volumeId)
                     setIsNavigationOpen(false)
                   }}
                 />

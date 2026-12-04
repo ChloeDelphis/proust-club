@@ -5,6 +5,7 @@ import type { VolumeResponse } from '../../../api/volume'
 import type { TimelineQuote } from '../../../api/quote'
 import Spinner from '../../../components/Spinner/Spinner'
 import ErrorMessage from '../../../components/ErrorMessage/ErrorMessage'
+import WorkBreadcrumb from '../../../components/WorkBreadcrumb/WorkBreadcrumb'
 import QuoteHoverPreview from '../QuoteHoverPreview/QuoteHoverPreview'
 import { useTimeline } from '../useTimeline'
 import { useVolumes } from '../useVolumes'
@@ -17,7 +18,6 @@ import {
   PREVIEW_WIDTH,
   TITLE_TRACK_HEIGHT,
   VIEWBOX_HEIGHT,
-  VOLUME_ROMAN_NUMERALS,
   percentToX,
 } from './timelineSvgLayout'
 import { useTimelineViewport } from './useTimelineViewport'
@@ -119,51 +119,14 @@ export default function TimelineBar({
   return (
     <section className={styles.root} aria-label={t('timelineBar.ariaLabel')}>
       <div className={styles.zoomTitle}>
-        <div className={styles.zoomTitleBreadcrumb}>
-          {selectedVolume ? (
-            <button
-              type="button"
-              className={`${styles.zoomTitleLink} ${styles.zoomTitleRoot}`}
-              aria-label={t('timelineBar.returnToAllWork')}
-              onClick={() => onSelectVolume(null)}
-            >
-              {t('volumeList.allWork')}
-            </button>
-          ) : (
-            <span className={`${styles.zoomTitleCurrent} ${styles.zoomTitleRoot}`} aria-current="page">
-              {t('volumeList.allWork')}
-            </span>
-          )}
-          {selectedVolume && (
-            <>
-              <span className={styles.zoomTitleSeparator} aria-hidden="true">›</span>
-              {selectedPart ? (
-                <button
-                  type="button"
-                  className={`${styles.zoomTitleLink} ${styles.zoomTitleVolume}`}
-                  aria-label={t('timelineBar.returnToVolume', { title: selectedVolume.title })}
-                  onClick={() => onSelectVolume(selectedVolume.id)}
-                >
-                  <span>{VOLUME_ROMAN_NUMERALS[selectedVolume.position - 1] ?? selectedVolume.position}</span>
-                  <span aria-hidden="true"> · </span>
-                  <span>{selectedVolume.title}</span>
-                </button>
-              ) : (
-                <span className={styles.zoomTitleCurrent}>
-                  <span>{VOLUME_ROMAN_NUMERALS[selectedVolume.position - 1] ?? selectedVolume.position}</span>
-                  <span aria-hidden="true"> · </span>
-                  <span>{selectedVolume.title}</span>
-                </span>
-              )}
-              {selectedPart && (
-                <>
-                  <span className={styles.zoomTitleSeparator} aria-hidden="true">›</span>
-                  <span className={styles.zoomTitleCurrent}>{selectedPart.title}</span>
-                </>
-              )}
-            </>
-          )}
-        </div>
+        <WorkBreadcrumb
+          volume={selectedVolume ?? null}
+          part={selectedPart ?? null}
+          onSelectAllWork={() => onSelectVolume(null)}
+          onSelectVolume={() => {
+            if (selectedVolume) onSelectVolume(selectedVolume.id)
+          }}
+        />
       </div>
       <svg
         ref={trackRef}
