@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -34,6 +35,16 @@ public class ParagraphParser {
     );
     // "CHAPITRE II", "CHAPITRE PREMIER" — chapter headings within parts
     private static final Pattern CHAPTER_HEADING = Pattern.compile("^CHAPITRE\\b");
+    // Editorial cover/byline repetitions in the source. Match complete lines only so the same
+    // words remain searchable when they occur in literary text.
+    private static final Set<String> EDITORIAL_HEADER_LINES = Set.of(
+            "A la recherche du temps perdu",
+            "Du Côté de Chez Swann",
+            "A l'Ombre des Jeunes Filles en Fleurs",
+            "Le Côté de Guermantes",
+            "Sodome et Gomorrhe",
+            "Marcel Proust"
+    );
 
     public List<ParsedParagraph> parse(Path filePath) throws IOException {
         log.info("Lecture du fichier : {}", filePath.toAbsolutePath());
@@ -93,7 +104,8 @@ public class ParagraphParser {
     // than actual paragraph content — none of them carry page/section state, so they're a pure
     // classification concern, unlike the markers above which also drive state transitions.
     private static boolean isNoiseLine(String line) {
-        return ROMAN_NUMERAL.matcher(line).matches()
+        return EDITORIAL_HEADER_LINES.contains(line.strip())
+                || ROMAN_NUMERAL.matcher(line).matches()
                 || VOLUME_TITLE.matcher(line).find()
                 || PART_TITLE.matcher(line).find()
                 || CHAPTER_HEADING.matcher(line).find();
