@@ -156,6 +156,25 @@
   margin-block: var(--space-4);
   overflow-y: auto;
   overflow-x: hidden;
+  scrollbar-color: var(--color-border-soft) transparent;
+  scrollbar-width: thin;
+}
+
+.drawerVolumes::-webkit-scrollbar {
+  width: 0.25rem;
+}
+
+.drawerVolumes::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.drawerVolumes::-webkit-scrollbar-thumb {
+  background: var(--color-border-soft);
+  border-radius: var(--radius-full);
+}
+
+.drawerVolumes::-webkit-scrollbar-thumb:hover {
+  background: var(--color-border);
 }
 
 .drawerVolumes > nav > ul {
