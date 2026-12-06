@@ -292,8 +292,11 @@
   },
   "workBreadcrumb": {
     "ariaLabel": "Lieu sélectionné dans l’œuvre",
+    "allWorkCompact": "L’œuvre",
     "returnToAllWork": "Revenir à toute l’œuvre",
-    "returnToVolume": "Revenir au tome {{title}}"
+    "returnToAllWorkFromVolume": "Revenir à toute l’œuvre depuis le tome {{title}}",
+    "returnToVolume": "Revenir au tome {{title}}",
+    "returnToVolumeFromPart": "Désélectionner {{partTitle}} et revenir au tome {{volumeTitle}}"
   },
   "timelineBar": {
     "loadError": "La frise n'a pas pu être chargée.",

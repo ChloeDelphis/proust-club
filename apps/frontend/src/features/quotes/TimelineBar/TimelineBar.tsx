@@ -126,6 +126,7 @@ export default function TimelineBar({
           onSelectVolume={() => {
             if (selectedVolume) onSelectVolume(selectedVolume.id)
           }}
+          onSelectPart={onSelectPart}
         />
       </div>
       <svg

@@ -231,6 +231,7 @@ export default function SearchPage() {
               onSelectVolume={() => {
                 if (selectedVolume) handleSelectVolume(selectedVolume.id)
               }}
+              onSelectPart={(partId, volumeId) => handleSelectPart(partId, volumeId)}
             />
           </div>
           <SearchForm key={query} initialValue={query} onSubmit={handleSearch} />

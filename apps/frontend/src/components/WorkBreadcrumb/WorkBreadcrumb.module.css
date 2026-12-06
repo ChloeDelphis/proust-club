@@ -9,6 +9,10 @@
   line-height: var(--line-height-snug);
 }
 
+.compactLabel {
+  display: none;
+}
+
 .list {
   display: flex;
   align-items: center;
@@ -43,8 +47,7 @@
   color: var(--color-text-muted);
 }
 
-.link,
-.current {
+.link {
   display: inline-flex;
   align-items: baseline;
   min-width: 0;
@@ -84,6 +87,18 @@
   text-overflow: ellipsis;
 }
 
+.partLink {
+  width: 100%;
+  overflow: hidden;
+}
+
+.partTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (width < 48rem) {
   .root {
     font-size: var(--text-sm);
@@ -91,5 +106,26 @@
 
   .list {
     gap: var(--space-2);
+  }
+
+  .fullLabel {
+    display: none;
+  }
+
+  .compactLabel {
+    display: inline;
+  }
+
+  .root.hasSelectedPart .volumeTitle,
+  .root.hasSelectedPart .volumeTitleSeparator {
+    display: none;
+  }
+
+  .root.hasSelectedPart .volumeItem {
+    flex: 0 0 auto;
+  }
+
+  .root.hasSelectedPart .partItem {
+    flex: 1 1 0;
   }
 }
