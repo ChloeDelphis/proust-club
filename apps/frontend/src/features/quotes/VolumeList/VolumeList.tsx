@@ -24,42 +24,47 @@ export default function VolumeList(props: VolumeListProps) {
             {t('volumeList.allWork')}
           </FilterButton>
         </li>
-        {volumes.map(volume => (
-          <li key={volume.id} className={styles.volumeItem}>
-            <div className={styles.volumeRow}>
-              <FilterButton variant="list" active={selectedVolumeId === volume.id} onClick={() => onSelectVolume(volume.id)}>
-                {volume.title}
-              </FilterButton>
+        {volumes.map(volume => {
+          const isVolumeSelected = selectedVolumeId === volume.id && selectedPartId === null
+          const hasSelectedPart = selectedVolumeId === volume.id && selectedPartId !== null
+
+          return (
+            <li key={volume.id} className={styles.volumeItem}>
+              <div className={hasSelectedPart ? `${styles.volumeRow} ${styles.hasSelectedPart}` : styles.volumeRow}>
+                <FilterButton variant="list" active={isVolumeSelected} onClick={() => onSelectVolume(volume.id)}>
+                  {volume.title}
+                </FilterButton>
+                {partSelection && volume.parts.length > 0 && (
+                  <button
+                    type="button"
+                    className={styles.expandButton}
+                    aria-label={t(expandedVolumeId === volume.id ? 'volumeList.collapseParts' : 'volumeList.expandParts', { title: volume.title })}
+                    aria-expanded={expandedVolumeId === volume.id}
+                    aria-controls={`volume-parts-${volume.id}`}
+                    onClick={() => setExpandedVolumeId(current => current === volume.id ? null : volume.id)}
+                  >
+                    <span className={styles.chevron} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
               {partSelection && volume.parts.length > 0 && (
-                <button
-                  type="button"
-                  className={styles.expandButton}
-                  aria-label={t(expandedVolumeId === volume.id ? 'volumeList.collapseParts' : 'volumeList.expandParts', { title: volume.title })}
-                  aria-expanded={expandedVolumeId === volume.id}
-                  aria-controls={`volume-parts-${volume.id}`}
-                  onClick={() => setExpandedVolumeId(current => current === volume.id ? null : volume.id)}
-                >
-                  <span className={styles.chevron} aria-hidden="true" />
-                </button>
+                <ul id={`volume-parts-${volume.id}`} className={styles.partList} hidden={expandedVolumeId !== volume.id}>
+                  {volume.parts.map(part => (
+                    <li key={part.id}>
+                      <FilterButton
+                        variant="list"
+                        active={partSelection.selectedPartId === part.id}
+                        onClick={() => partSelection.onSelectPart(part.id, volume.id)}
+                      >
+                        {part.title}
+                      </FilterButton>
+                    </li>
+                  ))}
+                </ul>
               )}
-            </div>
-            {partSelection && volume.parts.length > 0 && (
-              <ul id={`volume-parts-${volume.id}`} className={styles.partList} hidden={expandedVolumeId !== volume.id}>
-                {volume.parts.map(part => (
-                  <li key={part.id}>
-                    <FilterButton
-                      variant="list"
-                      active={partSelection.selectedPartId === part.id}
-                      onClick={() => partSelection.onSelectPart(part.id, volume.id)}
-                    >
-                      {part.title}
-                    </FilterButton>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
+            </li>
+          )
+        })}
       </ul>
     </nav>
   )
