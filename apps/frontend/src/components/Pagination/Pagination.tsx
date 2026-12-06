@@ -20,18 +20,22 @@ export default function Pagination({ page, size, total, onPageChange }: Paginati
     <nav className={styles.root} aria-label={t('components.pagination.ariaLabel')}>
       <button
         className={styles.pageButton}
+        aria-label={t('components.pagination.previousAriaLabel')}
         onClick={() => onPageChange(page - 1)}
         disabled={!hasPrev}
       >
-        {t('components.pagination.previous')}
+        <span className={`${styles.chevron} ${styles.chevronPrevious}`} aria-hidden="true" />
+        <span className={styles.pageLabel}>{t('components.pagination.previous')}</span>
       </button>
       <span className={styles.pageInfo}>{page + 1} / {totalPages}</span>
       <button
         className={styles.pageButton}
+        aria-label={t('components.pagination.nextAriaLabel')}
         onClick={() => onPageChange(page + 1)}
         disabled={!hasNext}
       >
-        {t('components.pagination.next')}
+        <span className={styles.pageLabel}>{t('components.pagination.next')}</span>
+        <span className={`${styles.chevron} ${styles.chevronNext}`} aria-hidden="true" />
       </button>
     </nav>
   )

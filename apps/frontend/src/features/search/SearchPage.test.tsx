@@ -198,7 +198,7 @@ describe('SearchPage', () => {
     await user.click(screen.getByRole('button', { name: 'Chercher' }))
     await screen.findByRole('article')
 
-    await user.click(screen.getByRole('button', { name: 'Suivant →' }))
+    await user.click(screen.getByRole('button', { name: 'Page suivante' }))
 
     expect(await screen.findByRole('status')).toHaveTextContent('Mise à jour des résultats…')
     expect(screen.getByText('Longtemps').closest('section')).toHaveAttribute('aria-busy', 'true')
@@ -408,7 +408,7 @@ describe('connected', () => {
     await user.click(await screen.findByRole('button', { name: 'Mes citations enregistrées' }))
     expect(await screen.findByText('citation 1')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Suivant →' }))
+    await user.click(screen.getByRole('button', { name: 'Page suivante' }))
 
     expect(await screen.findByText('citation 5')).toBeInTheDocument()
     await waitFor(() => expect(quoteApi.listQuotes).toHaveBeenCalledTimes(3))

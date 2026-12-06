@@ -41,8 +41,10 @@
     },
     "pagination": {
       "ariaLabel": "Pagination",
-      "previous": "← Précédent",
-      "next": "Suivant →"
+      "previous": "Précédent",
+      "previousAriaLabel": "Page précédente",
+      "next": "Suivant",
+      "nextAriaLabel": "Page suivante"
     },
     "toast": {
       "closeButton": "Fermer le message"
