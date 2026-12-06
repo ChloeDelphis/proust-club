@@ -22,20 +22,22 @@ Changing a password for an already-logged-in user (with the current password, no
 ## Request / response shapes
 
 **PasswordResetRequestRequest**
+
 ```json
 { "email": "marcel@example.com" }
 ```
 
 **Response (always, regardless of whether the email matched an account)**
+
 ```json
-{ "message": "If an account exists for this email, a reset link has been sent." }
+{
+  "message": "If an account exists for this email, a reset link has been sent."
+}
 ```
 
-**PasswordResetConfirmRequest**
-```json
-{ "token": "lCXCmUgFVwG7foD6O0jgNq1jQOt86aoF8CI9Nipo8f8", "newPassword": "Le cote de chez Swann" }
-```
-- `newPassword`: same constraints as registration (15–128 characters, see [Auth](auth.md)); it must also differ from the account username, if set, and normalized email, otherwise the API returns `400` with code `password_matches_identifier`. If it appears in a known data breach, the API returns `422` (see [ADR-011](../architecture/ADR-011-compromised-password-check.md)). Both checks run *before* the token is consumed: a rejected password never burns the reset link, see "Token lifecycle" below.
+**PasswordResetConfirmRequest** contains a one-time reset token and the new password.
+
+- `newPassword`: same constraints as registration (15–128 characters, see [Auth](auth.md)); it must also differ from the account username, if set, and normalized email, otherwise the API returns `400` with code `password_matches_identifier`. If it appears in a known data breach, the API returns `422` (see [ADR-011](../architecture/ADR-011-compromised-password-check.md)). Both checks run _before_ the token is consumed: a rejected password never burns the reset link, see "Token lifecycle" below.
 
 **Response** — `UserResponse`, same shape as register/login/me (see [Auth](auth.md)). Confirming a reset opens a session, same as auto-login after registration.
 
@@ -113,20 +115,25 @@ No new Flyway migration — `users.password_hash` already exists (V4).
 ### Request / response shape
 
 **PasswordChangeRequest**
+
 ```json
-{ "currentPassword": "Les madeleines de Combray", "newPassword": "Le cote de chez Swann" }
+{
+  "currentPassword": "Les madeleines de Combray",
+  "newPassword": "Le cote de chez Swann"
+}
 ```
+
 - `newPassword`: same constraints as registration/reset (15–128 characters, see [Auth](auth.md)); must differ from the current account's username, if set, and normalized email (`400`, code `password_matches_identifier`) and must not appear in a known data breach (`422`).
 
 **Response** — `204 No Content`, no body. Unlike register/confirm-reset, this endpoint never opens a new session (one is already open) and nothing about the caller's identity changes — there's nothing to return.
 
 ### Current password re-verification
 
-Goes through the same `AuthenticationManager` round-trip as login. A wrong current password returns the exact same generic `401 Invalid email or password.` as a failed login — no distinct error code or message that would tell a caller *why* it failed beyond "the endpoint requires proof of the current password." Internally, failed current-password checks are logged as a `reauthentication_attempt` with the action, without account identifiers. The current session's own principal carries any existing display username and normalized email; the password policy checks those server-resolved values after re-authentication and before HIBP.
+Goes through the same `AuthenticationManager` round-trip as login. A wrong current password returns the exact same generic `401 Invalid email or password.` as a failed login — no distinct error code or message that would tell a caller _why_ it failed beyond "the endpoint requires proof of the current password." Internally, failed current-password checks are logged as a `reauthentication_attempt` with the action, without account identifiers. The current session's own principal carries any existing display username and normalized email; the password policy checks those server-resolved values after re-authentication and before HIBP.
 
 ### Session handling
 
-Unlike reset's `confirm`, this flow never opens a new session — the one making the request stays exactly as it is. Every *other* active session for the account is invalidated (`SessionInvalidator.invalidateOtherSessions`, the same `SessionRegistry`-backed component the reset flow uses — extracted out of `PasswordResetService` once this became its second consumer, see [ADR-010](../architecture/ADR-010-session-invalidation.md)).
+Unlike reset's `confirm`, this flow never opens a new session — the one making the request stays exactly as it is. Every _other_ active session for the account is invalidated (`SessionInvalidator.invalidateOtherSessions`, the same `SessionRegistry`-backed component the reset flow uses — extracted out of `PasswordResetService` once this became its second consumer, see [ADR-010](../architecture/ADR-010-session-invalidation.md)).
 
 ### Rate limiting
 
@@ -153,34 +160,3 @@ The account page presents the signed-in email, password controls, and account-de
 The user starts deletion from `/account`, reviews the irreversible warning in a modal, and re-enters the current password. The frontend sends only the password; the account UUID always comes from the authenticated session. A `401` renders an inline password helper and error border; a `429` reports the `Retry-After` delay; other failures render a compact global message. While the request is pending, the confirm button shows a spinner and a progress label. The backend rate-limits attempts per account, re-authenticates the password, and deletes the `users` row inside a transaction. Cascading foreign keys remove that account's saved citations, private comments, tags, quote-tag associations, and authentication tokens; the shared Proust corpus is unaffected. After the transaction commits, every active session is expired and the current session and cookies are cleared. The endpoint responds with `204` and the frontend clears its private query cache, returns to the home page, and shows a confirmation toast.
 
 The deletion event is logged with the account UUID for audit traceability, without email, credentials, tokens, or personal content. Deletion does not modify historical log entries; the hosting environment applies its automatic log-retention and purge policy.
-
-## Manual verification
-
-### Happy path
-
-- Change password with the correct current password and a new password distinct from both account identifiers: `POST /api/auth/password` returns `204`; the current session remains open and other sessions are invalidated.
-- On `/account`, verify the email and section hierarchy are readable at desktop and mobile widths; open the password form with “Modifier”, cancel it, then submit a valid change and confirm the form closes with a toast.
-- On `/account`, enter a password shorter than the required minimum and confirm the cross appears next to the unchanged length guidance; reach the minimum and confirm the cross becomes a green check without moving the form below it.
-- On `/account`, submit an incorrect current password and confirm the password form remains open with the localized error.
-- Delete an account with saved citations, lists, and annotations: confirm the modal uses the same data wording as the account page, uses the standard page-white background, and keeps its submit action disabled until a password is entered. An incorrect password leaves the modal open with an error beneath the field. With the correct password, the endpoint returns `204`, all personal rows and sessions disappear, the browser returns home, and the success toast appears. Confirm the corpus remains available.
-- Exhaust the account deletion bucket and verify the global message reports the wait from `Retry-After`.
-- On the account-deletion modal, verify the top-right close button closes the dialog and clears the entered password, just like “Annuler”.
-- Keep the delete request pending and confirm the button shows a spinner and progress label; after success, verify the redirect and confirmation toast.
-- Attempt deletion with an incorrect password: confirm `401`, the dialog stays open with an error, and the account and data remain. Attempt without a session (`401`) and with a blank password (`400`).
-- Confirm a reset with a live token and a new password distinct from both identifiers: `POST /api/auth/password-reset/confirm` returns `200` and opens a session.
-- On `/forgot-password`, confirm the explanatory prompt, generic confirmation after submission, and resend button disabled for five minutes then enabled; the form is replaced by confirmation after a successful request.
-- On `/reset-password?token=...`, confirm the heading is “Choisir un nouveau mot de passe”, the visibility toggle and length guidance are present, and the submit action is “Enregistrer le nouveau mot de passe”.
-
-### Edge cases
-
-- Use a password containing an identifier as part of a longer passphrase: it remains allowed; the rule is exact equality, not a substring check.
-- Reject a reset password equal to the account identifier, then retry the same token with a valid password: the first response is `400` with `code: password_matches_identifier`; the retry succeeds, demonstrating the rejected password did not spend the token.
-- Change or reset to a known-compromised password: `422`; retry with a different password without losing the current session/reset link.
-
-### Validation errors
-
-- Change password while unauthenticated: `401`.
-- Change password with an incorrect current password: `401`; the password is unchanged.
-- Confirm reset with an unknown, expired, or used token: generic `400` (`Invalid or expired reset token.`).
-- Submit a new password equal to an existing username or normalized email (case-insensitive): `400` with `code: password_matches_identifier`; the UI shows the localized policy message rather than reporting an invalid/expired link.
-- Submit a new password outside 15–128 characters: `400`; a malformed request is rejected before token consumption.

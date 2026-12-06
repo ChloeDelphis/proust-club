@@ -24,6 +24,8 @@ import { useCorpusSearchOverviewQuery } from './useCorpusSearchOverviewQuery'
 import { useSavedQuotesQuery } from './useSavedQuotesQuery'
 import { useGuestQuoteSave } from './useGuestQuoteSave'
 import { useVolumeSelection } from './useVolumeSelection'
+import WorkBreadcrumb from '../../components/WorkBreadcrumb/WorkBreadcrumb'
+import { useVolumes } from '../quotes/useVolumes'
 
 // The text filter takes priority over "no tag selected" in the message: a query present means the
 // empty result is about the search, not about the (lack of a) tag filter.
@@ -39,15 +41,18 @@ function savedScopeEmptyStateKey(tagId: string | null, query: string): string {
 export default function SearchPage() {
   const { t } = useTranslation()
   const { draft, clearDraft } = useGuestQuoteSave()
-  const { selectedVolumeId, selectedPartId, selectVolume, selectPart } = useVolumeSelection()
+  const { selectedVolumeId, selectedPartId, selectionRevision, selectVolume, selectPart } = useVolumeSelection()
+  const { data: volumes } = useVolumes()
   const { data: currentUser } = useCurrentUser()
+  const selectedVolume = volumes?.find(volume => volume.id === selectedVolumeId) ?? null
+  const selectedPart = selectedVolume?.parts.find(part => part.id === selectedPartId) ?? null
   const isConnected = currentUser !== null && currentUser !== undefined
   const [query, setQuery] = useState(() => draft?.query ?? '')
   const isQueryValid = query.trim().length >= 2
   const [scope, setScope] = useState<'corpus' | 'saved'>('corpus')
   const [tagId, setTagId] = useState<string | null>(null)
-  const [pagination, setPagination] = useState(() => ({ volumeId: selectedVolumeId, partId: selectedPartId, page: draft?.page ?? 0 }))
-  const page = pagination.volumeId === selectedVolumeId && pagination.partId === selectedPartId ? pagination.page : 0
+  const [pagination, setPagination] = useState(() => ({ selectionRevision, page: draft?.page ?? 0 }))
+  const page = pagination.selectionRevision === selectionRevision ? pagination.page : 0
   const resultsAnchorRef = useRef<HTMLDivElement>(null)
   const shouldScrollToResultsRef = useRef(false)
   // The selected quote is a snapshot owned by the modal, not a pointer into a filtered query.
@@ -58,7 +63,7 @@ export default function SearchPage() {
   const [detailHit, setDetailHit] = useState<SearchHit | null>(null)
 
   function setPage(nextPage: number) {
-    setPagination({ volumeId: selectedVolumeId, partId: selectedPartId, page: nextPage })
+    setPagination({ selectionRevision, page: nextPage })
   }
 
   function handlePageChange(nextPage: number) {
@@ -218,6 +223,17 @@ export default function SearchPage() {
           <VolumeList selectedVolumeId={selectedVolumeId} onSelectVolume={handleSelectVolume} />
         </aside>
         <div className={styles.searchContent}>
+          <div className={styles.mobileBreadcrumb}>
+            <WorkBreadcrumb
+              volume={selectedVolume}
+              part={selectedPart ?? null}
+              onSelectAllWork={() => handleSelectVolume(null)}
+              onSelectVolume={() => {
+                if (selectedVolume) handleSelectVolume(selectedVolume.id)
+              }}
+              onSelectPart={(partId, volumeId) => handleSelectPart(partId, volumeId)}
+            />
+          </div>
           <SearchForm key={query} initialValue={query} onSubmit={handleSearch} />
           {isConnected && (
             <TagFilterBar

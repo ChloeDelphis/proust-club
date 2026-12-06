@@ -8,8 +8,6 @@ export const BOOKMARK_HEIGHT_EXTENDED = 35
 export const BOOKMARK_WIDTH = 0.75
 export const PREVIEW_WIDTH = 110
 export const PREVIEW_HEIGHT = 45
-export const VOLUME_ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'] as const
-
 export function percentToX(percent: number, viewBoxWidth: number): number {
   return percent * (viewBoxWidth / 100)
 }

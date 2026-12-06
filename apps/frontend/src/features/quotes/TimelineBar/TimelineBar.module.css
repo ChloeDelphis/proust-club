@@ -40,50 +40,6 @@
   overflow: hidden;
 }
 
-.zoomTitleBreadcrumb {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--space-5);
-  min-width: 0;
-  height: 100%;
-  white-space: nowrap;
-}
-
-.zoomTitleLink {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-  font: inherit;
-  font-style: inherit;
-  text-align: left;
-}
-
-.zoomTitleRoot {
-  flex: 0 0 auto;
-}
-
-.zoomTitleVolume,
-.zoomTitleCurrent {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.zoomTitleSeparator {
-  flex: 0 0 auto;
-}
-
-.zoomTitleLink:hover,
-.zoomTitleLink:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: var(--space-1);
-}
-
 .volumeZone {
   fill: transparent;
   cursor: pointer;

@@ -1,0 +1,131 @@
+.root {
+  height: 100%;
+  min-width: 0;
+  color: var(--color-text);
+  font-family: var(--font-reading);
+  font-size: 1rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: var(--line-height-snug);
+}
+
+.compactLabel {
+  display: none;
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.item {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rootItem,
+.separator {
+  flex: 0 0 auto;
+}
+
+.volumeItem,
+.partItem {
+  flex: 0 1 auto;
+}
+
+.separator {
+  color: var(--color-text-muted);
+}
+
+.link {
+  display: inline-flex;
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.link {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.link:hover,
+.link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.link:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.volumeNumber {
+  flex: 0 0 auto;
+}
+
+.volumeTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.partLink {
+  width: 100%;
+  overflow: hidden;
+}
+
+.partTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (width < 48rem) {
+  .root {
+    font-size: var(--text-sm);
+  }
+
+  .list {
+    gap: var(--space-2);
+  }
+
+  .fullLabel {
+    display: none;
+  }
+
+  .compactLabel {
+    display: inline;
+  }
+
+  .root.hasSelectedPart .volumeTitle,
+  .root.hasSelectedPart .volumeTitleSeparator {
+    display: none;
+  }
+
+  .root.hasSelectedPart .volumeItem {
+    flex: 0 0 auto;
+  }
+
+  .root.hasSelectedPart .partItem {
+    flex: 1 1 0;
+  }
+}

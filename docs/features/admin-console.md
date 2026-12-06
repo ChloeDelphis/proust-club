@@ -30,15 +30,3 @@ If the authenticator and all recovery codes are lost, `./gradlew resetAdminMfa` 
 `ADMIN_MFA_ENCRYPTION_KEY` must be a stable base64-encoded 32-byte key provided through the runtime environment or secret store. The app fails closed for MFA provisioning and verification when the key is missing or invalid. Keep different keys for local and production environments. Do not put the key, TOTP setup URI or recovery codes in source control, normal application logs or a shared transcript.
 
 The backend and frontend remain in the same deployment for this version. If a future hosting provider supports a trusted IP allowlist, apply it at the proxy/WAF boundary after selecting the production topology. A dynamic home IP may need a VPN with a fixed egress address. Do not use `X-Forwarded-For` as an application-level access check.
-
-## Manual verification
-
-1. Start local PostgreSQL and MailHog with `docker compose up -d` from the repository root.
-2. Start the backend and frontend. Create a normal account, confirm its email using the message captured in MailHog at `http://localhost:8025`, and log out.
-3. Generate a fresh local `ADMIN_MFA_ENCRYPTION_KEY`, set `ADMIN_BOOTSTRAP_EMAIL` to that verified account, and run `./gradlew provisionAdmin` from `apps/backend/`. Record the one-time setup URI in an authenticator and save all recovery codes in a password manager. Do not run the command a second time: it refuses if any admin already exists.
-4. Restart the backend with the same `ADMIN_MFA_ENCRYPTION_KEY` still set. The key must be stable across local restarts.
-5. Open `http://localhost:5173/admin/login`, confirm the brand header is visible but not linked, and that the “Accès réservé” title is upright, regular weight, and has no decorative rule. Confirm the fields and button match the regular login page, and verify the password visibility control. Sign in with password and TOTP, then check the totals and activity. Sign out and verify that `/api/admin/dashboard` returns 401 without a session.
-6. Sign in as a normal user and request `/api/admin/dashboard`; expect 403. A request through ordinary `/api/auth/login` for the admin account must fail generically.
-7. Toggle each notification setting, refresh the page, and confirm it persists. Register or delete a test account with the matching setting enabled and confirm the minimal message arrives in MailHog; disable the setting and repeat to confirm no message arrives. Restart the backend and confirm the preferences remain.
-8. Confirm an admin password-reset link does not create a logged-in session. Sign in again using MFA.
-9. Before production launch, run the one-shot command in the production runtime with the production database and secret-store key, then sign in at `/admin/login`. Verify the chosen hosting boundary's IP restriction separately after the hosting provider and allowed source network are known.

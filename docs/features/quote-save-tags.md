@@ -162,7 +162,7 @@ Since `QuoteCard`'s quote objects don't carry `pageNumber`/`volumeId` (only the 
 
 `src/features/quotes/QuoteTagEditor/`, the first frontend consumer of `POST/DELETE /api/quotes/{id}/tags[/{tagId}]` — both endpoints existed since this feature's initial build but had no UI caller until `QuoteDetailModal` needed one. Live editing, not a staged batch: every add or remove calls the API immediately (`useMutation` + `queryClient.invalidateQueries({ queryKey: ['quotes'] })`, the same pattern already used by `TagFilterBar`'s rename/delete) — unlike `TagPickerPopup`, there's no "Terminer" step to collect changes before sending them, because the quote this component edits already exists server-side. The search/create-if-missing matching logic (`useTagSearch`, `src/hooks/`) is shared with `TagPickerPopup` — both search an existing tag list and offer to create one that doesn't match, `QuoteTagEditor` additionally excluding tags already attached to the quote from its suggestions.
 
-The personal comment field lives directly in `QuoteDetailModal` (no dedicated sub-component — a single `<textarea>`, one consumer). Saved when the modal closes (cross, backdrop click, or Escape — Base UI routes all three through one `onOpenChange` handler), not on blur: closing is the natural "done editing" signal for a field inside a modal, unlike inline editing outside one. Trimmed at save time, and skipped entirely if the trimmed value didn't actually change (no gratuitous `PATCH`). The modal waits for active quote queries to refresh after a successful `PATCH` before it closes, so reopening the quote immediately cannot pick an older comment from the timeline cache. The draft resets from the server value whenever the modal opens on a different quote, and also when it reopens on the *same* quote — `QuoteDetailModal` stays mounted across opens/closes (only `DetailModal`'s `paragraphId` prop toggles), so the draft-reset logic resets the tracked quote id back to `null` on close too, not only when a new id arrives.
+The personal comment field lives directly in `QuoteDetailModal` (no dedicated sub-component — a single `<textarea>`, one consumer). Saved when the modal closes (cross, backdrop click, or Escape — Base UI routes all three through one `onOpenChange` handler), not on blur: closing is the natural "done editing" signal for a field inside a modal, unlike inline editing outside one. Trimmed at save time, and skipped entirely if the trimmed value didn't actually change (no gratuitous `PATCH`). The modal waits for active quote queries to refresh after a successful `PATCH` before it closes, so reopening the quote immediately cannot pick an older comment from the timeline cache. The draft resets from the server value whenever the modal opens on a different quote, and also when it reopens on the _same_ quote — `QuoteDetailModal` stays mounted across opens/closes (only `DetailModal`'s `paragraphId` prop toggles), so the draft-reset logic resets the tracked quote id back to `null` on close too, not only when a new id arrives.
 
 ---
 
@@ -177,39 +177,3 @@ The dialog uses the search result cards' white surface and frieze border, with a
 The context window resets to `before: 0, after: 0` whenever `paragraphId` changes to a different value — `DetailModal` can stay mounted across different quotes/results opening in sequence (only `paragraphId` toggles), so this reset is explicit state logic, the same pattern `QuoteDetailModal`'s own comment draft uses.
 
 `closeDisabled` (optional prop) lets a caller block the × close button — used by `SearchResultDetailModal` while a save is in flight, for the same reason `TagPickerPopup` disables its own close button in that state: the request can't be aborted once sent.
-
----
-
-## Manual verification
-
-- Open a search result at desktop and mobile widths. Confirm the full paragraph is available in the wider dialog, the close button has clear space above the content and remains visible while scrolling, and the tome/part and action panel remain visible as the reading text scrolls. On a narrow viewport, confirm the action panel sits below the reading area and stays visible while that area scrolls.
-
-### Happy path
-
-- Open an unsaved result, select text, and confirm the muted instruction becomes "Enregistrer ce passage" without clearing the selection. Confirm a signed-in reader reaches the tag picker; a signed-out reader can dismiss the auth prompt with Escape or an outside click and return to the text modal with the selection intact, or authenticate and return to the same modal with the passage selected.
-- In the tag picker, confirm the selected passage stays highlighted in rose in the reading column without a duplicate excerpt in the side panel. Select multiple tags by checking their right-aligned boxes, then create a new tag from a unique search term with Enter and confirm it is selected without an API write until save. Click elsewhere in the modal and confirm the passage and pending tags remain. Confirm the tome/part reference and divider remain visible. Click "Annuler" and confirm the picker closes, the selection highlight and pending tags are discarded, and "Enregistrer ce passage" does not return until a new text selection is made; no quote or tag is written.
-- Select a passage that excludes the original searched word and confirm it can still be saved.
-- In saved-citations scope, confirm a card matches the corpus result card's text styling and location header, shows tome and part, has no save date, and places "Supprimer" at the bottom.
-- Confirm "Enregistrer ce passage" has a soft rose appearance distinct from the dark plum final save button.
-
-- As an anonymous visitor, search and select a passage, open the list form, enter a name, and save the form. Confirm the explanatory prompt offers signup and login. Close it and confirm no quote or tag was created.
-- Repeat through signup and login separately. After success, confirm the same search, result page, volume filter, selected passage, scroll position, and list name return. Confirm nothing has been saved yet. Reopen the list form and confirm `POST /api/quotes` returns `201`, the quote appears once, and the trimmed list name is attached.
-
-### Edge cases
-
-- Cause a signup or login error, then return to the search. Confirm the auth form showed its error and the same selection/name can still be resumed.
-- Submit the save action repeatedly or navigate back and forward through the auth flow. Confirm only one `POST /api/quotes` is sent for a single explicit confirmation and the quote appears once.
-- Dismiss either the list form or authentication prompt via close, Escape, or backdrop. Confirm no API write occurs.
-
-### Validation errors
-
-- Submit a name already present on the account, including different casing: `POST /api/quotes` returns `409`; the form stays open with the name intact and no quote is created.
-- Submit a whitespace-only `newTagName` directly to `POST /api/quotes`: expect `400` and no quote or tag write.
-- Submit a unique list name with leading/trailing spaces: expect `201` and the returned tag name trimmed.
-- Call `POST /api/quotes` without a session: expect `401`.
-
-- Open the quote tag picker, select twenty tags, and confirm that further existing tags and new tag creation are disabled while selected tags can still be removed. Open an existing quote with twenty tags and confirm tag additions are disabled while removals remain available.
-- Submit a quote request with twenty tags and confirm it succeeds; submit one with twenty-one tags and confirm it returns `400` without creating a quote or tags.
-- **Volume filter and pagination:** authenticate, save quotes from two volumes, then call `GET /api/quotes?volumeId=1&page=0&size=1`; confirm results and `total` include only matching quotes and that tag/text filters can be combined with `volumeId`.
-- **Empty and unfiltered results:** request a valid tome with no quotes and confirm `results: []` and `total: 0`; omit `volumeId` and confirm quotes from all tomes remain eligible.
-- **Volume validation:** `GET /api/quotes?volumeId=0` and `GET /api/quotes?volumeId=8` return `400`.

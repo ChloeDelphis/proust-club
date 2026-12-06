@@ -23,7 +23,3 @@ The pre-launch admin is for one operator and a small set of operational counts, 
 - Recovery-code loss requires a deliberate operator recovery through secured database/CLI access; there is no email-based MFA bypass.
 - An IP allowlist is not part of application authorization. Add it at the selected trusted proxy/hosting boundary only after the deployment network is known; do not trust a client-supplied forwarding header.
 - Session duration analytics and per-user admin inspection remain out of scope.
-
-## Manual verification
-
-See [Admin console](../features/admin-console.md#manual-verification) for local account provisioning, MFA login, authorization checks, notification controls and production run guidance.

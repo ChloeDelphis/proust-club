@@ -75,16 +75,3 @@ WHERE volumes.id = ranges.volume_id
 
 - **No tag filter specific to the timeline** — it inherits whatever tag is active in `TagFilterBar` below it; there's no separate control.
 - **No clustering of overlapping bookmarks** — only the alternating-height trick above. Revisiting this depends on one user's own quote count over time, not on how many users the app has.
-
-## Manual verification
-
-- **Responsive tome navigation:** at 425px and below, confirm the tome list remains in the header drawer; between 426px and 48rem, confirm the drawer remains available; from 48rem upward, confirm the left column is gone and the frieze spans the search content.
-- **Anonymous structure and privacy:** without a session, confirm the frieze and tome list show all seven tomes with no bookmarks; `GET /api/volumes` returns only structure, `/api/quotes/timeline` returns `401`, and the browser makes no personal quote/tag requests.
-- **Corpus search:** during a valid corpus query, confirm the frieze uses corpus search markers rather than the personal quote timeline, regardless of session state.
-- **Select a tome:** choose one from the desktop list, drawer, or frieze; confirm the frieze expands to the selected tome as the other tomes fade away, and the active result list stays in sync.
-- **Title fit:** inspect narrow and wide tome/part segments at desktop, 1440px, and tablet widths; confirm narrow labels reduce in size only as needed, all title text remains visible, and proportional segment widths and extended bookmarks are preserved.
-- **Select from frieze:** click or keyboard-focus another tome zone and activate it with Enter or Space; confirm sidebar selection, frieze zoom, and result filter stay synchronized.
-- **Part structure:** zoom into tomes with two and six parts; confirm each part title and vertical delimiter appears at its page boundary, with the selected tome title above the track. Confirm bookmarks stay at their original page positions.
-- **Part filter:** select a part in a tome and confirm search results, saved citations, pagination totals, and visible bookmarks follow that part. Select the active part to return to the tome; use the breadcrumb to return to the tome or whole work.
-- **Clear selection:** click the selected tome again in either control, or click `Toute l’œuvre` in the breadcrumb from a tome or part; confirm all bookmarks and results return and the frieze does not move vertically.
-- **Saved-citations scope:** repeat while saved citations are active; confirm filtering combines with the selected tag and resets pagination.
