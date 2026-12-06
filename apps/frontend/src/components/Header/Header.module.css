@@ -100,6 +100,13 @@
 .drawerBackdrop {
   inset: 0;
   background: color-mix(in srgb, var(--color-text) 38%, transparent);
+  opacity: 1;
+  transition: opacity var(--motion-duration-hover) var(--motion-ease-out);
+}
+
+.drawerBackdrop[data-starting-style],
+.drawerBackdrop[data-ending-style] {
+  opacity: 0;
 }
 
 .navigationDrawer {
@@ -113,6 +120,13 @@
   touch-action: pan-y;
   background: var(--color-surface);
   box-shadow: var(--shadow-lg);
+  transform: translateX(0);
+  transition: transform var(--motion-duration-hover) var(--motion-ease-out);
+}
+
+.navigationDrawer[data-starting-style],
+.navigationDrawer[data-ending-style] {
+  transform: translateX(-100%);
 }
 
 .drawerHeading {
@@ -360,6 +374,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .drawerBackdrop,
+  .navigationDrawer {
+    transition: none;
+  }
+
   .verificationDot {
     animation: none;
   }
