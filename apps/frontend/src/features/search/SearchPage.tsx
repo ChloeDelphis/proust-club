@@ -218,15 +218,15 @@ export default function SearchPage() {
       />
       <div className={styles.searchContent}>
         <div className={styles.mobileBreadcrumb}>
-          <WorkBreadcrumb
-            volume={selectedVolume}
-            part={selectedPart ?? null}
-            onSelectAllWork={() => handleSelectVolume(null)}
-            onSelectVolume={() => {
-              if (selectedVolume) handleSelectVolume(selectedVolume.id)
-            }}
-            onSelectPart={(partId, volumeId) => handleSelectPart(partId, volumeId)}
-          />
+          {selectedVolume && (
+            <WorkBreadcrumb
+              volume={selectedVolume}
+              part={selectedPart ?? null}
+              onSelectAllWork={() => handleSelectVolume(null)}
+              onSelectVolume={() => handleSelectVolume(selectedVolume.id)}
+              onSelectPart={(partId, volumeId) => handleSelectPart(partId, volumeId)}
+            />
+          )}
         </div>
         <SearchForm key={query} initialValue={query} onSubmit={handleSearch} />
         {isConnected && (

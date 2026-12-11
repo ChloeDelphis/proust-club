@@ -119,15 +119,15 @@ export default function TimelineBar({
   return (
     <section className={styles.root} aria-label={t('timelineBar.ariaLabel')}>
       <div className={styles.zoomTitle}>
-        <WorkBreadcrumb
-          volume={selectedVolume ?? null}
-          part={selectedPart ?? null}
-          onSelectAllWork={() => onSelectVolume(null)}
-          onSelectVolume={() => {
-            if (selectedVolume) onSelectVolume(selectedVolume.id)
-          }}
-          onSelectPart={onSelectPart}
-        />
+        {selectedVolume && (
+          <WorkBreadcrumb
+            volume={selectedVolume}
+            part={selectedPart ?? null}
+            onSelectAllWork={() => onSelectVolume(null)}
+            onSelectVolume={() => onSelectVolume(selectedVolume.id)}
+            onSelectPart={onSelectPart}
+          />
+        )}
       </div>
       <svg
         ref={trackRef}
