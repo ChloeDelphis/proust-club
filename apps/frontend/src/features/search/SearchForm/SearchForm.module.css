@@ -4,6 +4,7 @@
 
 .inputRow {
   display: flex;
+  align-items: center;
   gap: var(--space-2);
 }
 
@@ -15,9 +16,11 @@
 
 .input {
   width: 100%;
-  padding: var(--space-2-5) var(--space-12);
-  font-size: var(--text-lg);
+  height: calc(1.5rem + var(--space-5) + var(--border-width) + var(--border-width));
+  padding: 0 var(--space-12);
+  font-size: var(--text-sm);
   font-family: inherit;
+  line-height: var(--line-height-normal);
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-page-bg);
@@ -34,10 +37,10 @@
 }
 
 .input::placeholder {
-  font-family: var(--font-frieze);
-  font-size: var(--text-sm);
-  font-style: italic;
-  font-weight: 300;
+  font-family: inherit;
+  font-size: inherit;
+  font-style: normal;
+  font-weight: 400;
   color: var(--color-text-muted);
   opacity: 1;
 }
@@ -63,12 +66,16 @@
 }
 
 .button {
-  padding: var(--space-4) var(--space-16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(1.5rem + var(--space-5) + var(--border-width) + var(--border-width));
+  padding: 0 var(--space-16);
   font-family: var(--font-ui);
-  font-size: clamp(var(--text-3xs), 0.75vw, var(--text-2xs));
-  font-weight: 400;
-  letter-spacing: var(--font-tracking-caps-compact);
-  line-height: var(--line-height-snug);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: var(--font-tracking-wide);
+  line-height: var(--line-height-normal);
   background: var(--color-accent);
   color: var(--color-text-on-accent);
   border: none;
@@ -101,18 +108,8 @@
   color: var(--color-accent-hover);
 }
 
-@media (max-width: 64rem) {
-  .input::placeholder {
-    font-size: clamp(var(--text-xs), 1.4vw, var(--text-sm));
-  }
-}
-
 @media (width < 48rem) {
   .button {
     display: none;
-  }
-
-  .input::placeholder {
-    font-size: var(--text-xs);
   }
 }
