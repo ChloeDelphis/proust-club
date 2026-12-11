@@ -12,7 +12,7 @@ Search brings corpus discovery and, for signed-in users, saved-citation search t
 ## Location and responsive navigation
 
 - Tome and part filters combine with the phrase, and with tags when searching saved citations. Changing the location resets pagination.
-- On desktop and tablet, the frieze and tome list remain visible. Below 768 px, the frieze is hidden and the tome list moves into the burger drawer; a shared breadcrumb above the search field shows the selected location.
+- On desktop, readers navigate by the frieze. Below 768 px, the frieze is hidden and the tome list appears in the burger drawer; a shared breadcrumb above the search field shows the selected location.
 - In the drawer, the tome title selects that tome and the separate chevron reveals its parts. Selecting a part narrows the results; breadcrumb ancestors clear the more specific location filter.
 
 ## How results are prepared

@@ -8,7 +8,6 @@ import SearchForm from './SearchForm/SearchForm'
 import ResultList from './ResultList/ResultList'
 import ParagraphCard from './ParagraphCard/ParagraphCard'
 import TimelineBar from '../quotes/TimelineBar/TimelineBar'
-import VolumeList from '../quotes/VolumeList/VolumeList'
 import TagFilterBar from '../quotes/TagFilterBar/TagFilterBar'
 import QuoteCard from '../quotes/QuoteCard/QuoteCard'
 import QuoteDetailModal from '../quotes/QuoteDetailModal/QuoteDetailModal'
@@ -153,7 +152,6 @@ export default function SearchPage() {
     if (!isQueryValid) {
       content = (
         <div className={styles.searchPrompt}>
-          <span className={styles.searchPromptRule} aria-hidden="true" />
           <p className={styles.searchPromptMessage}>{t('searchPage.typeToSearch')}</p>
         </div>
       )
@@ -218,35 +216,30 @@ export default function SearchPage() {
         onSelectPart={handleSelectPart}
         onOpenQuote={handleOpenQuote}
       />
-      <div className={styles.layout}>
-        <aside>
-          <VolumeList selectedVolumeId={selectedVolumeId} onSelectVolume={handleSelectVolume} />
-        </aside>
-        <div className={styles.searchContent}>
-          <div className={styles.mobileBreadcrumb}>
-            <WorkBreadcrumb
-              volume={selectedVolume}
-              part={selectedPart ?? null}
-              onSelectAllWork={() => handleSelectVolume(null)}
-              onSelectVolume={() => {
-                if (selectedVolume) handleSelectVolume(selectedVolume.id)
-              }}
-              onSelectPart={(partId, volumeId) => handleSelectPart(partId, volumeId)}
-            />
-          </div>
-          <SearchForm key={query} initialValue={query} onSubmit={handleSearch} />
-          {isConnected && (
-            <TagFilterBar
-              scope={scope}
-              activeTagId={tagId}
-              onSelectSavedScope={() => selectScope('saved')}
-              onSelectTag={id => selectScope('saved', id)}
-              onSelectCorpusScope={() => selectScope('corpus')}
-            />
-          )}
-          <div ref={resultsAnchorRef} className={styles.resultsAnchor}>
-            {content}
-          </div>
+      <div className={styles.searchContent}>
+        <div className={styles.mobileBreadcrumb}>
+          <WorkBreadcrumb
+            volume={selectedVolume}
+            part={selectedPart ?? null}
+            onSelectAllWork={() => handleSelectVolume(null)}
+            onSelectVolume={() => {
+              if (selectedVolume) handleSelectVolume(selectedVolume.id)
+            }}
+            onSelectPart={(partId, volumeId) => handleSelectPart(partId, volumeId)}
+          />
+        </div>
+        <SearchForm key={query} initialValue={query} onSubmit={handleSearch} />
+        {isConnected && (
+          <TagFilterBar
+            scope={scope}
+            activeTagId={tagId}
+            onSelectSavedScope={() => selectScope('saved')}
+            onSelectTag={id => selectScope('saved', id)}
+            onSelectCorpusScope={() => selectScope('corpus')}
+          />
+        )}
+        <div ref={resultsAnchorRef} className={styles.resultsAnchor}>
+          {content}
         </div>
       </div>
       {isConnected && (
