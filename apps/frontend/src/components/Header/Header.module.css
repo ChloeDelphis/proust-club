@@ -30,11 +30,12 @@
   width: 6rem;
   height: var(--border-width);
   margin-block: var(--space-3);
-  background: var(--color-frieze);
+  background: var(--color-border);
 }
 
 .brandTagline {
   margin: 0;
+  font-family: var(--font-ui);
   color: var(--color-accent);
   font-size: clamp(var(--text-3xs), 0.75vw, var(--text-2xs));
   letter-spacing: var(--font-tracking-caps);
@@ -139,7 +140,7 @@
 .drawerTitle {
   flex: 1;
   margin: 0;
-  font-family: var(--font-brand);
+  font-family: var(--font-ui);
   font-size: var(--text-lg);
   font-style: normal;
   font-weight: 400;
@@ -170,7 +171,7 @@
   margin-block: var(--space-4);
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-color: var(--color-border-soft) transparent;
+  scrollbar-color: var(--color-border) transparent;
   scrollbar-width: thin;
 }
 
@@ -183,7 +184,7 @@
 }
 
 .drawerVolumes::-webkit-scrollbar-thumb {
-  background: var(--color-border-soft);
+  background: var(--color-border);
   border-radius: var(--radius-full);
 }
 
@@ -312,7 +313,7 @@
   min-width: 10rem;
   padding: var(--space-1-5);
   background: var(--color-page-bg);
-  border: 1px solid var(--color-frieze);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
 }

@@ -19,7 +19,7 @@
 .section + .section {
   margin-top: var(--space-6);
   padding-top: var(--space-6);
-  border-top: var(--border-width) solid var(--color-border-soft);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .sectionTitle {

@@ -80,7 +80,7 @@
 .root a,
 .root a:visited {
   color: var(--color-accent);
-  text-decoration-color: var(--color-frieze);
+  text-decoration-color: var(--color-border);
   text-underline-offset: var(--space-1);
 }
 

@@ -23,7 +23,7 @@
   overflow: hidden;
   padding: var(--space-12) var(--space-8) var(--space-8);
   background: var(--color-surface);
-  border: var(--border-width) solid var(--color-frieze);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   z-index: var(--z-index-modal);

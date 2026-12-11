@@ -10,7 +10,7 @@
   padding: var(--space-2-5) var(--space-4);
   background: var(--color-page-bg);
   color: var(--color-accent-quiet);
-  border: var(--border-width) solid var(--color-border-soft);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
   font-size: var(--text-xs);
   line-height: var(--line-height-normal);
