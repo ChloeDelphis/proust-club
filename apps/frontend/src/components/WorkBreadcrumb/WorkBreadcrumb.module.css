@@ -1,7 +1,7 @@
 .root {
   height: 100%;
   min-width: 0;
-  color: var(--color-text);
+  color: var(--color-text-muted);
   font-family: var(--font-ui);
   font-size: 1rem;
   font-style: normal;
@@ -105,7 +105,7 @@
 
 @media (width < 48rem) {
   .root {
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
   }
 
   .list {
