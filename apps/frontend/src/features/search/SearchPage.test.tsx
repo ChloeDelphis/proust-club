@@ -250,7 +250,7 @@ describe('SearchPage', () => {
     await userEvent.type(screen.getByRole('searchbox'), 'a')
     await userEvent.click(screen.getByRole('button', { name: 'Chercher' }))
 
-    expect(await screen.findByText("Tapez une recherche pour explorer l'œuvre.")).toBeInTheDocument()
+    expect(await screen.findByText("Explorez l'oeuvre au fil des mots")).toBeInTheDocument()
     expect(searchApi.searchParagraphs).not.toHaveBeenCalled()
   })
 
@@ -266,7 +266,7 @@ describe('SearchPage', () => {
     await user.click(screen.getByRole('button', { name: 'Effacer la recherche' }))
 
     expect(screen.getByRole('searchbox')).toHaveValue('')
-    expect(await screen.findByText("Tapez une recherche pour explorer l'œuvre.")).toBeInTheDocument()
+    expect(await screen.findByText("Explorez l'oeuvre au fil des mots")).toBeInTheDocument()
   })
 
   it("ouvre le détail d'un résultat sans proposer de tags pour un visiteur non connecté", async () => {
@@ -287,9 +287,11 @@ describe('SearchPage', () => {
   it('montre la frise et les tomes aux visiteurs sans charger leurs données personnelles', async () => {
     render(<SearchPage />, { wrapper })
 
-    expect(await screen.findByText("Tapez une recherche pour explorer l'œuvre.")).toBeInTheDocument()
+    expect(await screen.findByText("Explorez l'oeuvre au fil des mots")).toBeInTheDocument()
     expect(await screen.findByRole('group', { name: 'Structure des tomes de l’œuvre' })).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: 'Du côté de chez Swann' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', {
+      name: 'Filtrer les résultats sur Du côté de chez Swann et zoomer sur ce tome',
+    })).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Filtrer par tag' })).not.toBeInTheDocument()
     expect(quoteApi.getQuoteTimeline).not.toHaveBeenCalled()
     expect(quoteApi.listQuotes).not.toHaveBeenCalled()
@@ -349,7 +351,7 @@ describe('connected', () => {
 
     expect(await screen.findByRole('navigation', { name: 'Filtrer par tag' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Mes citations enregistrées' })).toBeInTheDocument()
-    expect(screen.getByText("Tapez une recherche pour explorer l'œuvre.")).toBeInTheDocument()
+    expect(screen.getByText("Explorez l'oeuvre au fil des mots")).toBeInTheDocument()
     expect(quoteApi.listQuotes).not.toHaveBeenCalled()
   })
 
@@ -524,7 +526,7 @@ describe('connected', () => {
 
     await user.click(screen.getByRole('button', { name: 'Combray' }))
 
-    expect(await screen.findByText("Tapez une recherche pour explorer l'œuvre.")).toBeInTheDocument()
+    expect(await screen.findByText("Explorez l'oeuvre au fil des mots")).toBeInTheDocument()
   })
 
   it('saves a search result with chosen tags from its detail modal, then closes it', async () => {
