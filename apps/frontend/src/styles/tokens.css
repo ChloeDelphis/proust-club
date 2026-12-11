@@ -9,21 +9,23 @@
      Numbered variants help compare shades but do not form a universal intensity scale. */
   --white: #fff;
   --black: #000;
+  --ink: #3a2430;
 
   /* Blushes and pale roses */
   --blush-1: #fbf5f8;
   --blush-2: #f2e6ea;
-  --blush-3: #e6dce1;
+  --blush-surface: #fdfafb;
   --rose-1: #e5c8ce;
   --rose-2: #c9afb5;
 
+  /* Neutral passive border */
+  --border-subtle: #e4dce0;
+
   /* Mauves into plum */
-  --mauve-1: #aa8193;
   --mauve-2: #947581;
   --mauve-3: #78616e;
   --plum-1: #6e3c54;
   --plum-2: #542b41;
-  --plum-3: #3a2430;
 
   /* Sand, apricot, orange and yellow */
   --sand: #f3dec4;
@@ -51,28 +53,22 @@
   --tag-lavender-2: #a89bd4;
 
   /* Semantic tokens: each UI role points to a named color above. */
-  --color-text: var(--plum-3);
+  --color-text: var(--ink);
   --color-text-muted: var(--mauve-3);
-  --color-text-subtle: color-mix(
-    in srgb,
-    var(--plum-3) 70%,
-    var(--mauve-3) 30%
-  );
+  --color-text-subtle: var(--mauve-3);
   --color-text-on-accent: var(--white);
 
   --color-page-bg: var(--white);
   --color-surface: var(--white);
-  --color-result-card: color-mix(in srgb, var(--blush-1) 50%, var(--white));
+  --color-result-card: var(--blush-surface);
   --color-selection-bg: var(--blush-2);
   --color-text-selection-bg: var(--blush-2);
   --color-surface-subtle: var(--sand);
-  --color-surface-inverse: var(--plum-3);
+  --color-surface-inverse: var(--ink);
 
-  --color-border: var(--sand);
-  --color-border-soft: var(--blush-3);
+  --color-border: var(--border-subtle);
   --color-border-strong: var(--mauve-3);
   --color-frieze: var(--rose-2);
-  --color-result-border: var(--mauve-1);
   --color-interactive-highlight-bg: var(--blush-1);
   --color-interactive-highlight-fg: var(--mauve-2);
 
@@ -119,8 +115,7 @@
   --color-tag-9: var(--tag-peach);
   --color-tag-10: var(--tag-lavender-2);
 
-  /* Typography — font families for display titles, the brand, reading text,
-     and interface chrome. */
+  /* Typography — brand, literary content, and interface families. */
   --font-brand: "EB Garamond", Georgia, serif;
   --font-frieze: "Noto Serif Display", Georgia, serif;
   --font-reading: "Source Serif 4", Georgia, serif;
@@ -167,6 +162,7 @@
   --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
 

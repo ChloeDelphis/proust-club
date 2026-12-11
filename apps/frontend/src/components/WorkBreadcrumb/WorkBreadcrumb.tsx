@@ -39,7 +39,7 @@ export default function WorkBreadcrumb({ volume, part, onSelectAllWork, onSelect
                 onClick={onSelectVolume}
               >
                 <span className={styles.volumeNumber}>{volumeNumber}</span>
-                <span className={styles.volumeTitleSeparator} aria-hidden="true"> · </span>
+                <span className={styles.volumeTitleSeparator} aria-hidden="true">·</span>
                 <span className={styles.volumeTitle}>{volume.title}</span>
               </button>
             </li>

@@ -16,7 +16,7 @@
   max-height: min(90dvh, 42rem);
   overflow-y: auto;
   padding: var(--space-8);
-  border: var(--border-width) solid var(--color-border-soft);
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-xl);
   background: var(--color-page-bg);
   box-shadow: var(--shadow-modal-soft);

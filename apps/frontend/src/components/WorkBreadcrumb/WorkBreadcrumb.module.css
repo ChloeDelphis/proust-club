@@ -1,8 +1,8 @@
 .root {
   height: 100%;
   min-width: 0;
-  color: var(--color-text);
-  font-family: var(--font-reading);
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
   font-size: 1rem;
   font-style: normal;
   font-weight: 400;
@@ -87,6 +87,10 @@
   text-overflow: ellipsis;
 }
 
+.volumeTitleSeparator {
+  margin-inline: var(--space-1);
+}
+
 .partLink {
   width: 100%;
   overflow: hidden;
@@ -101,7 +105,7 @@
 
 @media (width < 48rem) {
   .root {
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
   }
 
   .list {

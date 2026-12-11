@@ -81,7 +81,7 @@
   color: var(--color-text-muted);
   font: 400 var(--text-sm) / var(--line-height-normal) var(--font-ui);
   text-decoration: underline;
-  text-decoration-color: var(--color-border-soft);
+  text-decoration-color: var(--color-border);
   text-underline-offset: var(--space-1);
   cursor: pointer;
 }

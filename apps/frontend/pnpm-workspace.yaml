@@ -4,12 +4,9 @@ onlyBuiltDependencies:
   - esbuild
 minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true
-# Default ("install") silently runs a real `pnpm install` before any `pnpm run <script>`/test/
-# build/dev when node_modules looks out of sync with the lockfile — that install doesn't carry
-# the PROUST_SAFE_PNPM marker, so .pnpmfile.mjs blocks it with a confusing error instead of
-# pnpm's own clear one. "error" fails fast with pnpm's native "run pnpm install" hint instead;
-# the fix is the same either way (an explicit install), this just avoids the misleading failure.
-verifyDepsBeforeRun: error
+# Do not let pnpm install implicitly before scripts when node_modules is out of sync: that install
+# bypasses safe-pnpm.ts and is rejected by .pnpmfile.mjs. Run `pnpm safe:install` explicitly instead.
+verifyDepsBeforeRun: false
 overrides:
   "@vitest/mocker": 4.1.12
   js-yaml: 4.3.2

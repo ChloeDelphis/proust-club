@@ -3,25 +3,6 @@
   padding: clamp(var(--space-4), 1.25vw, var(--space-6)) var(--space-6) var(--space-8);
 }
 
-.layout {
-  --sidebar-width: 14rem;
-  display: grid;
-  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-  gap: var(--space-6);
-}
-
-.layout > aside {
-  align-self: start;
-  padding-top: var(--space-2);
-  padding-right: var(--space-4);
-  padding-bottom: var(--space-4);
-  border-right: var(--border-width) solid var(--color-frieze);
-}
-
-.layout > aside {
-  padding-top: var(--space-2);
-}
-
 .searchContent {
   width: 100%;
   max-width: 72rem;
@@ -40,41 +21,21 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-8);
-  padding-block: clamp(var(--space-12), 5vw, var(--space-16));
-}
-
-.searchPromptRule {
-  width: 6rem;
-  height: var(--border-width);
-  background: var(--color-frieze);
+  padding-block: clamp(var(--space-8), 5vw, var(--space-12));
 }
 
 .searchPromptMessage {
   margin: 0;
-  color: var(--color-accent);
+  color: var(--color-text-muted);
   font-family: var(--font-reading);
-  font-size: clamp(var(--text-md), 1.4vw, var(--text-xl));
-  font-style: italic;
-  line-height: var(--line-height-snug);
+  font-size: var(--text-sm);
+  font-style: normal;
+  font-weight: 400;
+  line-height: var(--line-height-relaxed);
   text-align: center;
 }
 
-@media (min-width: 426px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .layout > aside {
-    display: none;
-  }
-}
-
 @media (max-width: 64rem) {
-  .layout {
-    gap: var(--space-8);
-  }
-
   .searchContent {
     max-width: none;
     margin-inline: 0;
@@ -84,19 +45,7 @@
 @media (width < 48rem) {
   .root {
     padding: var(--space-2) var(--space-4) var(--space-8);
-  }
-
-  .layout > aside {
-    display: none;
-  }
-
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  .searchContent {
-    max-width: none;
+    padding-block-start: var(--space-6);
   }
 
   .mobileBreadcrumb {
@@ -106,12 +55,7 @@
   }
 
   .searchPrompt {
-    gap: var(--space-6);
     padding-block: var(--space-8);
-  }
-
-  .searchPromptMessage {
-    font-size: var(--text-md);
   }
   .resultsAnchor {
     scroll-margin-top: var(--space-4);

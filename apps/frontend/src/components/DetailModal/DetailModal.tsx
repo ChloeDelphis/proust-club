@@ -8,7 +8,18 @@ import ErrorMessage from '../ErrorMessage/ErrorMessage'
 import type { DetailModalProps } from './DetailModal.types'
 import styles from './DetailModal.module.css'
 
-export default function DetailModal({ paragraphId, centerContent, sideContent, ariaLabel, onOpenChange, contextTextClassName, closeDisabled, isDimmed = false }: DetailModalProps) {
+export default function DetailModal({
+  paragraphId,
+  centerContent,
+  sideContent,
+  headerContent,
+  ariaLabel,
+  onOpenChange,
+  contextTextClassName,
+  closeDisabled,
+  isDimmed = false,
+  mobileReaderLayout = false,
+}: DetailModalProps) {
   const { t } = useTranslation()
   const mainRef = useRef<HTMLDivElement>(null)
 
@@ -30,17 +41,26 @@ export default function DetailModal({ paragraphId, centerContent, sideContent, a
   // keepPreviousData is useful when expanding context around the same paragraph, but its
   // placeholder can belong to the paragraph that was open before this one.
   const context = data?.paragraphId === paragraphId ? data : undefined
+  const popupClassName = `${styles.popup} ${isDimmed ? styles.isDimmed : ''} ${mobileReaderLayout ? styles.mobileReaderPopup : ''}`
+  const layoutClassName = `${styles.layout} ${mobileReaderLayout ? styles.mobileReaderLayout : ''}`
 
   return (
     <Dialog.Root open={paragraphId !== null} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop className={styles.backdrop} />
-        <Dialog.Popup className={`${styles.popup} ${isDimmed ? styles.isDimmed : ''}`} aria-label={ariaLabel} initialFocus={mainRef}>
+        <Dialog.Popup className={popupClassName} aria-label={ariaLabel} initialFocus={mainRef}>
           <Dialog.Close className={styles.closeButton} aria-label={t('tagPicker.close')} disabled={closeDisabled}>×</Dialog.Close>
 
           {paragraphId !== null && (
-            <div className={styles.layout}>
-              <div ref={mainRef} className={styles.main} tabIndex={-1} aria-busy={isFetching}>
+            <div className={layoutClassName}>
+              {headerContent && <div className={styles.readerHeader}>{headerContent}</div>}
+              <div
+                ref={mainRef}
+                className={styles.main}
+                data-reader-scroll={mobileReaderLayout ? '' : undefined}
+                tabIndex={-1}
+                aria-busy={isFetching}
+              >
                 <button
                   type="button"
                   className={styles.contextArrow}

@@ -22,7 +22,7 @@
   display: block;
   width: 100%;
   text-align: left;
-  font-family: var(--font-brand);
+  font-family: var(--font-ui);
   font-size: clamp(var(--text-sm), 1.3vw, var(--text-lg));
   font-weight: 400;
   line-height: var(--line-height-snug);

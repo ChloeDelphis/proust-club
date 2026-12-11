@@ -84,7 +84,7 @@
     "title": "Proust Club",
     "resultLocation": "{{volume}} · {{part}}",
     "emptyState": "Aucun résultat pour « {{query}} ».",
-    "typeToSearch": "Tapez une recherche pour explorer l'œuvre.",
+    "typeToSearch": "Explorez l'oeuvre au fil des mots",
     "emptyStateNoQuotes": "Aucune citation sauvegardée pour le moment.",
     "emptyStateNoTagMatch": "Aucune citation avec ce tag.",
     "emptyStateNoTextMatch": "Aucune citation ne correspond à cette recherche."

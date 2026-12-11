@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
@@ -51,7 +51,7 @@ const firstHit: SearchHit = {
 }
 
 const secondHit: SearchHit = { ...firstHit, paragraphId: 43, text: 'another passage' }
-const fakeRange = {} as Range
+const fakeRange = { getBoundingClientRect: vi.fn(() => new DOMRect(0, 0, 0, 0)) } as unknown as Range
 
 function fakeSelection(collapsed: boolean): Selection {
   return {
@@ -95,7 +95,28 @@ beforeEach(() => {
   })
 })
 
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
 describe('SearchResultDetailModal selection flow', () => {
+  it('keeps the selected passage visible when the mobile action footer appears', async () => {
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }))
+    vi.spyOn(fakeRange, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 280, 20, 40))
+
+    render(<SearchResultDetailModal hit={firstHit} onClose={vi.fn()} />, { wrapper })
+
+    const reader = document.querySelector<HTMLElement>('[data-reader-scroll]')
+    if (!reader) throw new Error('Expected a reader scroll container')
+    const scrollBy = vi.fn()
+    Object.defineProperty(reader, 'scrollBy', { configurable: true, value: scrollBy })
+    vi.spyOn(reader, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 100, 100, 200))
+
+    setSelection({ start: 8, end: 9 })
+    expect(await screen.findByRole('button', { name: 'Enregistrer ce passage' })).toBeInTheDocument()
+    await waitFor(() => expect(scrollBy).toHaveBeenCalledWith({ top: 20, behavior: 'auto' }))
+  })
+
   it('saves a selection that excludes the original search match', async () => {
     render(<SearchResultDetailModal hit={firstHit} onClose={vi.fn()} />, { wrapper })
 

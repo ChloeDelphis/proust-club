@@ -23,7 +23,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  margin-bottom: 0;
+}
+
+.selectionControls {
+  display: flex;
+  flex-direction: column;
 }
 
 .meta {
@@ -61,7 +66,7 @@
   width: 100%;
   margin-top: 0;
   padding: var(--space-2-5);
-  border: 1px solid var(--color-border-soft);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-selection-bg);
   color: var(--color-text);
@@ -76,4 +81,46 @@
 .saveButton:focus-visible {
   outline: none;
   box-shadow: var(--shadow-focus-ring);
+}
+
+@media (width < 48rem) {
+  .text {
+    font-size: var(--text-md);
+    line-height: var(--line-height-relaxed);
+  }
+
+  .locationBlock {
+    gap: var(--space-1);
+  }
+
+  .meta {
+    font-size: var(--text-sm);
+    line-height: var(--line-height-snug);
+  }
+
+  .meta span:first-child {
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  .meta span + span {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+  }
+
+  .selectionDivider {
+    display: none;
+  }
+
+  .selectionHint {
+    font-size: var(--text-xs);
+    font-style: normal;
+    line-height: var(--line-height-normal);
+    text-align: center;
+  }
+
+  .saveButton {
+    min-height: var(--space-12);
+    font-size: var(--text-sm);
+  }
 }
