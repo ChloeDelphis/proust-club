@@ -266,7 +266,14 @@
     overscroll-behavior: contain;
     scrollbar-color: var(--color-border) transparent;
     scrollbar-width: thin;
-    padding: 0;
-    border: 0;
+    margin-left: calc(-1 * (env(safe-area-inset-left, 0px) + var(--space-4)));
+    margin-right: calc(-1 * (env(safe-area-inset-right, 0px) + var(--space-4)));
+    padding:
+      var(--space-2)
+      calc(env(safe-area-inset-right, 0px) + var(--space-4))
+      var(--space-2)
+      calc(env(safe-area-inset-left, 0px) + var(--space-4));
+    border-top: var(--border-width) solid var(--color-border);
+    background: var(--color-result-card);
   }
 }

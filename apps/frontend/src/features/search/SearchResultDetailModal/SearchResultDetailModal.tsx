@@ -85,7 +85,6 @@ export default function SearchResultDetailModal({
     : { kind: 'idle' as const, paragraphId: hit?.paragraphId ?? null }
   const phase = currentFlow.kind
   const activeSelection = currentFlow.kind === 'idle' ? null : currentFlow
-  const isSelectionActionOpen = phase === 'selected' || phase === 'tagPanel'
 
   useEffect(() => {
     function handleSelectionChange() {
@@ -307,7 +306,7 @@ export default function SearchResultDetailModal({
         </div>
       )}
       sideContent={hit && (
-        <div className={`${styles.selectionControls} ${isSelectionActionOpen ? styles.hasSelection : ''}`}>
+        <div className={styles.selectionControls}>
           {phase === 'tagPanel' ? (
             <TagPickerContent onSave={handleSave} onCancel={cancelSelection} isSaving={createQuoteMutation.isPending} />
           ) : phase === 'idle' || phase === 'selected' ? (
