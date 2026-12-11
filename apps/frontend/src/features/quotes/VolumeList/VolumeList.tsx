@@ -50,7 +50,10 @@ export default function VolumeList(props: VolumeListProps) {
               {partSelection && volume.parts.length > 0 && (
                 <ul id={`volume-parts-${volume.id}`} className={styles.partList} hidden={expandedVolumeId !== volume.id}>
                   {volume.parts.map(part => (
-                    <li key={part.id}>
+                    <li
+                      key={part.id}
+                      className={partSelection.selectedPartId === part.id ? styles.isSelectedPart : undefined}
+                    >
                       <FilterButton
                         variant="list"
                         active={partSelection.selectedPartId === part.id}
