@@ -85,6 +85,7 @@ export default function SearchResultDetailModal({
     : { kind: 'idle' as const, paragraphId: hit?.paragraphId ?? null }
   const phase = currentFlow.kind
   const activeSelection = currentFlow.kind === 'idle' ? null : currentFlow
+  const isSelectionActionOpen = phase === 'selected' || phase === 'tagPanel'
 
   useEffect(() => {
     function handleSelectionChange() {
@@ -157,6 +158,25 @@ export default function SearchResultDetailModal({
     })
     return () => window.cancelAnimationFrame(frame)
   }, [hit, resumeDraft, transitionFlow])
+
+  useEffect(() => {
+    if (phase !== 'selected' && phase !== 'tagPanel') return
+    const frame = window.requestAnimationFrame(() => {
+      if (typeof window.matchMedia !== 'function' || !window.matchMedia('(width < 48rem)').matches) return
+      const reader = textRef.current?.closest<HTMLElement>('[data-reader-scroll]')
+      const nativeSelection = window.getSelection()
+      if (!reader || !nativeSelection || nativeSelection.isCollapsed || nativeSelection.rangeCount === 0) return
+
+      const selectionRect = nativeSelection.getRangeAt(0).getBoundingClientRect()
+      const readerRect = reader.getBoundingClientRect()
+      if (selectionRect.bottom > readerRect.bottom) {
+        reader.scrollBy({ top: selectionRect.bottom - readerRect.bottom, behavior: 'auto' })
+      } else if (selectionRect.top < readerRect.top) {
+        reader.scrollBy({ top: selectionRect.top - readerRect.top, behavior: 'auto' })
+      }
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [phase, activeSelection])
 
   function handleActionClick() {
     if (!activeSelection || !hit) return
@@ -257,6 +277,7 @@ export default function SearchResultDetailModal({
       contextTextClassName={styles.text}
       closeDisabled={createQuoteMutation.isPending}
       isDimmed={phase === 'authPrompt'}
+      mobileReaderLayout
       onOpenChange={open => {
         if (open || createQuoteMutation.isPending) return
         if (phase === 'authPrompt') {
@@ -276,15 +297,17 @@ export default function SearchResultDetailModal({
           })}
         </p>
       )}
+      headerContent={hit && (
+        <div className={styles.locationBlock}>
+          <p className={styles.meta}>
+            <span>{hit.volume}</span>
+            <span>{hit.part}</span>
+          </p>
+          <span className={styles.selectionDivider} aria-hidden="true" />
+        </div>
+      )}
       sideContent={hit && (
-        <>
-          <div className={styles.locationBlock}>
-            <p className={styles.meta}>
-              <span>{hit.volume}</span>
-              <span>{hit.part}</span>
-            </p>
-            <span className={styles.selectionDivider} aria-hidden="true" />
-          </div>
+        <div className={`${styles.selectionControls} ${isSelectionActionOpen ? styles.hasSelection : ''}`}>
           {phase === 'tagPanel' ? (
             <TagPickerContent onSave={handleSave} onCancel={cancelSelection} isSaving={createQuoteMutation.isPending} />
           ) : phase === 'idle' || phase === 'selected' ? (
@@ -307,16 +330,16 @@ export default function SearchResultDetailModal({
           ) : null}
           {phase === 'authPrompt' && (
             <AuthenticationPrompt
-                title={t('searchResultDetailModal.authenticationTitle')}
+              title={t('searchResultDetailModal.authenticationTitle')}
               message={t('searchResultDetailModal.authenticationMessage')}
-                registerLabel={t('searchResultDetailModal.registerButton')}
-                dimBackground={false}
+              registerLabel={t('searchResultDetailModal.registerButton')}
+              dimBackground={false}
               onRegister={() => continueToAuthentication('/register')}
               onLogin={() => continueToAuthentication('/login')}
               onCancel={returnToTextSelection}
             />
           )}
-        </>
+        </div>
       )}
     />
   )
