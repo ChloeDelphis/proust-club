@@ -25,6 +25,7 @@ export default function VolumeList(props: VolumeListProps) {
           </FilterButton>
         </li>
         {volumes.map(volume => {
+          const isExpanded = expandedVolumeId === volume.id
           const isVolumeSelected = selectedVolumeId === volume.id && selectedPartId === null
           const hasSelectedPart = selectedVolumeId === volume.id && selectedPartId !== null
 
@@ -38,8 +39,8 @@ export default function VolumeList(props: VolumeListProps) {
                   <button
                     type="button"
                     className={styles.expandButton}
-                    aria-label={t(expandedVolumeId === volume.id ? 'volumeList.collapseParts' : 'volumeList.expandParts', { title: volume.title })}
-                    aria-expanded={expandedVolumeId === volume.id}
+                    aria-label={t(isExpanded ? 'volumeList.collapseParts' : 'volumeList.expandParts', { title: volume.title })}
+                    aria-expanded={isExpanded}
                     aria-controls={`volume-parts-${volume.id}`}
                     onClick={() => setExpandedVolumeId(current => current === volume.id ? null : volume.id)}
                   >
@@ -48,22 +49,29 @@ export default function VolumeList(props: VolumeListProps) {
                 )}
               </div>
               {partSelection && volume.parts.length > 0 && (
-                <ul id={`volume-parts-${volume.id}`} className={styles.partList} hidden={expandedVolumeId !== volume.id}>
-                  {volume.parts.map(part => (
-                    <li
-                      key={part.id}
-                      className={partSelection.selectedPartId === part.id ? styles.isSelectedPart : undefined}
-                    >
-                      <FilterButton
-                        variant="list"
-                        active={partSelection.selectedPartId === part.id}
-                        onClick={() => partSelection.onSelectPart(part.id, volume.id)}
+                <div
+                  id={`volume-parts-${volume.id}`}
+                  className={isExpanded ? styles.partListPanel : `${styles.partListPanel} ${styles.isCollapsed}`}
+                  aria-hidden={!isExpanded}
+                  inert={!isExpanded}
+                >
+                  <ul className={styles.partList}>
+                    {volume.parts.map(part => (
+                      <li
+                        key={part.id}
+                        className={partSelection.selectedPartId === part.id ? styles.isSelectedPart : undefined}
                       >
-                        {part.title}
-                      </FilterButton>
-                    </li>
-                  ))}
-                </ul>
+                        <FilterButton
+                          variant="list"
+                          active={partSelection.selectedPartId === part.id}
+                          onClick={() => partSelection.onSelectPart(part.id, volume.id)}
+                        >
+                          {part.title}
+                        </FilterButton>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </li>
           )

@@ -70,19 +70,33 @@
   transform: translateY(0.15rem) rotate(225deg);
 }
 
+.partListPanel {
+  display: grid;
+  grid-template-rows: 1fr;
+  overflow: hidden;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--motion-duration-fast) var(--motion-ease-standard),
+    opacity var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.partListPanel.isCollapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .partList {
   --selected-line-width: 3px;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  margin: 0 0 var(--space-1) var(--space-4);
+  margin-inline-start: var(--space-4);
   padding: 0 calc(2.5rem + var(--space-1)) 0 var(--space-2);
   border-inline-start: 1px solid var(--color-border);
   list-style: none;
-}
-
-.partList[hidden] {
-  display: none;
 }
 
 .isSelectedPart {
@@ -116,4 +130,11 @@
 .volumeItem .partList button {
   font-family: var(--font-ui);
   font-size: var(--text-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron,
+  .partListPanel {
+    transition: none;
+  }
 }
