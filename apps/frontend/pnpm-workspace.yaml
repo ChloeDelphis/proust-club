@@ -19,3 +19,6 @@ overrides:
   "minimatch@3>brace-expansion": 1.1.21
   "minimatch@5>brace-expansion": 2.1.7
   "minimatch@9>brace-expansion": 2.1.7
+  # CVE-2026-137201, keep each consumer on its existing major version.
+  "semver@6": 6.3.2
+  "semver@7": 7.8.6
