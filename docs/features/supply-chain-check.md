@@ -1,74 +1,33 @@
-# Supply-chain check — Technical Design
+# Frontend supply-chain check
 
-A local script that checks the frontend's `pnpm-lock.yaml` against OSV's malicious-packages data (`MAL-*` entries, sourced from the [OpenSSF Malicious Packages](https://github.com/ossf/malicious-packages) database) before an install. It complements the controls in [ADR-008](../architecture/ADR-008-supply-chain-security.md) and `pnpm audit`: `pnpm audit` covers registry-exposed security advisories (CVE/GHSA), this script covers packages explicitly flagged as malicious — typosquats, compromised maintainer accounts, phishing-driven publishes — which are a different failure mode `pnpm audit` doesn't detect. See the sections below for the full design rationale and the decisions/trade-offs behind it.
+The local check compares every resolved frontend package version in `pnpm-lock.yaml` against OSV's malicious-package records. It covers direct and transitive dependencies.
 
----
+## Installation flow
 
-## What it checks, and what it deliberately doesn't
+~~~mermaid
+flowchart TD
+    A["Resolve or read the lockfile"] --> B["Check package versions against OSV"]
+    B --> C{"Check passed?"}
+    C -->|Yes| D["Install dependencies"]
+    C -->|No| E["Stop before installation"]
+~~~
 
-- **Checks**: every `package@version` pair actually resolved in `apps/frontend/pnpm-lock.yaml` (direct and transitive) against OSV, filtered to `MAL-*` ids only.
-- **Does not check**: ordinary CVE/GHSA advisories (`pnpm audit`'s job), package contents (no static/dynamic analysis — a name+version lookup against a declarative database only), the backend (Gradle, out of scope).
-- **Absence of a result is not proof of safety** — only that no compromise is known to OSV today. This is stated explicitly in the script's own "clean" output, not just here.
+Use `pnpm safe:add <pkg>`, `pnpm safe:update [pkg]`, `pnpm safe:install` and `pnpm safe:remove <pkg>`. The wrapper resolves changes without running install scripts, checks the resulting lockfile, then installs. Removal adds no new packages.
 
----
+The pnpm guard blocks direct add, update, install and remove commands. `pnpm safe:install` accepts no arguments. If resolution succeeded and the check failed, manifest and lockfile changes remain for review. Do not discard unrelated local changes.
 
-## Usage — enforced, not manual
+## Check results
 
-Use `pnpm safe:add <pkg>` / `pnpm safe:update [<pkg>]` / `pnpm safe:install` / `pnpm safe:remove <pkg>` — never `pnpm add`/`update`/`install`/`remove` directly. `apps/frontend/.pnpmfile.mjs` blocks the raw commands outright, so this isn't just a convention to remember.
+| Exit code | Meaning |
+| --- | --- |
+| `0` | No matching `MAL-*` record found |
+| `1` | A package matches a malicious-package record |
+| `2` | The check could not complete, including an unreadable lockfile or an unavailable OSV service |
 
-The `safe:*` commands (`apps/frontend/scripts/safe-pnpm.ts`/`safePnpm.ts`) orchestrate this sequence:
+The check fails closed. It reads all OSV result pages and runs with Node built-ins before `node_modules` exists.
 
-- **`safe:add`/`safe:update`** (these change the lockfile — the package/version isn't in it yet when the command starts, so checking the current lockfile first would check the wrong thing):
-  1. `pnpm add <pkg> --lockfile-only --ignore-scripts` (or `update`) — resolve, write `pnpm-lock.yaml`, run nothing. `--lockfile-only` already prevents any real install (and therefore any lifecycle script) by itself; `--ignore-scripts` is added on top so that guarantee is explicit in the command itself.
-  2. `pnpm check:supply-chain` against the freshly-resolved lockfile.
-  3. If it passes: `pnpm install`, materializing `node_modules` from the already-checked lockfile. If it fails: the orchestrator stops and leaves step 1's `package.json`/`pnpm-lock.yaml` changes in place for review — not an unqualified `git checkout`, which would also discard unrelated local changes on those files if any were already there (see `check-supply-chain.ts`'s header comment for the exact reasoning).
-- **`safe:install`** (lockfile already resolved, `package.json` unchanged): `pnpm check:supply-chain` then `pnpm install`. Takes **no arguments at all** — `pnpm install <pkg>` is actually an alias for `pnpm add <pkg>` in pnpm, so any argument (a package name, an install flag like `--frozen-lockfile`, anything) is refused outright rather than risking a silent, unchecked install. There is currently no way to pass install flags through `safe:install`; if that's ever needed, it has to be added deliberately (e.g. an explicit flag allowlist), not assumed to already work.
-- **`safe:remove`** just runs `pnpm remove <pkg>` — nothing new is being installed, so there's nothing to check. It only exists because `.pnpmfile.mjs`'s guard can't distinguish `remove` from the others.
+## Scope and limits
 
-This sequence — not just running the script — is the actual mechanism; the script alone only answers "is this lockfile clean", it doesn't know which command produced it. See `apps/frontend/.pnpmfile.mjs` for how the sequence is enforced: a `preResolution` hook rejects any pnpm add/update/install/remove invocation not carrying the orchestrator's `PROUST_SAFE_PNPM=1` marker.
+The check covers known `MAL-*` records. A clean result cannot guarantee safety. It does not inspect package contents, check backend dependencies or replace `pnpm audit` for CVE/GHSA advisories. CI uses the reviewed lockfile without rerunning this OSV check. Unsupported lockfile entries fail the check.
 
----
-
-## Implementation
-
-`apps/frontend/scripts/`:
-
-- **`supplyChainCheck.ts`** — pure logic, zero npm dependency (deliberately — see "Why zero dependency" below): `parseLockfilePackages`, `queryMaliciousPackages`, `formatDetection`.
-- **`check-supply-chain.ts`** — CLI entry point (`pnpm check:supply-chain`), reads the real lockfile, calls the above, sets the exit code.
-
-### Lockfile parsing
-
-`pnpm-lock.yaml` (lockfileVersion `9.0`) has two blocks: `packages:` (deduplicated `name@version` keys, exactly the granularity OSV expects) and `snapshots:` (peer-dependency-resolved variants, not needed here). Only `packages:` is read.
-
-Not a general YAML parser — a minimal line scanner strictly scoped to the shape pnpm actually produces for this lockfile version, fail-closed on anything it doesn't recognize:
-
-- First line must start with `lockfileVersion: '9.0'`, or the script refuses to run (rather than guess at an unfamiliar format).
-- Inside `packages:`, a 2-space-indented `'name@version':` (or unquoted `name@version:`) line is a new entry; a 4+-space-indented line is metadata (`resolution:`, `engines:`, `peerDependencies:`, ...) belonging to the current entry; a 0-indent line ends the block. Anything else throws.
-
-### OSV batch query and pagination
-
-A single `POST https://api.osv.dev/v1/querybatch` request for the whole lockfile, which returns only `id` + `modified` per vulnerability (not full details — deliberately light). Filtered to ids starting with `MAL-`.
-
-`querybatch` paginates a query past ~1000 vulns (or a batch past ~3000 total) via `next_page_token`. Every token is followed with a continuation request — carrying only the still-paginating queries, each with `page_token` set — until exhausted, before a query is treated as fully read. A partially-read page is never treated as a final verdict.
-
-No second `GET /v1/vulns/{id}` call for a link: the advisory URL is deterministic (`https://osv.dev/vulnerability/{id}`), so the id alone is enough to produce one.
-
-### Why zero dependency
-
-This script must be able to run *before* `node_modules` exists — specifically, right after `pnpm add/update --lockfile-only`, before the real install that would populate it. A devDependency like a YAML parser would itself need `node_modules` to be importable, making the checker depend on the very install it's meant to gate. Built-ins only (`node:fs`, `fetch`, `AbortSignal.timeout`).
-
-### Exit codes
-
-| Code | Meaning |
-|---|---|
-| `0` | No `MAL-*` entry found on any checked pair. |
-| `1` | At least one pair matches a `MAL-*` entry — do not install. |
-| `2` | The check itself could not complete (lockfile unreadable/unrecognized format, OSV unreachable, non-OK HTTP response, timeout). Fail-closed: never `0` on failure. |
-
----
-
-## Current limitations
-
-- **No CI wiring for the OSV check itself.** CI trusts the already-committed, already-reviewed lockfile rather than re-running `check:supply-chain` on every job — see `apps/frontend/.pnpmfile.mjs`'s doc comment and the frontend CI workflow's `PROUST_SAFE_PNPM` env var.
-- **No retry/backoff on the OSV call.** OSV documents no rate limit today; a failure fails the check closed instead of retrying.
-- **No handling for non-registry lockfile entries** (`git:`, `file:`, tarball URLs, `link:`) beyond the parser's generic fail-closed behavior — none exist in this project's lockfile today (all direct dependencies are exact-pinned registry versions per ADR-008).
+See [dependency security](../security/dependency-security.md) for operational guidance and [ADR-008](../architecture/ADR-008-supply-chain-security.md) for dependency policy.

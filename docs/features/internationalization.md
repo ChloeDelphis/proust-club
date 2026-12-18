@@ -1,54 +1,22 @@
-# Internationalization — Technical Design
+# Internationalization
 
-How UI text is externalized from components into a translation catalog, and what that does and does not cover today.
+Interface text comes from the translation catalog. The Proust corpus stays in French, including saved selections and previews.
 
----
+## How text reaches the interface
 
-## Scope: interface text only, not the corpus
+~~~mermaid
+flowchart LR
+    A["fr.json translation catalog"] --> B["i18next"]
+    B --> C["React components"]
+    B --> D["Validation functions"]
+~~~
 
-Proust Club has two kinds of user-visible text with very different treatment:
+Components use `useTranslation()`. Plain functions use the initialized i18next instance and `i18n.t(...)`.
 
-- **Interface chrome** — labels, buttons, toasts, error messages, aria-labels. This is what this feature moves into a catalog.
-- **Corpus content** — search results, saved quotes, timeline previews. This is Marcel Proust's actual text and is never translated; it stays French regardless of the interface language.
+Keys belong to the component that owns the text. Share a key only when it serves the same interface role in each place. Labels, errors, toasts and accessible names all use the catalog.
 
-Today the interface itself is still French-only — this feature is the extraction step, not the translation step. A language switcher and additional catalogs (starting with English) are tracked separately as a follow-up.
+## Current scope
 
-## Why react-i18next
+Only French is available. The project has no language switcher or locale-based URLs yet. Catalog keys are maintained by hand. A search for accented characters can help find hardcoded text, but does not detect every case.
 
-`react-i18next` + `i18next` were chosen over `react-intl` (FormatJS) and Lingui: no build-time extraction tooling to add to the Vite pipeline, mature plural handling via `Intl.PluralRules`, and a much larger body of prior art than Lingui for a team new to i18n tooling. The tradeoff — translation keys are maintained by hand rather than extracted from source — is acceptable at this app's size.
-
-## Catalog structure
-
-`src/locales/fr.json` is a single flat file, one entry per locale (only `fr` today). Keys are dot-nested and named after the component that owns the string, e.g. `loginForm.usernameLabel`, `tagPicker.createButton`. This keeps the catalog navigable without per-feature namespace files — namespacing is deferred until a flat file actually becomes hard to work with, consistent with how shared components/hooks in this codebase are only promoted out of their owning feature once a second real consumer appears.
-
-```ts
-// src/i18n/index.ts
-i18next.use(initReactI18next).init({
-  resources: { fr: { translation: fr } },
-  lng: 'fr',
-  fallbackLng: 'fr',
-})
-```
-
-No backend or language-detector plugin is registered, so `init()` completes synchronously. This matters for the one non-component consumer pattern below.
-
-## Reading translations outside a React component
-
-Most call sites use the `useTranslation()` hook. Three validation modules (`emailValidation.ts`, `passwordValidation.ts`, `passwordIdentifierValidation.ts`) are plain functions with no component context, so they import the initialized `i18next` instance directly and call `i18n.t(...)` imperatively instead. This only works because `init()` is synchronous (see above) — if a backend or detector plugin is ever added, module-scope calls to `i18n.t(...)` would no longer be safe and would need to move inside a function body.
-
-## Sharing keys across components
-
-A key is reused across files only when the string plays the **same UI role** in both places — e.g. `common.genericError` (a generic "something went wrong, retry" fallback shown on two different pages), `tagPicker.close` (a dialog close button's aria-label, used by two different dialogs), or a form field's label reused between two forms that both collect the same field.
-
-Keys are **not** shared just because today's French text happens to coincide across different roles (a page title, a nav link, and a button, for example): a form field's label ("Nouveau mot de passe") and the grammatical subject of a validation sentence about that field ("Le nouveau mot de passe doit contenir...", which needs the article) read identically in French but are different UI roles. Each UI role gets its own key even when the wording is identical today, since a future translation is free to phrase a title, a nav link, and a button differently even where French did not need to.
-
-## Verifying nothing is left hardcoded
-
-No lint rule enforces this yet. A grep for accented French characters and curly apostrophes across `src/` can help find likely hardcoded strings; tests, generated API types, and the locale catalog itself are excluded. This is only a heuristic: it misses French UI text without those characters and does not prove that every UI string comes from the catalog.
-
-## Current limitations
-
-- **No second language or language switcher.** `localStorage` is the agreed persistence mechanism for the chosen language once it exists; not implemented yet since there is nothing to persist with only one language.
-- **No URL-based locale routing** (`/en/...`) — not needed while there's no SEO/shareable-link requirement for a per-language URL.
-- **Date/number formatting beyond what `Intl` already provides** — `QuoteCard`/`QuoteDetailModal` hardcode `Intl.DateTimeFormat('fr-FR', ...)`; revisited when a second language exists.
-- **No dedicated ESLint rule** (e.g. `eslint-plugin-i18next`) to catch future hardcoded strings automatically — grep is enough for the app's current size.
+See the [catalog](../../apps/frontend/src/locales/fr.json) for the current keys.

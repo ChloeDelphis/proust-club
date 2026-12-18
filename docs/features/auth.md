@@ -1,55 +1,49 @@
-# Auth — Technical Design
+# Authentication
 
-API contracts are documented in Swagger (`/swagger-ui.html`).
+Readers sign in with their email. A public username is optional. The account UUID is the stable identity used for ownership checks.
 
-## Identity and sessions
+## Signing in
 
-- Email is the authentication identifier (trimmed and lowercased).
-- Username is an optional public identity.
-- UUID is the stable internal identity.
-- Authentication relies on HTTP sessions and Spring Security.
-- Registration and successful password reset automatically establish a session.
-- Credentials must never be exposed in API responses or retained in session principals.
-- Password reset bypasses `AuthenticationManager` and must explicitly erase credentials before persisting the session.
+~~~mermaid
+flowchart TD
+    A["Reader submits email and password"] --> B["AuthController and AuthService"]
+    B --> C["AuthenticationManager verifies credentials"]
+    C --> D["SecurityContext saved in the HTTP session"]
+    D --> E["Browser receives the session cookie"]
+~~~
 
-See ADR-002 and ADR-013.
+Subsequent requests carry the session cookie. Spring Security restores the authentication and applies access rules. The backend resolves the account UUID from the session principal.
+
+Registration also opens a session. Admin accounts use the separate [admin sign-in](admin-console.md).
+
+## Spring Security concepts
+
+| Concept | Role in Proust Club |
+| --- | --- |
+| `AuthenticationManager` | Verifies the submitted credentials. |
+| `SecurityContext` | Holds the current authentication. |
+| `SecurityContextRepository` | Saves and retrieves the context from the HTTP session. |
+| `SecurityFilterChain` | Applies security rules to incoming requests. |
 
 ## Password policy
 
-- 15–128 characters, without composition rules.
-- Must differ from the normalized email (case-insensitive).
-- Compromised passwords are rejected using HIBP's k-anonymity API.
-- HIBP checks apply to password creation and updates, not login.
-- HIBP failures are fail-open.
-- Backend validation is authoritative.
-
-`PasswordBreachChecker` must not be exposed as a Spring Security `CompromisedPasswordChecker` bean, to prevent automatic checks during login.
-
-See [Password management](password-management.md).
+- Passwords must be 15–128 characters and differ from the account identifiers. The breach check runs on creation and updates, with a fail-open policy if the external service is unavailable.
+- Passwords are hashed with Argon2id. Credentials are removed from the session principal.
 
 ## Security
 
-- CSRF protection remains enabled.
-- Registration, login and confirmation-email resending are rate-limited.
-- Unknown accounts and incorrect passwords produce indistinguishable login errors.
-- User resolution must remain within `AuthenticationManager` to preserve timing-attack mitigation.
-
-See ADR-002, ADR-003, ADR-013 and [Rate limiting](rate-limiting.md).
+- CSRF protection remains enabled. The SPA sends the CSRF token with requests that change data.
+- Invalid credentials and unknown accounts produce the same login error. See [rate limiting](rate-limiting.md) for request limits.
 
 ## Email confirmation
 
-- New accounts start unconfirmed but remain fully usable.
-- Users can request a new confirmation email.
-- Confirmation does not require an authenticated session.
-- Tokens use 256-bit secure randomness, SHA-256 hashing at rest, atomic single-use consumption and a 24-hour expiration.
-- Confirmation and password-reset tokens are stored separately.
-- Invalid, expired and consumed tokens produce the same error.
-- Emails are sent after transaction commit. Delivery is best-effort, without automatic retries.
-- Mail delivery failures must not expose recipient addresses or account existence.
+New accounts are usable before and after email confirmation. A confirmation link can be resent. Tokens are hashed at rest, expire after 24 hours and can be consumed only once. Confirmation does not require a session.
 
-## Frontend
+Emails are sent after the transaction commits. Delivery is best-effort.
 
-- Authentication and email-confirmation state reflect the backend's current-user response.
-- Users are informed of their unconfirmed email status and can request another confirmation link.
-- Forms provide accessible validation and error feedback.
-- Shared design tokens are used across authentication pages.
+## Further reading
+
+- [Password management](password-management.md) covers reset, change and account deletion.
+- [Session-based API authentication](../architecture/ADR-002-session-based-api-auth.md) explains how the session is established.
+- [Stable identity](../architecture/ADR-013-authentication-identifiers-and-stable-identity.md) explains the distinction between email, username and UUID.
+- API contracts are available in Swagger UI at `/swagger-ui.html`.
