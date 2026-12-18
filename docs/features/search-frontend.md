@@ -1,22 +1,24 @@
-# Search
+# Search interface
 
-Search brings corpus discovery and, for signed-in users, saved-citation search together on one page.
+One page brings together corpus search and, for signed-in readers, saved-citation search.
 
-## Search experience
+## Reader flow
 
-- A corpus query finds matching paragraphs across the seven volumes. Results show a short excerpt with the match highlighted; opening one reveals the full paragraph and its reading context.
-- Readers can select a passage from an excerpt and save it as a citation. Match positions remain tied to the original paragraph.
-- Signed-in users can switch to saved citations and tags. The search phrase stays in the field; an empty phrase means no text filter in this scope.
-- Corpus search starts at two characters. Results appear ten per page, and existing results stay visible while a refresh is in progress.
+~~~mermaid
+flowchart LR
+    A["Enter a phrase"] --> B{"Search scope"}
+    B --> C["Proust corpus"]
+    B --> D["My saved citations"]
+    C --> E["Open a paragraph or save a passage"]
+    D --> F["Open and manage a citation"]
+~~~
 
-## Location and responsive navigation
+Corpus search starts at two characters and returns ten results per page. Each result shows the match in an excerpt. Opening it reveals the full paragraph and reading context.
 
-- Tome and part filters combine with the phrase, and with tags when searching saved citations. Changing the location resets pagination.
-- On desktop, readers navigate by the frieze. Below 768 px, the frieze is hidden and the tome list appears in the burger drawer; a shared breadcrumb above the search field shows the selected location.
-- In the drawer, the tome title selects that tome and the separate chevron reveals its parts. Selecting a part narrows the results; breadcrumb ancestors clear the more specific location filter.
+Signed-in readers can switch to saved citations. The phrase is preserved when switching scopes. An empty phrase shows all saved citations within the active filters.
 
-## How results are prepared
+## Location filters
 
-The frontend sends the phrase and active filters through the API layer. The backend returns full paragraphs with match positions; the frontend builds the excerpts and highlights while preserving positions for citation saving.
+Volume and part filters combine with the phrase and, for saved citations, the selected tag. Changing location resets pagination. The desktop frieze and the mobile volume drawer share the selection. Breadcrumbs return to a broader location.
 
-During corpus search, the frieze uses public match locations and counts. Personal quote data is used only for the signed-in user's saved-citation view.
+See [corpus search](search.md), [personal timeline](personal-timeline.md) and [quote selections](quote-save-tags.md) for the related behavior.

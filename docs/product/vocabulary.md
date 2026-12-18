@@ -1,68 +1,29 @@
 # Vocabulary
 
-Shared domain vocabulary for Proust Club.
+Canonical terms for the product, code and API.
 
-These definitions are the canonical meanings of the terms used throughout the project, including the codebase, documentation and API.
+## Volume
 
----
+One of the seven books of _À la recherche du temps perdu_, such as _Du côté de chez Swann_. Stored in `volumes`.
 
-### Volume
+## Part
 
-One of the seven books of _À la recherche du temps perdu_ (e.g. _Du côté de chez Swann_).
+A named section within a volume, such as _Combray_. The work has 25 parts. Stored in `parts`.
 
-Database: `volumes`
+## Paragraph
 
----
+A block of text delimited by blank lines in the source file. It is the unit of search, navigation and quote selection. Stored in `paragraphs`.
 
-### Part (_partie_)
+## Position
 
-A named section within a volume (e.g. _Combray_).
+The unique, one-based reading-order index of a paragraph across the work. Used to order search results and navigate the corpus.
 
-The work is divided into 25 parts.
+## Quote selection
 
-Database: `parts`
+A passage saved by a reader within one paragraph. It contains the paragraph ID, selected text and offsets, with an optional comment and tags. Stored in `quote_selections`.
 
----
+## Tag
 
-### Paragraph (_paragraphe_)
+A personal label used to organize saved quotes. A tag belongs to one user and can be attached to several quotes. Stored in `tags`.
 
-The atomic reading unit of the corpus.
-
-A paragraph is a block of text delimited by blank lines in the source text. Search results, annotations and quote selections are all anchored to paragraphs.
-
-Database: `paragraphs`
-
----
-
-### Position
-
-The unique reading-order index of a paragraph across the entire work.
-
-Positions are 1-based and preserve the original order of the novel, regardless of volume or part. They are used for navigation, search result ordering and timeline visualizations.
-
----
-
-### Quote Selection (_citation_)
-
-A portion of text selected by a reader within a paragraph and saved as a personal reference.
-
-A quote selection is defined by:
-
-- `paragraphId`
-- `startOffset`
-- `endOffset`
-- `selectedText`
-- an optional personal `comment`
-- zero or more tags
-
-Database: `quote_selections`
-
----
-
-### Tag
-
-A personal label attached to one or more quote selections.
-
-Tags belong to a user and are never part of the original corpus. They allow readers to organize passages into meaningful collections and connect ideas across the work.
-
-Database: `tags`
+See the [data model](../architecture/data-model.md) for table relationships.

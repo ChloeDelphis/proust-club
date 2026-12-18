@@ -1,32 +1,33 @@
 # Admin console
 
-The private admin console gives the operator a compact view of account and saved-content totals, a 30-day registration/deletion history, and controls for email alerts. It is served by the existing React app at `/admin`; the login page is `/admin/login`. The interface reuses Proust Club's page/surface and plum accent tokens, upright EB Garamond brand titles and DM Sans controls. It omits the reader navigation while in the admin route. The login page retains the centered Proust Club brand and tagline as non-clickable text.
+The admin area gives the operator a private view of aggregate activity and notification controls. It does not expose individual citations, comments, tags or reading history.
 
-The dashboard uses the same white card surface as saved-quote cards, fine borders and a soft plum-tinted shadow, with a short frieze rule beneath its main title. Headings use the existing upright brand serif; summary values use the same interface typeface as their labels and controls.
+## Access and MFA
 
-## Access and authentication
+~~~mermaid
+flowchart TD
+    A["Email and password"] --> B["Verify credentials and admin role"]
+    B --> C["Verify TOTP or unused recovery code"]
+    C --> D["Open admin session"]
+    D --> E["Access protected admin resources"]
+~~~
 
-`POST /api/admin/auth/login` takes an email, password and either a six-digit TOTP or one unused recovery code. A successful second-factor check opens the existing secure session. The endpoint applies the login rate limits. `/api/admin/**` is role-protected by Spring Security; the frontend route guard only improves navigation and is not an authorization control.
+Admin sign-in uses a dedicated endpoint. The ordinary reader login cannot create an admin session. Spring Security checks the admin role on protected API requests.
 
-Admin accounts cannot use `POST /api/auth/login`, which rejects them with the same generic invalid-credentials response used for a failed login. Password-reset confirmation changes the admin password and invalidates existing admin sessions but does not create a new session; the admin must sign in through the MFA endpoint afterward.
+A TOTP authenticator generates a short code from a shared secret and the current time. The server verifies the code and prevents reuse of an accepted time step. A recovery code can be used once in place of a TOTP code.
 
-The first admin is provisioned with the private CLI command described in the workspace's `private/notes-techniques/admin-bootstrap.md` operator runbook. It promotes one already-verified `USER`; there is no public or HTTP role-promotion operation. This supports both local and production databases through the configured DB connection.
+Resetting an admin password does not open a session. The next sign-in still requires MFA.
 
-The provisioning and MFA reset CLI processes close their Spring context after printing their one-time output; they do not leave the scheduler running in the background.
+## Provisioning and recovery
 
-If the authenticator and all recovery codes are lost, `./gradlew resetAdminMfa` replaces the stored TOTP credential and recovery codes for the verified admin account. This is a privileged offline operation, requires `ADMIN_CONFIRM_MFA_RESET=RESET`, and prints the new setup details once. Stop every backend instance before running it and restart afterward; the app's current session registry is in memory, and restart invalidates those sessions.
+The first admin is provisioned through the private operator runbook `private/notes-techniques/admin-bootstrap.md`. A privileged CLI task promotes an already-verified account and displays the authenticator setup details and recovery codes once.
+
+The TOTP secret is encrypted with AES-GCM. Recovery codes are stored as SHA-256 hashes. Provide a stable, base64-encoded 32-byte `ADMIN_MFA_ENCRYPTION_KEY` outside source control and back it up separately from the database. A missing or invalid key prevents MFA provisioning and verification. Replacing the key without re-encrypting the secrets makes them unreadable.
+
+If the authenticator and all recovery codes are lost, the privileged `resetAdminMfa` Gradle task requires `ADMIN_CONFIRM_MFA_RESET=RESET`. Stop all backend instances first and restart afterward. Keep the newly printed setup details private.
 
 ## Data and privacy
 
-- The dashboard labels the registered-user total “Comptes utilisateurs”. It counts existing `USER` rows, including accounts with unconfirmed email addresses; admin accounts are excluded. Quote and tag totals are live counts owned by `USER` accounts; admin accounts are excluded.
-- The 30-day activity view reads UTC daily totals. Registration and account deletion counters are incremented in the business transaction. A deletion remains countable after the user's row and personal data are removed.
-- The metrics store no user identifier. The admin notification outbox stores only event type, time and retry state. It contains neither an email nor quote content; the recipient is resolved from the current admin row when sent.
-- Email notifications default to enabled when the first admin is provisioned. Their switches persist in the admin console. A short transaction reserves each outbox event before SMTP runs; the three-minute lease can be reclaimed after expiry. SMTP connection, read and write timeouts are 20 seconds. Delivery uses bounded batches and backoff and is at least once: a crash after SMTP accepts a message but before success is stored can produce a duplicate. Messages contain only the event type and its UTC timestamp.
-- Completed outbox events are retained for 30 days after sending or explicit neutralization, then purged daily in bounded batches. PostgreSQL `SKIP LOCKED` lets concurrent instances claim distinct rows. Pending, retrying and unresolved events are never eligible, regardless of age. Each run reports only aggregate deletion counts; the batch cap is 10,000 rows per run, and remaining eligible rows are picked up by later daily runs.
-- The console does not show per-user citations, comments, tags or reading history, and does not measure login/session duration.
+The dashboard uses aggregate counts. Notification events contain no user identity or quote content. Delivery can be retried, and completed events are purged after 30 days.
 
-## Operations and network boundary
-
-`ADMIN_MFA_ENCRYPTION_KEY` must be a stable base64-encoded 32-byte key provided through the runtime environment or secret store. The app fails closed for MFA provisioning and verification when the key is missing or invalid. Keep different keys for local and production environments. Do not put the key, TOTP setup URI or recovery codes in source control, normal application logs or a shared transcript.
-
-The backend and frontend remain in the same deployment for this version. If a future hosting provider supports a trusted IP allowlist, apply it at the proxy/WAF boundary after selecting the production topology. A dynamic home IP may need a VPN with a fixed egress address. Do not use `X-Forwarded-For` as an application-level access check.
+See [ADR-020](../architecture/ADR-020-admin-console-and-provisioning.md) for the access and provisioning decisions.

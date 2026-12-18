@@ -1,45 +1,22 @@
 # jOOQ code generation
 
-## Purpose
+Flyway migrations define the database schema. jOOQ generates Java references to its tables and columns, so compilation catches missing or renamed columns.
 
-The backend uses jOOQ's generated table and column references for queries against the PostgreSQL schema. A misspelled or removed schema column now fails Java compilation instead of being accepted as an unverified string until the query runs.
+## Build flow
 
-Flyway migrations remain the sole schema source of truth. The official jOOQ Gradle plugin reads the live PostgreSQL schema after Flyway has applied pending migrations. Generated Java sources are derived build output under `apps/backend/build/generated-src/jooq/main`; they are not checked into version control.
+~~~mermaid
+flowchart LR
+    A["Flyway migrations"] --> B["Local PostgreSQL schema"]
+    B --> C["jOOQ generated references"]
+    C --> D["Java compilation and repositories"]
+~~~
 
-## Data flow
-
-```text
-Flyway migration files
-        ↓
-PostgreSQL (local Docker Compose database or CI PostgreSQL service)
-        ↓
-Flyway migration task → jOOQ code generation
-        ↓
-Generated table and column references → Java compilation → backend repositories
-```
-
-The `jooqCodegen` Gradle task first runs `migrateSchemaForCodegen`, a small Java entry point that invokes Flyway with the same migration directory as the application. jOOQ then inspects the `corpus`, `identity`, `library` and `admin` schemas and generates only the table metadata needed by the backend. Each schema has its own generated package under `com.proustclub.jooq`; repositories import table references from their owning schemas. Runtime jOOQ renders schema-qualified table names, so application queries do not depend on PostgreSQL's `search_path`. The `compileJava` task depends on code generation, so a normal build uses references generated from the current schema.
-
-The project generates jOOQ table, column, and record classes but no POJOs, DAOs, or database routines. Repositories retain their existing query structure, transaction boundaries, internal read models, and API mappings. `TIMESTAMPTZ` fields are generated as `OffsetDateTime`; the repositories convert those values to `Instant` at their existing domain boundaries. PostgreSQL `SMALLINT` fields are generated as `Short` and converted to the existing integer read model where needed.
+The Gradle build migrates the code-generation database before generating references. The four application schemas are included. Generated files live under `apps/backend/build/generated-src/jooq/main` and are not versioned.
 
 ## Local development
 
-From the repository root, start PostgreSQL:
+Start PostgreSQL with `docker compose up -d postgres` from the repository root. From `apps/backend`, run `./gradlew jooqCodegen` to generate references explicitly. A normal build also runs generation.
 
-```bash
-docker compose up -d postgres
-```
+The code-generation connection uses `JOOQ_DB_URL`, `JOOQ_DB_USERNAME` and `JOOQ_DB_PASSWORD`. It defaults to local Compose settings and rejects non-loopback hosts for migration.
 
-From `apps/backend`, generate the references explicitly:
-
-```bash
-./gradlew jooqCodegen
-```
-
-The task applies any pending Flyway migrations to the configured code generation database before generation. A regular `./gradlew build` also runs code generation before Java compilation. Set `JOOQ_DB_URL`, `JOOQ_DB_USERNAME`, and `JOOQ_DB_PASSWORD` to use a different local database; they default to the local Docker Compose settings and are separate from the application's `DB_*` settings. The migration helper rejects non-loopback hosts so a build cannot accidentally migrate a remote database.
-
-Do not edit files under `build/generated-src/jooq/main`; update the Flyway migration and regenerate instead. Database credentials supplied through environment variables are used only for the local code generation connection and are not written into generated sources.
-
-## CI
-
-The backend CI job provides a PostgreSQL service with the same development-only credentials. The Gradle build applies Flyway migrations and generates references before compilation and the existing backend test suite.
+Change the schema through Flyway, then regenerate. See the [data model](../architecture/data-model.md) for the application schemas.
