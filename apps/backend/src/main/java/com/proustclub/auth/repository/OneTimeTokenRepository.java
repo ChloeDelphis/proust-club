@@ -24,6 +24,12 @@ public class OneTimeTokenRepository {
         this.dsl = dsl;
     }
 
+    public int deleteUnusable(OneTimeTokenTable tokenTable, OffsetDateTime cutoff) {
+        return dsl.deleteFrom(tokenTable.table)
+                .where(tokenTable.expiresAt.le(cutoff).or(tokenTable.usedAt.isNotNull()))
+                .execute();
+    }
+
     // Upsert rather than a plain insert: a partial unique index (see migration V10) allows at
     // most one row per user with used_at IS NULL, so a still-live token from an earlier request
     // is the ON CONFLICT target and gets overwritten in place instead of inserted alongside it.
