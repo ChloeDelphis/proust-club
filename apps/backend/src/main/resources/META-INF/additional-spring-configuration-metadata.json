@@ -1,0 +1,22 @@
+{
+  "properties": [
+    {
+      "name": "app.auth.token-cleanup.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether to enable scheduled cleanup of expired or consumed authentication tokens.",
+      "defaultValue": true
+    },
+    {
+      "name": "app.auth.token-cleanup.cron",
+      "type": "java.lang.String",
+      "description": "Cron expression for scheduled cleanup of expired or consumed authentication tokens.",
+      "defaultValue": "0 0 0 * * *"
+    },
+    {
+      "name": "app.auth.token-cleanup.zone",
+      "type": "java.lang.String",
+      "description": "Time zone used to evaluate the cleanup cron expression.",
+      "defaultValue": "Europe/Paris"
+    }
+  ]
+}
