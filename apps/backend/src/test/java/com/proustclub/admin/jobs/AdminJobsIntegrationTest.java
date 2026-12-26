@@ -13,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -31,6 +32,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {"app.auth.token-cleanup.enabled=false", "spring.mvc.problemdetails.enabled=true"})
 @Import(TestcontainersConfiguration.class)
 @AutoConfigureMockMvc
+// Backdated fixtures must stay RUNNING until the test explicitly reconciles them.
+@MockitoBean(types = JobHistoryMaintenance.class, enforceOverride = true)
 class AdminJobsIntegrationTest {
     private static final String JOBS = "/api/admin/jobs";
     private static final String ALL = JOBS + "/executions";
