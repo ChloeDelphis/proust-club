@@ -14,7 +14,7 @@ For a vulnerable transitive dependency, use an override in `apps/frontend/pnpm-w
 | `pnpm audit` | Checks the frontend dependency tree for published advisories. The PR job is non-required; the weekly job fails on High/Critical findings or audit failure and reports all severities. |
 | GitHub Dependabot | Reports vulnerable or malicious dependencies and can open security update PRs. An alert without a PR still needs triage and, when applicable, a normal fix PR. |
 
-Gradle dependency-graph coverage is unverified; confirm that resolved backend packages appear in GitHub's dependency graph.
+The [backend submission workflow](../../.github/workflows/backend-dependency-submission.yml) sends resolved Gradle dependencies to GitHub on pushes to `master` that change the backend or the workflow. To refresh the inventory manually, run it on `master`. After the first submission, confirm that GitHub lists direct and transitive Maven packages with the versions resolved by Gradle.
 
 ## Documentation
 

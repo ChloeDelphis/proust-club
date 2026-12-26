@@ -1,6 +1,6 @@
 # ADR-008: Dependency and supply-chain security
 
-**Status:** Accepted · **Created:** 2026-08-05 · **Updated:** 2026-10-24
+**Status:** Accepted · **Created:** 2026-08-05 · **Updated:** 2026-12-26
 
 ## Context
 
@@ -12,7 +12,7 @@ Frontend dependencies can introduce known vulnerabilities or malicious install-t
 - Require `pnpm safe:*` for frontend dependency changes; `safe:add`, `safe:update`, and `safe:install` check the lockfile against OSV's malicious-package data before installing packages.
 - Use `pnpm audit` for published advisories. Its PR job is non-required; the weekly job fails on High/Critical findings or audit failure and reports all severities.
 - Patch vulnerable transitive dependencies with pnpm workspace overrides when their parent packages have not yet resolved a fixed version.
-- Use Dependabot alerts and security update PRs, plus GitHub dependency submission for repository-wide monitoring. Confirm that the dependency graph includes resolved Gradle packages.
+- Use Dependabot alerts and security update PRs for repository-wide monitoring. Submit resolved Gradle dependencies from a dedicated workflow on `master` to keep write access out of pull request builds.
 
 ## Rationale
 
