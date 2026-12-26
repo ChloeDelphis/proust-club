@@ -56,6 +56,18 @@
   cursor: not-allowed;
 }
 
+.button:disabled[aria-busy='true'] {
+  color: var(--color-accent);
+  background: var(--color-login-pending-bg);
+  cursor: wait;
+}
+
+@media (max-width: 24rem) {
+  .button:disabled[aria-busy='true'] {
+    padding-inline: var(--space-2);
+  }
+}
+
 .button:focus-visible {
   outline: var(--border-width) solid var(--color-accent);
   outline-offset: var(--space-1);

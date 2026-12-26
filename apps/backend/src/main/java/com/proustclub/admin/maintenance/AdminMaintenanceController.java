@@ -32,7 +32,8 @@ public class AdminMaintenanceController {
 
     @PostMapping(value = "/api/admin/maintenance/token-cleanup", produces = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Run token cleanup", description = "Requires an admin session and a valid CSRF token. "
-            + "Deletes expired or consumed tokens and returns the committed counts.")
+            + "Deletes expired or consumed tokens and returns the committed counts. "
+            + "The response duration includes commit. Stored execution timing ends before the history write.")
     @ApiResponse(responseCode = "200", description = "Committed cleanup result")
     @ApiResponse(responseCode = "401", description = "Not authenticated", content = @Content(
             mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class)))
@@ -43,7 +44,7 @@ public class AdminMaintenanceController {
     public TokenCleanupResult cleanupTokens(Authentication authentication) {
         var adminId = currentUser.resolveUuid(authentication);
         try {
-            var result = cleanupService.cleanupUnusableTokens(TokenCleanupResult.Trigger.MANUAL);
+            var result = cleanupService.cleanupManually(adminId);
             log.info("admin_token_cleanup outcome=success actorUserId={}", adminId);
             return result;
         } catch (RuntimeException e) {

@@ -1,69 +1,3 @@
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-index-modal);
-  background: color-mix(in srgb, var(--color-surface-inverse) 35%, transparent);
-  animation: backdrop-in var(--motion-duration-fast) var(--motion-ease-out);
-}
-
-.popup {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  z-index: calc(var(--z-index-modal) + 1);
-  box-sizing: border-box;
-  width: min(32rem, calc(100% - var(--space-8)));
-  max-height: min(90dvh, 42rem);
-  overflow-y: auto;
-  padding: var(--space-8);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-page-bg);
-  box-shadow: var(--shadow-modal-soft);
-  transform: translate(-50%, -50%);
-  animation: modal-in var(--motion-duration-fast) var(--motion-ease-out);
-}
-
-.closeButton {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  display: grid;
-  width: var(--space-8);
-  height: var(--space-8);
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-text-muted);
-  font: 400 var(--text-xl) / var(--line-height-tight) var(--font-ui);
-  cursor: pointer;
-}
-
-.closeButton:hover {
-  color: var(--color-accent-quiet);
-}
-
-.closeButton:focus-visible {
-  outline: var(--border-width) solid var(--color-accent-quiet);
-  outline-offset: var(--space-1);
-}
-
-.closeButton:disabled {
-  cursor: not-allowed;
-}
-
-.title {
-  margin: 0 0 var(--space-3);
-  padding-right: var(--space-8);
-  color: var(--color-text);
-  font-family: var(--font-brand);
-  font-size: var(--text-xl);
-  font-weight: 500;
-  line-height: var(--line-height-snug);
-}
-
 .copy {
   display: grid;
   gap: var(--space-3);
@@ -171,11 +105,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .backdrop,
-  .popup {
-    animation: none;
-  }
-
   .spinner {
     animation: none;
   }

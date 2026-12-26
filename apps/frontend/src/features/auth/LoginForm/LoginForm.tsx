@@ -6,7 +6,7 @@ import FormField from '../FormField/FormField'
 import { emailFormatError } from '../emailValidation'
 import styles from '../AuthForm.module.css'
 
-export default function LoginForm({ onSubmit }: LoginFormProps) {
+export default function LoginForm({ onSubmit, pending }: LoginFormProps) {
   const { t } = useTranslation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -14,6 +14,7 @@ export default function LoginForm({ onSubmit }: LoginFormProps) {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (pending) return
     const trimmedEmail = email.trim()
     if (!trimmedEmail || !password) {
       setError(t('loginForm.missingFieldsError'))
@@ -49,8 +50,8 @@ export default function LoginForm({ onSubmit }: LoginFormProps) {
           {t('loginPage.forgotPasswordLink')}
         </Link>
       </div>
-      <button className={styles.button} type="submit">
-        {t('loginForm.submitButton')}
+      <button className={styles.button} type="submit" disabled={pending} aria-busy={pending}>
+        {t(pending ? 'loginForm.submitting' : 'loginForm.submitButton')}
       </button>
       {error && <p className={styles.error} role="alert">{error}</p>}
     </form>

@@ -74,6 +74,7 @@
 
   --color-accent: var(--plum-1);
   --color-accent-hover: var(--plum-2);
+  --color-login-pending-bg: var(--rose-1);
   --color-accent-quiet: var(--plum-1);
 
   --color-highlight-bg: var(--apricot);

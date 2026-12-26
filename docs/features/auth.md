@@ -45,7 +45,7 @@ Emails are sent after the transaction commits. Delivery is best-effort.
 
 The backend removes expired or consumed one-time tokens to keep obsolete rows from accumulating. Reset and confirmation already accept only existing, unused tokens that have yet to expire. A consumed token is rejected before and after cleanup.
 
-Cleanup covers `identity.password_reset_tokens` (30-minute lifetime) and `identity.email_verification_tokens` (24-hour lifetime). Each run reads the UTC clock once and deletes rows whose `expires_at` is at or before that instant or whose `used_at` is set. Only unused tokens with a future expiration remain.
+Cleanup covers `identity.password_reset_tokens` (30-minute lifetime) and `identity.email_verification_tokens` (24-hour lifetime). Each run fixes one UTC cutoff and deletes rows whose `expires_at` is at or before that instant or whose `used_at` is set. Only unused tokens with a future expiration remain.
 
 ### Components
 
@@ -54,7 +54,7 @@ flowchart LR
     CRON["Spring scheduling<br/>Invokes the configured cron task"]
     SCHEDULER["TokenCleanupScheduler<br/>Runs scheduled cleanup and logs failures"]
     ADMIN["AdminMaintenanceController<br/>Receives authorized requests and audits outcomes"]
-    SERVICE["TokenCleanupService<br/>Sets the cutoff and owns the transaction"]
+    SERVICE["TokenCleanupService<br/>Uses the run cutoff and owns the transaction"]
     CLOCK["Clock<br/>Supplies the current instant"]
     REPO["OneTimeTokenRepository<br/>Executes jOOQ deletes and returns row counts"]
     DB[("PostgreSQL")]
@@ -62,6 +62,9 @@ flowchart LR
     CRON --> SCHEDULER
     SCHEDULER --> SERVICE
     ADMIN --> SERVICE
+    SERVICE --> TRACKER[JobExecutionTracker]
+    TRACKER --> CLOCK
+    TRACKER --> HISTORY[JobExecutionRepository] --> DB
     SERVICE --> CLOCK
     SERVICE --> REPO
     REPO --> DB
@@ -91,57 +94,9 @@ flowchart TD
 
 ### Transaction and logging
 
-Each run opens its own Spring transaction with a 30-second timeout. Both callers delete from the tables in the same order. Concurrent runs can wait for each other in PostgreSQL, and each counts only the rows it deletes. A failure during either delete rolls back both. The service measures elapsed time with a monotonic clock, including the commit, and builds and logs the result after the commit succeeds. The scheduler logs failures and waits for the next scheduled run. The manual endpoint audits the administrator's UUID and the outcome. The logs contain no token data.
+After [recording the start](../architecture/data-model.md#key-decisions-for-maintenance-history), each run opens its own Spring transaction with a 30-second timeout. Both callers delete from the tables in the same order. Concurrent runs can wait for each other in PostgreSQL, and each counts only the rows it deletes. A failure during either delete or the final history write rolls back both. The service measures elapsed time with a monotonic clock, including the commit, and builds and logs the result after the commit succeeds. The scheduler logs failures and waits for the next scheduled run. The manual endpoint audits the administrator's UUID and the outcome. The logs contain no token data.
 
-~~~mermaid
-sequenceDiagram
-    participant Entry as Scheduler or admin controller
-    participant Service as TokenCleanupService
-    participant Tx as Spring transaction infrastructure
-    participant Repo as OneTimeTokenRepository (jOOQ)
-    participant DB as PostgreSQL
-
-    Entry->>Service: Run cleanup with SCHEDULED or MANUAL
-    Service->>Service: Record start time, monotonic timer and UTC cutoff
-    Service->>Tx: Execute cleanup in its own transaction
-    Tx->>DB: Begin transaction
-    Tx->>Tx: Set the 30-second transaction deadline
-    Tx->>Service: Run deletion callback
-    loop Password reset then email verification
-        Service->>Repo: Delete expired or consumed rows using the same cutoff
-        Repo->>DB: DELETE where expires_at <= cutoff OR used_at IS NOT NULL
-        alt Delete succeeds
-            DB-->>Repo: Deleted row count
-            Repo-->>Service: Deleted row count
-        else Delete fails or times out
-            DB-->>Repo: Error or cancellation
-            Repo-->>Service: Exception
-            break Abort cleanup
-                Service-->>Tx: Propagate exception
-                Tx->>DB: Roll back the transaction
-                Tx-->>Service: Propagate exception
-                Service-->>Entry: Propagate exception
-                Entry->>Entry: Log failure
-            end
-        end
-    end
-    Service-->>Tx: Return deletion counts from callback
-    Tx->>DB: Commit
-    alt Commit succeeds
-        DB-->>Tx: Commit confirmed
-        Tx-->>Service: Return committed counts
-        Service->>Service: Measure duration, build result and log counts
-        Service-->>Entry: Return TokenCleanupResult
-        opt Manual trigger
-            Entry->>Entry: Audit admin UUID and return HTTP 200
-        end
-    else Commit fails
-        DB-->>Tx: Commit error
-        Tx-->>Service: Propagate exception
-        Service-->>Entry: Propagate exception
-        Entry->>Entry: Log failure
-    end
-~~~
+See [the execution lifecycle](../architecture/ADR-022-maintenance-execution-history.md#execution-lifecycle) for commit and recovery semantics shared with notification retention.
 
 ### Configuration
 

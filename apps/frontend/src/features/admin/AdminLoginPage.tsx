@@ -12,12 +12,15 @@ import { setAuthenticatedUser } from '../auth/useCurrentUser'
 import authFormStyles from '../auth/AuthForm.module.css'
 import authPageStyles from '../auth/AuthPage.module.css'
 
+const loginKey = ['admin', 'login']
+
 export default function AdminLoginPage() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [form, setForm] = useState<AdminLoginParams>({ email: '', password: '', code: '' })
   const mutation = useMutation({
+    mutationKey: loginKey,
     mutationFn: (params: AdminLoginParams) => adminLogin(params),
     onSuccess: user => {
       setAuthenticatedUser(queryClient, user)
@@ -34,7 +37,10 @@ export default function AdminLoginPage() {
       <BrandHeader />
       <main className={authPageStyles.root}>
         <h1 className={authPageStyles.title}>{t('adminLogin.title')}</h1>
-        <form className={authFormStyles.root} onSubmit={event => { event.preventDefault(); mutation.mutate(form) }}>
+        <form className={authFormStyles.root} onSubmit={event => {
+          event.preventDefault()
+          if (!queryClient.isMutating({ mutationKey: loginKey })) mutation.mutate(form)
+        }}>
           <FormField
             label={t('adminLogin.emailLabel')}
             type="email"
@@ -61,8 +67,8 @@ export default function AdminLoginPage() {
             value={form.code}
             onChange={event => setForm(current => ({ ...current, code: event.target.value }))}
           />
-          <button className={authFormStyles.button} type="submit" disabled={mutation.isPending}>
-            {mutation.isPending ? t('adminLogin.submitting') : t('adminLogin.submit')}
+          <button className={authFormStyles.button} type="submit" disabled={mutation.isPending} aria-busy={mutation.isPending}>
+            {t(mutation.isPending ? 'loginForm.submitting' : 'adminLogin.submit')}
           </button>
         </form>
         {mutation.isError && <ErrorMessage message={errorMessage} />}

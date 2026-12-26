@@ -1,6 +1,12 @@
 {
   "properties": [
     {
+      "name": "app.admin.jobs.retention-days",
+      "type": "java.lang.Integer",
+      "description": "Days to retain closed maintenance job executions.",
+      "defaultValue": 90
+    },
+    {
       "name": "app.auth.token-cleanup.enabled",
       "type": "java.lang.Boolean",
       "description": "Whether to enable scheduled cleanup of expired or consumed authentication tokens.",

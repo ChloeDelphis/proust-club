@@ -1,6 +1,9 @@
 package com.proustclub.admin;
 
 import com.proustclub.admin.auth.AdminMfaService;
+import com.proustclub.admin.jobs.JobExecutionRepository;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import tools.jackson.databind.ObjectMapper;
 import com.proustclub.admin.notifications.AdminNotificationPreferences;
 import com.proustclub.admin.notifications.AdminNotificationRetentionJob;
 import com.proustclub.admin.notifications.AdminNotificationWorker;
@@ -16,6 +19,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.util.AopTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.mock.web.MockHttpSession;
 
@@ -32,7 +36,11 @@ import dev.samstevens.totp.code.DefaultCodeGenerator;
 import static com.proustclub.jooq.admin.Tables.*;
 import static com.proustclub.jooq.identity.Tables.*;
 import static com.proustclub.jooq.library.Tables.*;
+import static com.proustclub.jooq.maintenance.Tables.JOB_EXECUTIONS;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.doThrow;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -47,6 +55,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @TestPropertySource(properties = "app.admin.mfa-encryption-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
 class AdminConsoleIntegrationTest {
 
+    @MockitoSpyBean JobExecutionRepository history;
+    @Autowired ObjectMapper mapper;
     @Autowired MockMvc mockMvc;
     @Autowired DSLContext dsl;
     @Autowired PasswordEncoder passwordEncoder;
@@ -58,6 +68,7 @@ class AdminConsoleIntegrationTest {
 
     @BeforeEach
     void cleanAdminState() {
+        dsl.deleteFrom(JOB_EXECUTIONS).execute();
         dsl.deleteFrom(ADMIN_NOTIFICATION_OUTBOX).execute();
         dsl.deleteFrom(ADMIN_DAILY_METRICS).execute();
         dsl.deleteFrom(ADMIN_NOTIFICATION_SETTINGS).execute();
@@ -169,6 +180,11 @@ class AdminConsoleIntegrationTest {
         var unresolved = insertNotification(now.minusDays(60), null, now.minusDays(31), null, 8, "PermanentDeliveryFailure");
 
         notificationRetentionJob.purgeExpiredNotifications();
+        var job = dsl.selectFrom(JOB_EXECUTIONS).fetchSingle();
+        assertThat(job.getStatus()).isEqualTo("SUCCESS");
+        assertThat(job.getJobName()).isEqualTo("admin-notification-retention");
+        assertThat(mapper.readValue(job.getResult().data(), JobExecutionRepository.NotificationCounts.class))
+                .isEqualTo(new JobExecutionRepository.NotificationCounts(2, 1, false));
 
         assertThat(notificationExists(expiredSent)).isFalse();
         assertThat(notificationExists(expiredSuppressed)).isFalse();
@@ -183,6 +199,30 @@ class AdminConsoleIntegrationTest {
         assertThat(notificationExists(pending)).isTrue();
         assertThat(notificationExists(retrying)).isTrue();
         assertThat(notificationExists(unresolved)).isTrue();
+    }
+
+    @Test
+    void failedFinalHistoryWriteOnlyRollsBackTheLastBatch() {
+        var expired = OffsetDateTime.now(ZoneOffset.UTC).minusDays(40);
+        var insert = dsl.insertInto(ADMIN_NOTIFICATION_OUTBOX,
+                ADMIN_NOTIFICATION_OUTBOX.EVENT_TYPE, ADMIN_NOTIFICATION_OUTBOX.SENT_AT);
+        for (int i = 0; i < 501; i++) {
+            insert.values("REGISTRATION", expired);
+        }
+        insert.execute();
+        // Stub the target so setup does not invoke the MANDATORY transaction interceptor.
+        JobExecutionRepository target = AopTestUtils.getUltimateTargetObject(history);
+        doThrow(new IllegalStateException("History unavailable")).when(target).succeed(any(), any(), anyLong(), any());
+
+        assertThatThrownBy(notificationRetentionJob::purgeExpiredNotifications)
+                .isInstanceOf(IllegalStateException.class);
+
+        assertThat(dsl.fetchCount(ADMIN_NOTIFICATION_OUTBOX)).isOne();
+        var job = dsl.selectFrom(JOB_EXECUTIONS).fetchSingle();
+        assertThat(job.getStatus()).isEqualTo("FAILED");
+        assertThat(job.getErrorCode()).isEqualTo("HISTORY_WRITE_FAILED");
+        assertThat(mapper.readValue(job.getResult().data(), JobExecutionRepository.NotificationCounts.class))
+                .isEqualTo(new JobExecutionRepository.NotificationCounts(500, 1, false));
     }
 
     @Test

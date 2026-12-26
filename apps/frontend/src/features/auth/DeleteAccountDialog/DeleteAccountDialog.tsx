@@ -3,6 +3,7 @@ import { Dialog } from '@base-ui/react/dialog'
 import { useTranslation } from 'react-i18next'
 import FormField from '../FormField/FormField'
 import ErrorMessage from '../../../components/ErrorMessage/ErrorMessage'
+import dialog from '../../../components/Dialog/Dialog.module.css'
 import styles from './DeleteAccountDialog.module.css'
 
 interface DeleteAccountDialogProps {
@@ -43,16 +44,16 @@ export default function DeleteAccountDialog({
       onOpenChange={nextOpen => { if (!nextOpen && !isDeleting) cancel() }}
     >
       <Dialog.Portal>
-        <Dialog.Backdrop className={styles.backdrop} />
-        <Dialog.Popup className={styles.popup} aria-labelledby={titleId} aria-describedby={descriptionId}>
+        <Dialog.Backdrop className={dialog.backdrop} />
+        <Dialog.Popup className={dialog.popup} aria-labelledby={titleId} aria-describedby={descriptionId}>
           <Dialog.Close
-            className={styles.closeButton}
+            className={dialog.closeButton}
             aria-label={t('tagPicker.close')}
             disabled={isDeleting}
           >
             ×
           </Dialog.Close>
-          <Dialog.Title className={styles.title} id={titleId}>
+          <Dialog.Title className={dialog.title} id={titleId}>
             {t('deleteAccountDialog.title')}
           </Dialog.Title>
           <div className={styles.copy} id={descriptionId}>

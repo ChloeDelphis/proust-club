@@ -16,6 +16,8 @@ import ErrorMessage from './components/ErrorMessage/ErrorMessage'
 import GuestQuoteSaveProvider from './features/search/GuestQuoteSaveProvider'
 import VolumeSelectionProvider from './features/search/VolumeSelectionProvider'
 import AdminLoginPage from './features/admin/AdminLoginPage'
+import AdminLayout from './features/admin/AdminLayout'
+import JobsPage from './features/admin/jobs/JobsPage'
 import AdminDashboardPage from './features/admin/AdminDashboardPage'
 import useEmailVerificationReminderVisibility from './features/auth/useEmailVerificationReminderVisibility'
 
@@ -62,7 +64,11 @@ export default function App() {
                 <Route path="/confirm-email" element={<ConfirmEmailPage />} />
                 <Route path="/account" element={<AccountPage />} />
                 <Route path="/admin/login" element={<AdminLoginPage />} />
-                <Route path="/admin" element={<AdminDashboardPage />} />
+                <Route path="/admin" element={<AdminLayout />}>
+                  <Route index element={<AdminDashboardPage />} />
+                  <Route path="jobs" element={<JobsPage />} />
+                  <Route path="jobs/:jobName?/executions" element={<JobsPage history />} />
+                </Route>
                 {/* /mes-citations is now part of the unified search page (select the "saved citations"
                   scope there) — this redirect keeps the old URL from 404ing. */}
                 <Route path="/mes-citations" element={<Navigate to="/" replace />} />

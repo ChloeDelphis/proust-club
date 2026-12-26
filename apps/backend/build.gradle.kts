@@ -74,6 +74,7 @@ jooq {
 					schema { inputSchema = "identity" }
 					schema { inputSchema = "library" }
 					schema { inputSchema = "admin" }
+					schema { inputSchema = "maintenance" }
 				}
 				excludes = "flyway_schema_history"
 			}
