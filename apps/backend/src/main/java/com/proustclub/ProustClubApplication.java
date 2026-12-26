@@ -11,6 +11,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 import java.util.Arrays;
+import java.util.Locale;
 
 @SpringBootApplication
 @ConfigurationPropertiesScan
@@ -46,8 +47,14 @@ public class ProustClubApplication {
     }
 
     @EventListener(ApplicationReadyEvent.class)
-    public void onReady() {
-        log.info("\uD83D\uDE80 Proust Club is ready.");
+    public void onReady(ApplicationReadyEvent event) {
+        var duration = event.getTimeTaken();
+        if (duration == null) {
+            log.info("\uD83D\uDE80 Proust Club is ready.");
+            return;
+        }
+        log.info("\uD83D\uDE80 Proust Club is ready. Startup time: {} s",
+                String.format(Locale.ROOT, "%.3f", duration.toMillis() / 1000.0));
     }
 
     record ApplicationMode(org.springframework.boot.WebApplicationType webType, String profile) {}
