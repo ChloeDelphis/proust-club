@@ -1,6 +1,8 @@
 package com.proustclub.auth;
 
 import com.proustclub.TestcontainersConfiguration;
+import com.proustclub.admin.jobs.JobExecutionRepository;
+import tools.jackson.databind.ObjectMapper;
 import com.proustclub.auth.repository.OneTimeTokenRepository;
 import com.proustclub.auth.repository.OneTimeTokenTable;
 import org.jooq.DSLContext;
@@ -33,11 +35,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.proustclub.auth.repository.OneTimeTokenTable.EMAIL_VERIFICATION;
 import static com.proustclub.auth.repository.OneTimeTokenTable.PASSWORD_RESET;
-import static com.proustclub.auth.TokenCleanupResult.Trigger.MANUAL;
-import static com.proustclub.auth.TokenCleanupResult.Trigger.SCHEDULED;
 import static com.proustclub.jooq.identity.Tables.USERS;
+import static com.proustclub.jooq.maintenance.Tables.JOB_EXECUTIONS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
 
@@ -50,6 +54,8 @@ class TokenCleanupServiceIntegrationTest {
     private static final String COMMITTED = "Token cleanup committed";
 
     @Autowired TokenCleanupService service;
+    @Autowired ObjectMapper mapper;
+    @MockitoSpyBean JobExecutionRepository history;
     @Autowired DSLContext dsl;
     @MockitoSpyBean OneTimeTokenRepository repository;
     @TestBean Clock clock;
@@ -62,6 +68,7 @@ class TokenCleanupServiceIntegrationTest {
 
     @AfterEach
     void removeFixtures() {
+        dsl.deleteFrom(JOB_EXECUTIONS).execute();
         dsl.deleteFrom(USERS).where(USERS.UUID.in(fixtureUsers)).execute();
     }
 
@@ -74,7 +81,7 @@ class TokenCleanupServiceIntegrationTest {
         long valid = insertToken(table, NOW.plusSeconds(1), null);
         insertToken(table, NOW.plusSeconds(1), NOW.minusMinutes(1));
 
-        service.cleanupUnusableTokens(TokenCleanupResult.Trigger.SCHEDULED);
+        service.cleanupScheduled();
 
         assertThat(tokenIds(table)).containsExactly(valid);
     }
@@ -84,7 +91,7 @@ class TokenCleanupServiceIntegrationTest {
         assertThat(tokenIds(PASSWORD_RESET)).isEmpty();
         assertThat(tokenIds(EMAIL_VERIFICATION)).isEmpty();
 
-        service.cleanupUnusableTokens(TokenCleanupResult.Trigger.SCHEDULED);
+        service.cleanupScheduled();
 
         assertThat(output.getAll()).contains(COMMITTED + " (passwordResetDeleted=0, emailVerificationDeleted=0)");
     }
@@ -94,9 +101,9 @@ class TokenCleanupServiceIntegrationTest {
         insertToken(PASSWORD_RESET, NOW, null);
         insertToken(EMAIL_VERIFICATION, NOW, null);
 
-        service.cleanupUnusableTokens(TokenCleanupResult.Trigger.SCHEDULED);
+        service.cleanupScheduled();
         assertThat(output.getAll()).contains(COMMITTED + " (passwordResetDeleted=1, emailVerificationDeleted=1)");
-        service.cleanupUnusableTokens(TokenCleanupResult.Trigger.SCHEDULED);
+        service.cleanupScheduled();
 
         assertThat(tokenIds(PASSWORD_RESET)).isEmpty();
         assertThat(tokenIds(EMAIL_VERIFICATION)).isEmpty();
@@ -115,9 +122,31 @@ class TokenCleanupServiceIntegrationTest {
             return invocation.callRealMethod();
         }).when(repository).deleteUnusable(PASSWORD_RESET, NOW);
 
-        service.cleanupUnusableTokens(TokenCleanupResult.Trigger.SCHEDULED);
+        service.cleanupScheduled();
 
         verify(repository).deleteUnusable(PASSWORD_RESET, NOW);
+    }
+
+    @Test
+    void refusesToDeleteWithoutInitialHistory() {
+        long reset = insertToken(PASSWORD_RESET, NOW, null);
+        doThrow(new IllegalStateException("History unavailable")).when(history).startScheduled(any(), any());
+        assertThatThrownBy(service::cleanupScheduled).isInstanceOf(IllegalStateException.class);
+        assertThat(tokenIds(PASSWORD_RESET)).containsExactly(reset);
+        assertThat(dsl.fetchCount(JOB_EXECUTIONS)).isZero();
+    }
+
+    @Test
+    void failureRecordingCannotMaskTheOriginalRollback() {
+        long reset = insertToken(PASSWORD_RESET, NOW, null);
+        doThrow(new IllegalStateException("Failure recording unavailable")).when(history)
+                .fail(any(), any(), anyLong(), any());
+        doThrow(new DataAccessResourceFailureException("Delete failed")).when(repository)
+                .deleteUnusable(EMAIL_VERIFICATION, NOW);
+
+        assertThatThrownBy(service::cleanupScheduled).isInstanceOf(DataAccessResourceFailureException.class);
+        assertThat(tokenIds(PASSWORD_RESET)).containsExactly(reset);
+        assertThat(dsl.selectFrom(JOB_EXECUTIONS).fetchSingle().getStatus()).isEqualTo("RUNNING");
     }
 
     @Test
@@ -129,7 +158,7 @@ class TokenCleanupServiceIntegrationTest {
             throw new DataAccessResourceFailureException("Simulated failure of the second delete");
         }).when(repository).deleteUnusable(EMAIL_VERIFICATION, NOW);
 
-        assertThatThrownBy(() -> service.cleanupUnusableTokens(SCHEDULED))
+        assertThatThrownBy(() -> service.cleanupScheduled())
                 .isInstanceOf(DataAccessResourceFailureException.class);
 
         assertThat(tokenIds(PASSWORD_RESET)).contains(reset);
@@ -149,12 +178,17 @@ class TokenCleanupServiceIntegrationTest {
             assertThat(output.getAll()).doesNotContain(COMMITTED);
         });
 
-        var result = service.cleanupUnusableTokens(SCHEDULED);
+        var result = service.cleanupScheduled();
 
         assertThat(tokenIds(PASSWORD_RESET)).isEmpty();
         assertThat(tokenIds(EMAIL_VERIFICATION)).isEmpty();
         assertThat(output.getAll()).contains(COMMITTED + " (passwordResetDeleted=1, emailVerificationDeleted=2)");
         assertThat(result.totalDeleted()).isEqualTo(3);
+        var execution = dsl.selectFrom(JOB_EXECUTIONS).fetchSingle();
+        assertThat(execution.getTriggerType()).isEqualTo("CRON");
+        assertThat(execution.getStatus()).isEqualTo("SUCCESS");
+        assertThat(mapper.readValue(execution.getResult().data(), JobExecutionRepository.TokenCounts.class))
+                .isEqualTo(new JobExecutionRepository.TokenCounts(1, 2));
     }
 
     @Test
@@ -168,8 +202,11 @@ class TokenCleanupServiceIntegrationTest {
             throw new DataAccessResourceFailureException("Simulated failure before commit");
         });
 
-        assertThatThrownBy(() -> service.cleanupUnusableTokens(MANUAL))
+        assertThatThrownBy(() -> service.cleanupManually(fixtureUsers.getFirst()))
                 .isInstanceOf(DataAccessResourceFailureException.class);
+        var execution = dsl.selectFrom(JOB_EXECUTIONS).fetchSingle();
+        assertThat(execution.getStatus()).isEqualTo("FAILED");
+        assertThat(execution.getResult()).isNull();
         assertThat(tokenIds(PASSWORD_RESET)).contains(reset);
         assertThat(tokenIds(EMAIL_VERIFICATION)).contains(verification);
         assertThat(output.getAll()).doesNotContain(COMMITTED);
@@ -194,9 +231,9 @@ class TokenCleanupServiceIntegrationTest {
         }).when(repository).deleteUnusable(PASSWORD_RESET, NOW);
 
         try (var workers = Executors.newFixedThreadPool(2)) {
-            var scheduled = workers.submit(() -> service.cleanupUnusableTokens(SCHEDULED));
+            var scheduled = workers.submit(() -> service.cleanupScheduled());
             assertThat(firstDeleteFinished.await(5, TimeUnit.SECONDS)).isTrue();
-            var manual = workers.submit(() -> service.cleanupUnusableTokens(MANUAL));
+            var manual = workers.submit(() -> service.cleanupManually(fixtureUsers.getFirst()));
 
             assertThat(scheduled.get(5, TimeUnit.SECONDS).totalDeleted()).isEqualTo(2);
             assertThat(manual.get(5, TimeUnit.SECONDS).totalDeleted()).isZero();

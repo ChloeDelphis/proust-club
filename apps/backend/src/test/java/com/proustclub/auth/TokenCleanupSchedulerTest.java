@@ -1,8 +1,12 @@
 package com.proustclub.auth;
 
+import com.proustclub.admin.jobs.JobHistoryMaintenance;
+import com.proustclub.admin.notifications.AdminNotificationRetentionJob;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -51,7 +55,7 @@ class TokenCleanupSchedulerTest {
 
             task.run();
 
-            verify(service).cleanupUnusableTokens(TokenCleanupResult.Trigger.SCHEDULED);
+            verify(service).cleanupScheduled();
         });
     }
 
@@ -70,7 +74,7 @@ class TokenCleanupSchedulerTest {
 
             task.run();
 
-            verify(service).cleanupUnusableTokens(TokenCleanupResult.Trigger.SCHEDULED);
+            verify(service).cleanupScheduled();
         });
     }
 
@@ -84,15 +88,19 @@ class TokenCleanupSchedulerTest {
                 });
     }
 
-    @Test
-    void doesNotScheduleCleanupInANonWebCliContext() {
+    @ParameterizedTest
+    @ValueSource(strings = {"import", "admin-provision", "admin-mfa-reset"})
+    void doesNotScheduleAnyPurgeInANonWebCliContext(String profile) {
         new ApplicationContextRunner()
-                .withUserConfiguration(SchedulingConfiguration.class, TokenCleanupScheduler.class)
-                .withPropertyValues(PROPERTY_PREFIX + "enabled=true")
+                .withUserConfiguration(SchedulingConfiguration.class, TokenCleanupScheduler.class,
+                        AdminNotificationRetentionJob.class, JobHistoryMaintenance.class)
+                .withPropertyValues("spring.profiles.active=" + profile, PROPERTY_PREFIX + "enabled=true")
                 .withBean(TokenCleanupService.class, () -> service)
                 .withBean(TaskScheduler.class, () -> taskScheduler)
                 .run(context -> {
                     assertThat(context).doesNotHaveBean(TokenCleanupScheduler.class);
+                    assertThat(context).doesNotHaveBean(AdminNotificationRetentionJob.class);
+                    assertThat(context).doesNotHaveBean(JobHistoryMaintenance.class);
 
                     verifyNoInteractions(service, taskScheduler);
                 });
@@ -100,12 +108,12 @@ class TokenCleanupSchedulerTest {
 
     @Test
     void logsScheduledCleanupFailureWithoutPropagatingIt(CapturedOutput output) {
-        doThrow(new IllegalStateException("Internal service details")).when(service).cleanupUnusableTokens(TokenCleanupResult.Trigger.SCHEDULED);
+        doThrow(new IllegalStateException("Internal service details")).when(service).cleanupScheduled();
 
         webContext.run(context -> {
             captureScheduledTask(ArgumentCaptor.forClass(Trigger.class)).run();
 
-            verify(service).cleanupUnusableTokens(TokenCleanupResult.Trigger.SCHEDULED);
+            verify(service).cleanupScheduled();
             assertThat(output.getAll())
                     .contains("Scheduled token cleanup failed (exceptionType=IllegalStateException)")
                     .doesNotContain("Internal service details");

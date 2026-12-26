@@ -1,5 +1,6 @@
 package com.proustclub.auth;
 
+import com.proustclub.admin.jobs.JobSchedules;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -20,11 +21,10 @@ public class TokenCleanupScheduler {
         this.cleanupService = cleanupService;
     }
 
-    @Scheduled(cron = "${app.auth.token-cleanup.cron:0 0 0 * * *}",
-            zone = "${app.auth.token-cleanup.zone:Europe/Paris}")
+    @Scheduled(cron = JobSchedules.TOKEN_CRON, zone = JobSchedules.TOKEN_ZONE)
     public void runScheduledCleanup() {
         try {
-            cleanupService.cleanupUnusableTokens(TokenCleanupResult.Trigger.SCHEDULED);
+            cleanupService.cleanupScheduled();
         } catch (RuntimeException e) {
             log.error("Scheduled token cleanup failed (exceptionType={})", e.getClass().getSimpleName());
         }
