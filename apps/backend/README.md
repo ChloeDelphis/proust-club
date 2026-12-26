@@ -17,6 +17,17 @@ Code generation and compilation require PostgreSQL to be running. Start the loca
 
 The application connects with `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`. Flyway uses those same credentials by default; set `DB_MIGRATION_USERNAME` and `DB_MIGRATION_PASSWORD` to use a separate migration role. A separate role must own (or assume the owner of) existing Flyway objects and have `CREATE` on target schemas. Provision PostgreSQL grants outside the application: schema names do not create access boundaries. jOOQ's local migration/code-generation connection uses `JOOQ_DB_*` and is independent of both roles.
 
+## Maintenance grants
+
+For V18 the migration role needs database CREATE for schema creation and CREATE on the maintenance schema if provisioned separately. It also needs USAGE on identity and REFERENCES on identity.users(uuid). When runtime and migration roles differ, provision the following after migration with psql, setting the runtime_role variable to the runtime database role.
+
+```sql
+GRANT USAGE ON SCHEMA maintenance TO :"runtime_role";
+GRANT SELECT, INSERT, UPDATE, DELETE ON maintenance.job_executions TO :"runtime_role";
+```
+
+The local shared owner already has these privileges. UUID generation requires no sequence grants.
+
 ## Local database data and PostgreSQL 18
 
 The local PostgreSQL 18 service uses the `pgdata-pg18` named volume mounted at `/var/lib/postgresql`, the data path used by the official PostgreSQL 18 image. PostgreSQL 16 used a different data directory and volume. Do not mount a PostgreSQL 16 data directory into PostgreSQL 18; major-version changes require a logical dump and restore or another supported upgrade method.
@@ -110,11 +121,59 @@ $env:TOKEN_CLEANUP_ENABLED = 'false'
 1. Against that server, create and verify `cleanup-admin@example.test` with a test-only password. Provision MFA using the private admin bootstrap runbook and the dedicated `DB_URL`.
 2. In Postman Desktop, import `private/postman/admin-maintenance.postman_collection.json` and `private/postman/admin-maintenance-disposable.postman_environment.json`. Select **Admin maintenance - disposable PostgreSQL** and use a direct localhost connection. Set the test password and a fresh TOTP or unused recovery code in the local values of `maintenanceAdminPassword` and `maintenanceAdminCode`. Keep secrets out of shared values and exports.
 3. Run **Get CSRF cookie**, then **Admin login with MFA**. Before sending **Run token cleanup**, set `maintenanceConfirmation` to `RUN TOKEN CLEANUP ON token_cleanup_check`. The collection checks the dedicated origin and clears the confirmation before sending the purge. Expect HTTP 200 with two deletions per table, then verify the fixture query above. Set the confirmation again for a repeat request and check for zero deletions.
-4. Clear the local credentials and cookies, then stop the server and remove the dedicated database as above.
+4. In the dedicated database, check the two most recent rows in `maintenance.job_executions` for `token-cleanup`. Both should show `MANUAL`, the session administrator's UUID and `SUCCESS`. Compare the two JSON counters with each HTTP response. The stored duration ends before commit.
+5. Clear the local credentials and cookies, then stop the server and remove the dedicated database as above.
 
 The Postman scripts can check the HTTP destination and local confirmation. Verify `DB_URL` in the server terminal because Postman cannot inspect the database behind that URL.
 
+### End-to-end check with the admin UI
+
+Use fresh terminals, test accounts and unused loopback ports. Start disposable services independently of Compose. Stop if a command fails or the database name or port differs from the values below.
+
+~~~powershell
+docker run --rm -d --name jobs-check -p 127.0.0.1:15473:5432 -e POSTGRES_USER=proustclub -e POSTGRES_DB=token_cleanup_check -e POSTGRES_PASSWORD=proustclub_dev postgres:18-alpine
+docker run --rm -d --name jobs-mail -p 127.0.0.1:19999:1025 -p 127.0.0.1:18025:8025 mailhog/mailhog:v1.0.1
+docker exec jobs-check psql -U proustclub -d token_cleanup_check -c 'SELECT current_database()'
+~~~
+
+From `apps/backend` in PowerShell 7, keep these settings for provisioning and both server starts. Keep the same temporary MFA key until teardown.
+
+~~~powershell
+$env:DB_URL = 'jdbc:postgresql://127.0.0.1:15473/token_cleanup_check'
+$env:JOOQ_DB_URL = $env:DB_URL
+$env:SERVER_ADDRESS = '127.0.0.1'
+$env:SERVER_PORT = '18083'
+$env:FRONTEND_BASE_URL = 'http://127.0.0.1:15177'
+$env:MAIL_PORT = '19999'
+$env:ADMIN_MFA_ENCRYPTION_KEY = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$env:TOKEN_CLEANUP_ENABLED = 'false'
+.\gradlew.bat bootRun
+~~~
+
+From `apps/frontend`, serve the production build with a dedicated API proxy.
+
+~~~powershell
+pnpm build
+node --input-type=module -e "import { preview } from 'vite'; await preview({configFile:false,preview:{host:'127.0.0.1',port:15177,strictPort:true,proxy:{'/api':'http://127.0.0.1:18083'}}})"
+~~~
+
+1. Use a fresh browser profile at `http://127.0.0.1:15177`. Register two test accounts and verify them with MailHog at `http://127.0.0.1:18025`. Open verification links on the test UI origin only. Provision one admin using the private bootstrap procedure in the backend terminal with the server stopped. Restart with the same environment. Check the Flyway URL again.
+2. Check that the ordinary account cannot open `/admin/jobs`. The five job reads should return 401 without a session and 403 with the ordinary session. Sign in as admin with a fresh TOTP. Open the jobs page from the dashboard and check that the token schedule is disabled. On a fresh database the history cleanup card should show zero stored and eligible runs and no oldest closure.
+3. Use `docker exec -it jobs-check psql -U proustclub -d token_cleanup_check` for all SQL. Clear any registration tokens in this disposable database before inserting the three fixtures from step 1 above. Confirm cleanup in the UI. Compare the returned counts (two per table) with the card, the surviving fixture and the query below. Check that the stored count has increased by one. Reload history and open the manual run.
+
+   ~~~sql
+   SELECT id, trigger_type, status, started_at, finished_at, duration_ms, result
+   FROM maintenance.job_executions WHERE job_name = 'token-cleanup'
+   ORDER BY started_at DESC, id DESC;
+   ~~~
+
+4. Stop the backend. Set `$env:TOKEN_CLEANUP_ENABLED = 'true'` and `$env:TOKEN_CLEANUP_CRON = '0 * * * * *'`, then run `.\gradlew.bat bootRun` again. After the next minute boundary, sign in again and check both MANUAL and CRON entries. With only the valid fixture left, expect zero deletions. History should open on all jobs. Filter by manual trigger and verify that switching tabs preserves the filter.
+5. In a private Postman environment set `baseUrl` to `http://127.0.0.1:18083` and supply local `adminEmail`, `adminPassword` and a fresh `adminCode`. Run folders 0, 1 and 3 of `private/postman/admin.postman_collection.json`. Compare the history IDs with SQL. The separate manual collection targets a different server.
+6. Clear cookies and local secrets, stop both servers, run `docker stop jobs-mail jobs-check` and close the test terminals.
+
 ## API
+
+The private Admin console Postman collection includes a Scheduled jobs folder. Run it after MFA login. It selects a job with retained history when available and skips the detail request when the first page is empty. The separate Admin maintenance collection contains the manual purge.
 
 Swagger UI available at `http://localhost:8080/swagger-ui.html` when the server is running.
 

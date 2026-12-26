@@ -30,6 +30,24 @@ If the authenticator and all recovery codes are lost, the privileged `resetAdmin
 
 The dashboard uses aggregate counts. Notification events contain no user identity or quote content. Delivery can be retried, and completed events are purged after 30 days.
 
+## Maintenance history
+
+The shared admin navigation opens `/admin/jobs` for MFA-authenticated administrators. The token and notification purges appear even when scheduling is disabled. Cards show the configured frequency. When history is available, they show the latest start, status, duration and committed deletion count. The API also returns the latest retained success and a theoretical next occurrence for active schedules.
+
+Only the web application schedules the three purges. Startup does not trigger a purge, and one-off CLI commands register none of them.
+
+Use an explicit `Europe/Paris` schedule for new maintenance jobs by default. The page shows a single Paris time note when all schedules use this zone. Otherwise, each exception displays its configured zone. Token cleanup runs at midnight and notification retention at 03:15 Paris time by default. A custom `TOKEN_CLEANUP_ZONE` applies only to the token schedule.
+
+All execution timestamps and date filters use Paris time regardless of the browser or schedule zone. Storage and API instants remain in UTC.
+
+The read-only history cleanup card shows the retention policy and the daily schedule at 03:45 Paris time. One database query counts all stored executions and those past the retention cutoff, and finds the oldest recorded closure. Running rows only count toward the total. For interrupted runs the closure is the detection time. Eligible rows may be waiting for the next pass or exceed its 500-row limit. Check server logs for the outcome of an actual pass. Cleanup creates no history entry and has no manual action.
+
+The history link opens both tracked jobs together at `/admin/jobs/executions`. Selecting a job keeps the status, trigger and date filters and returns to the first page. The selected interval starts at Paris midnight on the first day and excludes Paris midnight after the last day, including on 23-hour and 25-hour days. PostgreSQL orders the matching runs by descending start time and execution UUID before pagination. Each detail lookup checks both job and execution. The views omit operator identity and translate stable error codes.
+
+Open a running execution’s detail to refresh its status. An interruption shows when it was detected, leaving the actual end and duration unknown. If notification retention stops after committing deletions, the UI distinguishes those partial results from a failure without changes. The delivery worker continues to track attempts per outbox event. See [execution history](../architecture/data-model.md#key-decisions-for-maintenance-history) for recovery and retention.
+
+Manual token cleanup requires confirmation. The card displays counts from the response and each attempt refreshes the catalogue and invalidates both global and token history. If the connection drops, check history before retrying.
+
 ## Token cleanup
 
 `POST /api/admin/maintenance/token-cleanup` runs the [shared cleanup](auth.md#token-cleanup) synchronously, including when scheduling is disabled. Call it with an admin session established through MFA, the current CSRF header and an empty body. The server chooses which rows to delete.
