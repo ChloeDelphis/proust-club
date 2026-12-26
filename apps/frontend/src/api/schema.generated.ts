@@ -37,7 +37,7 @@ export interface paths {
         };
         /**
          * List my quote selections
-         * @description Returns the authenticated user's quotes, most recent first. Filterable by volumeId, partId, tagId, and/or a free-text search within the saved selection's own text.
+         * @description Returns the authenticated user's quotes, most recent first, with each quote's volume, part, and page location. Filterable by volumeId, partId, tagId, and/or a free-text search within the saved selection's own text.
          */
         get: operations["list_1"];
         put?: never;
@@ -253,6 +253,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/maintenance/token-cleanup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run token cleanup
+         * @description Requires an admin session and a valid CSRF token. Deletes expired or consumed tokens and returns the committed counts. The response duration includes commit. Stored execution timing ends before the history write.
+         */
+        post: operations["cleanupTokens"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["login_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tags/{id}": {
         parameters: {
             query?: never;
@@ -299,6 +335,22 @@ export interface paths {
          * @description Sets or clears the authenticated user's private comment on a quote. A blank or omitted comment clears it (stored as null).
          */
         patch: operations["updateComment"];
+        trace?: never;
+    };
+    "/api/admin/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["notificationPreferences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateNotificationPreferences"];
         trace?: never;
     };
     "/api/volumes": {
@@ -418,6 +470,107 @@ export interface paths {
          * @description Returns the authenticated user, or 401 if there is no active session.
          */
         get: operations["me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List maintenance jobs, including disabled schedules and jobs without retained history */
+        get: operations["listJobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/jobs/{jobName}/executions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List executions by descending start time and UUID */
+        get: operations["listExecutions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/jobs/{jobName}/executions/{executionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read an execution and its committed counters */
+        get: operations["getExecution"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/jobs/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read execution history retention statistics without triggering cleanup */
+        get: operations["getHistoryRetention"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/jobs/executions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all jobs' executions by descending start time and UUID */
+        get: operations["listAllExecutions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["dashboard"];
         put?: never;
         post?: never;
         delete?: never;
@@ -577,7 +730,7 @@ export interface components {
         RegisterRequest: {
             /**
              * Format: email
-             * @description Unique email address
+             * @description Email address with a fully qualified domain
              * @example marcel@example.com
              */
             email: string;
@@ -671,6 +824,30 @@ export interface components {
         AccountDeletionRequest: {
             currentPassword: string;
         };
+        TokenCleanupResult: {
+            /** @enum {string} */
+            trigger?: "MANUAL" | "SCHEDULED";
+            /** @enum {string} */
+            status?: "SUCCESS";
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: int64 */
+            durationMs?: number;
+            /** Format: int32 */
+            passwordResetTokensDeleted?: number;
+            /** Format: int32 */
+            emailVerificationTokensDeleted?: number;
+            /** Format: int64 */
+            totalDeleted?: number;
+        };
+        AdminLoginRequest: {
+            /** Format: email */
+            email: string;
+            password: string;
+            code: string;
+        };
         /** @description Request to rename an existing tag */
         RenameTagRequest: {
             /**
@@ -686,6 +863,14 @@ export interface components {
              * @example Passage qui résonne encore aujourd'hui
              */
             comment?: string;
+        };
+        NotificationPreferencesRequest: {
+            registrationsEnabled?: boolean;
+            deletionsEnabled?: boolean;
+        };
+        AdminNotificationPreferences: {
+            registrationsEnabled?: boolean;
+            deletionsEnabled?: boolean;
         };
         /** @description A named part within a volume */
         PartResponse: {
@@ -849,10 +1034,52 @@ export interface components {
             /** Format: int64 */
             count?: number;
         };
+        /** @description Position of a saved quote in the work */
+        QuoteLocationResponse: {
+            /**
+             * Format: int32
+             * @description Volume identifier, used to position the quote on the timeline
+             * @example 1
+             */
+            volumeId?: number;
+            /**
+             * Format: int32
+             * @description Page containing the quote's paragraph
+             * @example 145
+             */
+            pageNumber?: number;
+            /**
+             * @description Volume title
+             * @example Du côté de chez Swann
+             */
+            volume?: string;
+            /**
+             * @description Part title
+             * @example Combray
+             */
+            part?: string;
+        };
+        /** @description A saved quote selection with its location in the work */
+        QuoteSelectionListItemResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: int32 */
+            paragraphId?: number;
+            /** Format: int32 */
+            startOffset?: number;
+            /** Format: int32 */
+            endOffset?: number;
+            selectedText?: string;
+            comment?: string;
+            tags?: components["schemas"]["TagResponse"][];
+            /** Format: date-time */
+            createdAt?: string;
+            location?: components["schemas"]["QuoteLocationResponse"];
+        };
         /** @description Paginated list of the current user's quote selections */
         QuoteSelectionListResponse: {
             /** @description List of quote selections */
-            results?: components["schemas"]["QuoteSelectionResponse"][];
+            results?: components["schemas"]["QuoteSelectionListItemResponse"][];
             /**
              * Format: int64
              * @description Total number of matches across all pages
@@ -953,6 +1180,111 @@ export interface components {
             hasMoreBefore?: boolean;
             /** @description Whether more context exists after `after`, within the same volume */
             hasMoreAfter?: boolean;
+        };
+        JobExecutionView: {
+            /** Format: uuid */
+            id: string;
+            jobName: string;
+            /** @enum {string} */
+            triggerType: "CRON" | "MANUAL";
+            /** @enum {string} */
+            status: "RUNNING" | "SUCCESS" | "FAILED" | "INTERRUPTED";
+            /** Format: date-time */
+            startedAt: string;
+            /** @description Null for running and interrupted executions. */
+            finishedAt: string | null;
+            /** @description Detection time for interrupted executions only. */
+            interruptionDetectedAt: string | null;
+            /** @description Elapsed milliseconds before the final history write, null while running or interrupted. */
+            durationMs: number | null;
+            /** @description Committed counters for this job, null until available. */
+            result: (components["schemas"]["TokenCounts"] | components["schemas"]["NotificationCounts"]) | null;
+            /** @description True for a failed or interrupted purge with committed deletions. */
+            partialChanges: boolean;
+            errorCode: ("PURGE_FAILED" | "HISTORY_WRITE_FAILED" | "PROCESS_INTERRUPTED") | null;
+        };
+        JobOverview: {
+            jobName: string;
+            nameKey: string;
+            descriptionKey: string;
+            schedulingEnabled: boolean;
+            cron: string;
+            zone: string;
+            /** @description Theoretical next cron occurrence in UTC. Actual scheduling may differ. */
+            nextScheduledAt: string | null;
+            manualAllowed: boolean;
+            /** @description Latest retained execution, null when no history remains. */
+            lastExecution: components["schemas"]["JobExecutionView"] | null;
+            /** @description Latest retained success, null if unavailable. */
+            lastSuccessfulExecution: components["schemas"]["JobExecutionView"] | null;
+        };
+        NotificationCounts: components["schemas"]["Result"] & {
+            /** Format: int32 */
+            deletedCount: number;
+            /** Format: int32 */
+            batches: number;
+            batchLimitReached: boolean;
+        };
+        Result: unknown;
+        TokenCounts: components["schemas"]["Result"] & {
+            /** Format: int32 */
+            passwordResetTokensDeleted: number;
+            /** Format: int32 */
+            emailVerificationTokensDeleted: number;
+        };
+        JobExecutionPage: {
+            results: components["schemas"]["JobExecutionView"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+        };
+        HistoryRetentionView: {
+            cron: string;
+            zone: string;
+            /**
+             * Format: date-time
+             * @description Theoretical next retention pass in UTC.
+             */
+            nextScheduledAt: string;
+            /** Format: int32 */
+            retentionDays: number;
+            /**
+             * Format: int64
+             * @description All stored executions, including running ones.
+             */
+            total: number;
+            /**
+             * Format: int64
+             * @description Rows strictly past retention, before batch limits and lock checks.
+             */
+            eligible: number;
+            /** @description Earliest recorded closure, including interruption detection. Null if none. */
+            oldestClosedAt: string | null;
+        };
+        AdminDailyMetric: {
+            /** Format: date */
+            date?: string;
+            /** Format: int32 */
+            registrations?: number;
+            /** Format: int32 */
+            deletions?: number;
+        };
+        AdminDashboard: {
+            /** Format: int64 */
+            registeredUsers?: number;
+            /** Format: int64 */
+            savedQuotes?: number;
+            /** Format: int64 */
+            tags?: number;
+            dailyMetrics?: components["schemas"]["AdminDailyMetric"][];
+            notifications?: components["schemas"]["AdminNotificationPreferences"];
+            /** Format: date */
+            rangeStart?: string;
+            /** Format: date */
+            rangeEnd?: string;
         };
     };
     responses: never;
@@ -1458,6 +1790,8 @@ export interface operations {
             /** @description Confirmation email resent */
             204: {
                 headers: {
+                    /** @description Seconds until the next resend is allowed, present when this request used the last available rate-limit token. */
+                    "X-Email-Verification-Resend-After"?: number;
                     [name: string]: unknown;
                 };
                 content?: never;
@@ -1527,6 +1861,77 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cleanupTokens: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Committed cleanup result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenCleanupResult"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Admin role or valid CSRF token required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Cleanup failed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    login_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
                 };
             };
         };
@@ -1682,6 +2087,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    notificationPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminNotificationPreferences"];
+                };
+            };
+        };
+    };
+    updateNotificationPreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationPreferencesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminNotificationPreferences"];
                 };
             };
         };
@@ -1916,6 +2365,284 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+        };
+    };
+    listJobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Configured jobs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOverview"][];
+                };
+            };
+            /** @description Admin session required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Admin role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listExecutions: {
+        parameters: {
+            query?: {
+                status?: "RUNNING" | "SUCCESS" | "FAILED" | "INTERRUPTED";
+                triggerType?: "CRON" | "MANUAL";
+                /** @description Inclusive start instant */
+                startedFrom?: string;
+                /** @description Exclusive upper bound on start time */
+                startedBefore?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                jobName: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Matching executions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobExecutionPage"];
+                };
+            };
+            /** @description Invalid filter, period or pagination */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Admin session required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Admin role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unknown job */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getExecution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobName: string;
+                executionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Execution detail */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobExecutionView"];
+                };
+            };
+            /** @description Invalid execution UUID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Admin session required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Admin role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Job or execution not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    getHistoryRetention: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Retention schedule and current counts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryRetentionView"];
+                };
+            };
+            /** @description Admin session required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Admin role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    listAllExecutions: {
+        parameters: {
+            query?: {
+                status?: "RUNNING" | "SUCCESS" | "FAILED" | "INTERRUPTED";
+                triggerType?: "CRON" | "MANUAL";
+                /** @description Inclusive start instant */
+                startedFrom?: string;
+                /** @description Exclusive upper bound on start time */
+                startedBefore?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Matching executions across all jobs */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobExecutionPage"];
+                };
+            };
+            /** @description Invalid filter, period or pagination */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Admin session required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Admin role required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    dashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDashboard"];
                 };
             };
         };

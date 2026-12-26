@@ -75,6 +75,17 @@ export const validationConstraints = {
       "minLength": 1
     }
   },
+  "AdminLoginRequest": {
+    "email": {
+      "maxLength": 255
+    },
+    "password": {
+      "minLength": 1
+    },
+    "code": {
+      "maxLength": 64
+    }
+  },
   "RenameTagRequest": {
     "name": {
       "maxLength": 50
