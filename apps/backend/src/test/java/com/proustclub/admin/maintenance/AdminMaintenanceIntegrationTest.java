@@ -40,11 +40,13 @@ import static com.proustclub.auth.repository.OneTimeTokenTable.PASSWORD_RESET;
 import static com.proustclub.jooq.admin.Tables.ADMIN_MFA_CREDENTIALS;
 import static com.proustclub.jooq.admin.Tables.ADMIN_MFA_RECOVERY_CODES;
 import static com.proustclub.jooq.identity.Tables.USERS;
+import static com.proustclub.jooq.maintenance.Tables.JOB_EXECUTIONS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doAnswer;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -80,6 +82,7 @@ class AdminMaintenanceIntegrationTest {
 
     @AfterEach
     void removeFixtures() {
+        dsl.deleteFrom(JOB_EXECUTIONS).execute();
         dsl.deleteFrom(USERS).where(USERS.UUID.in(fixtureUsers)).execute();
     }
 
@@ -101,6 +104,19 @@ class AdminMaintenanceIntegrationTest {
         assertThat(response.getContentType()).startsWith("application/json");
         var result = new ObjectMapper().readTree(response.getContentAsString());
         assertThat(result.size()).isEqualTo(8);
+        var execution = dsl.selectFrom(JOB_EXECUTIONS).fetchSingle();
+        assertThat(execution.getTriggeredBy()).isEqualTo(admin.id());
+        assertThat(execution.getTriggerType()).isEqualTo("MANUAL");
+        assertThat(execution.getStatus()).isEqualTo("SUCCESS");
+        mockMvc.perform(get("/api/admin/jobs").session(session)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].lastExecution.id").value(execution.getId().toString()))
+                .andExpect(jsonPath("$[0].lastSuccessfulExecution.id").value(execution.getId().toString()));
+        String path = "/api/admin/jobs/token-cleanup/executions";
+        mockMvc.perform(get(path).session(session).param("triggerType", "MANUAL"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1));
+        var detail = mockMvc.perform(get(path + "/" + execution.getId()).session(session))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(detail).doesNotContain(admin.id().toString(), admin.email(), "triggeredBy");
         assertThat(result.get("trigger").asText()).isEqualTo("MANUAL");
         assertThat(result.get("status").asText()).isEqualTo("SUCCESS");
         assertThat(result.get("startedAt").asText()).isEqualTo(NOW.toInstant().toString());
