@@ -55,7 +55,8 @@ beforeEach(() => vi.clearAllMocks())
 
 describe('AdminLoginPage', () => {
   it('transmet le second facteur au backend et ouvre le tableau de bord', async () => {
-    vi.mocked(adminApi.adminLogin).mockResolvedValue(adminUser)
+    let finishLogin!: (user: authApi.UserResponse) => void
+    vi.mocked(adminApi.adminLogin).mockReturnValueOnce(new Promise(resolve => { finishLogin = resolve }))
     const Wrapper = loginWrapper('/admin/login')
 
     render(<AdminLoginPage />, { wrapper: Wrapper })
@@ -65,10 +66,16 @@ describe('AdminLoginPage', () => {
     expect(passwordInput).toHaveAttribute('type', 'password')
     await userEvent.click(screen.getByRole('button', { name: 'Afficher le mot de passe' }))
     expect(passwordInput).toHaveAttribute('type', 'text')
-    await userEvent.type(screen.getByLabelText('Code TOTP'), '123456')
-    await userEvent.click(screen.getByRole('button', { name: 'Ouvrir la session' }))
+    await userEvent.type(screen.getByLabelText('Code temporaire'), '123456')
+    await userEvent.dblClick(screen.getByRole('button', { name: 'Ouvrir la session' }))
 
+    const pending = await screen.findByRole('button', { name: 'Connexion en cours…' })
+    expect(pending).toBeDisabled()
+    expect(pending).toHaveAttribute('aria-busy', 'true')
+    await userEvent.click(pending)
+    expect(adminApi.adminLogin).toHaveBeenCalledOnce()
     expect(adminApi.adminLogin).toHaveBeenCalledWith({ email: 'admin@example.com', password: 'secret', code: '123456' })
+    finishLogin(adminUser)
     expect(await screen.findByText('Tableau de bord ouvert')).toBeInTheDocument()
   })
 })

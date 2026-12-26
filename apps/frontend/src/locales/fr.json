@@ -7,9 +7,8 @@
     "title": "Accès réservé",
     "emailLabel": "Adresse email",
     "passwordLabel": "Mot de passe",
-    "codeLabel": "Code TOTP",
+    "codeLabel": "Code temporaire",
     "submit": "Ouvrir la session",
-    "submitting": "Connexion…",
     "invalidCredentials": "Connexion impossible. Vérifiez vos identifiants et votre code, puis réessayez.",
     "tooManyAttempts": "Trop de tentatives. Réessayez dans quelques minutes."
   },
@@ -155,6 +154,7 @@
     "lengthSatisfied": "Longueur suffisante."
   },
   "loginForm": {
+    "submitting": "Connexion en cours…",
     "missingFieldsError": "Renseignez votre adresse email et votre mot de passe.",
     "passwordLabel": "Mot de passe",
     "submitButton": "Se connecter"

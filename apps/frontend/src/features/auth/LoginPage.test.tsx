@@ -72,14 +72,22 @@ describe('LoginPage', () => {
   })
 
   it("affiche un message d'erreur si les identifiants sont invalides", async () => {
-    vi.mocked(authApi.login).mockRejectedValue(new ApiError(401))
+    let rejectLogin!: (error: ApiError) => void
+    vi.mocked(authApi.login).mockReturnValueOnce(new Promise((_, reject) => { rejectLogin = reject }))
 
     render(<LoginPage />, { wrapper })
 
     await userEvent.type(screen.getByLabelText('Email'), 'marcel@example.com')
     await userEvent.type(screen.getByLabelText('Mot de passe'), 'wrong')
-    await userEvent.click(screen.getByRole('button', { name: 'Se connecter' }))
+    await userEvent.dblClick(screen.getByRole('button', { name: 'Se connecter' }))
 
+    const pending = await screen.findByRole('button', { name: 'Connexion en cours…' })
+    expect(pending).toBeDisabled()
+    expect(pending).toHaveAttribute('aria-busy', 'true')
+    await userEvent.click(pending)
+    expect(authApi.login).toHaveBeenCalledOnce()
+    rejectLogin(new ApiError(401))
     expect(await screen.findByText('Identifiants invalides.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Se connecter' })).toBeEnabled()
   })
 })
