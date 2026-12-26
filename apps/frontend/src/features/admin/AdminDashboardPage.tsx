@@ -1,10 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Navigate } from 'react-router'
 import { getAdminDashboard, updateAdminNotifications } from '../../api/admin'
 import type { AdminNotificationPreferences } from '../../api/admin'
-import { logout } from '../../api/auth'
-import { useCurrentUser } from '../auth/useCurrentUser'
 import ErrorMessage from '../../components/ErrorMessage/ErrorMessage'
 import styles from './AdminDashboardPage.module.css'
 
@@ -13,27 +10,18 @@ const DASHBOARD_QUERY_KEY = ['admin', 'dashboard']
 export default function AdminDashboardPage() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
-  const userQuery = useCurrentUser()
   const dashboardQuery = useQuery({
     queryKey: DASHBOARD_QUERY_KEY,
     queryFn: ({ signal }) => getAdminDashboard(signal),
-    enabled: userQuery.data?.role === 'ADMIN',
     retry: false,
   })
   const updateMutation = useMutation({
     mutationFn: (preferences: AdminNotificationPreferences) => updateAdminNotifications(preferences),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY }),
   })
-  const logoutMutation = useMutation({
-    mutationFn: () => logout(),
-    onSuccess: () => { queryClient.clear(); window.location.assign('/admin/login') },
-  })
-
-  if (userQuery.isPending) return <main className={styles.loading}>{t('adminDashboard.loading')}</main>
-  if (!userQuery.data || userQuery.data.role !== 'ADMIN') return <Navigate to="/admin/login" replace />
-  if (dashboardQuery.isPending) return <main className={styles.loading}>{t('adminDashboard.loading')}</main>
+  if (dashboardQuery.isPending) return <p role="status">{t('adminDashboard.loading')}</p>
   if (dashboardQuery.isError || !dashboardQuery.data) {
-    return <main className={styles.root}><ErrorMessage message={t('adminDashboard.loadError')} /></main>
+    return <ErrorMessage message={t('adminDashboard.loadError')} />
   }
 
   const dashboard = dashboardQuery.data
@@ -45,16 +33,8 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <main className={styles.root}>
-      <header className={styles.topbar}>
-        <div>
-          <p className={styles.eyebrow}>{t('adminDashboard.eyebrow')}</p>
-          <h1 className={styles.title}>{t('adminDashboard.title')}</h1>
-        </div>
-        <button className={styles.logout} type="button" onClick={() => logoutMutation.mutate()} disabled={logoutMutation.isPending}>
-          {t('adminDashboard.logout')}
-        </button>
-      </header>
+    <>
+      <h1 className={styles.title}>{t('adminDashboard.title')}</h1>
 
       <section className={styles.stats} aria-label={t('adminDashboard.statsLabel')}>
         <article className={styles.statCard}>
@@ -114,6 +94,6 @@ export default function AdminDashboardPage() {
         </div>
         {updateMutation.isError && <ErrorMessage message={t('adminDashboard.saveError')} />}
       </section>
-    </main>
+    </>
   )
 }

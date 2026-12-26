@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import type { ReactNode } from 'react'
+import AdminLayout from './AdminLayout'
 import AdminLoginPage from './AdminLoginPage'
 import AdminDashboardPage from './AdminDashboardPage'
 import * as adminApi from '../../api/admin'
@@ -42,7 +43,7 @@ function dashboardWrapper(initialEntry: string) {
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={[initialEntry]}>
           <Routes>
-            <Route path="/admin" element={children} />
+            <Route path="/admin" element={<AdminLayout />}><Route index element={children} /></Route>
             <Route path="/admin/login" element={<div>Connexion admin</div>} />
           </Routes>
         </MemoryRouter>
