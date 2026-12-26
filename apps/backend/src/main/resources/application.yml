@@ -68,6 +68,8 @@ app:
       cron: "${TOKEN_CLEANUP_CRON:0 0 0 * * *}"
       zone: ${TOKEN_CLEANUP_ZONE:Europe/Paris}
   admin:
+    jobs:
+      retention-days: ${JOB_EXECUTION_RETENTION_DAYS:90}
     mfa-encryption-key: ${ADMIN_MFA_ENCRYPTION_KEY:}
     notifications:
       retention-days: ${ADMIN_NOTIFICATION_RETENTION_DAYS:30}
