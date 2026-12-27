@@ -55,10 +55,12 @@ def summarize(report, outcome):
         counts = {level.capitalize(): severities[level] for level in LEVELS}
         scope = f"{total} `apps/frontend` dependencies"
         blocking = counts["Critical"] + counts["High"]
-        verdict = "✅ Passed" if outcome == "success" else "❌ Failed"
-        body = counts_table(counts) + advisories_table(advisories)
         if (outcome == "failure") != (blocking > 0):
-            body += ["The threshold check and this report disagree. See the job log.", ""]
+            verdict, scope = "⚪ Analysis inconclusive", "`apps/frontend` dependencies"
+            body = ["The threshold check and JSON report disagree. See the job log.", ""]
+        else:
+            verdict = "✅ Passed" if outcome == "success" else "❌ Failed"
+            body = counts_table(counts) + advisories_table(advisories)
     if outcome in ("success", "failure"):
         body += [f"Report: {report_link('pnpm-audit-report')}."]
     return "\n".join(heading("Frontend", verdict, "pnpm audit", scope) + body)

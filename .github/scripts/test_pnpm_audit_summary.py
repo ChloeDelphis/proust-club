@@ -70,7 +70,13 @@ class PnpmAuditSummaryTest(unittest.TestCase):
                 self.assertNotIn("Report:", text)
 
     def test_conflicting_results_are_reported(self):
-        self.assertIn("disagree", self.summary(report(), "failure"))
+        for content, outcome in ((report(), "failure"), (report(high=1), "success")):
+            with self.subTest(outcome=outcome):
+                text = self.summary(content, outcome)
+                self.assertIn("Analysis inconclusive", text)
+                self.assertNotIn("367", text)
+                self.assertNotIn("|", text)
+                self.assertNotIn("GHSA", text)
 
 
 if __name__ == "__main__":
