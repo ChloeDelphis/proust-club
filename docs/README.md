@@ -24,3 +24,5 @@ Start with the [product vision](product/vision.md) and [vocabulary](product/voca
 - [Provision the first administrator or reset MFA](operations/admin-provisioning.md).
 - [Verify scheduled jobs on disposable data](operations/maintenance-verification.md).
 - [Upgrade a local PostgreSQL 16 database to 18](operations/postgresql-upgrade.md).
+
+<!-- Temporary documentation-only check. -->
