@@ -15,7 +15,7 @@ Start with the [product vision](product/vision.md) and [vocabulary](product/voca
 | Administrative access | [Admin console](features/admin-console.md) | [Email delivery](features/email-notifications.md) · [Scheduled jobs](features/scheduled-jobs.md) |
 | How data reaches the application | [Database schemas](features/database-schemas.md) | [jOOQ generation](features/jooq-code-generation.md) · [API types](../apps/frontend/README.md#api-contracts) |
 | Interface conventions | [Internationalization](features/internationalization.md) | [Design tokens](architecture/ADR-016-css-design-tokens.md) |
-| Dependency changes | [Security policy](security/dependency-security.md) | [Frontend supply-chain check](features/supply-chain-check.md) |
+| Dependency changes | [Security policy](security/dependency-security.md) | [Backend audit](security/dependency-security.md#local-backend-audit) · [Frontend supply-chain check](features/supply-chain-check.md) |
 
 ## Work on the project
 

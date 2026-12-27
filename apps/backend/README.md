@@ -1,6 +1,6 @@
 # Backend — Proust Club
 
-**Tech stack** — Spring Boot 4.1.0 · Java 21 · jOOQ · PostgreSQL 18 · Flyway
+**Tech stack** — Spring Boot 4.1.4 · Java 21 · jOOQ · PostgreSQL 18 · Flyway
 
 For initial setup, see [Getting started](../../README.md#getting-started).
 
@@ -16,8 +16,13 @@ In `proust-club/apps/backend/`.
 | `./gradlew test --tests "AdminJobsIntegrationTest"` | Run a single test class |
 | `./gradlew jooqCodegen` | Apply database migrations and regenerate jOOQ references |
 | `./gradlew importProust` | Import the Proust corpus if the paragraphs table is empty |
+| `./gradlew cyclonedxDirectBom` | Generate a CycloneDX inventory of runtime dependencies |
+| `./gradlew scanBackend` | Scan the inventory with OSV-Scanner and check report completeness |
+| `./gradlew auditBackend` | Run the scan and fail on any reported vulnerability |
 
-The integration tests use Testcontainers and require Docker. Compilation still needs a running local PostgreSQL database for [jOOQ generation](../../docs/features/jooq-code-generation.md). The build checks the 90% line coverage floor.
+Compilation requires local PostgreSQL for [jOOQ generation](../../docs/features/jooq-code-generation.md). Integration tests require Docker for Testcontainers. The build checks the 90% line coverage floor.
+
+The three [dependency audit tasks](../../docs/security/dependency-security.md#local-backend-audit) run independently of the build and need no database.
 
 ## Database connections
 
