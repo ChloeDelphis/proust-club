@@ -21,6 +21,7 @@ Start with the [product vision](product/vision.md) and [vocabulary](product/voca
 
 - [Backend](../apps/backend/README.md) and [frontend](../apps/frontend/README.md) setup, commands and tests.
 - [Swagger UI](http://localhost:8080/swagger-ui.html) for the API contract with the local backend running.
+- [Understand pull request checks and investigate a failure](operations/continuous-integration.md).
 - [Provision the first administrator or reset MFA](operations/admin-provisioning.md).
 - [Verify scheduled jobs on disposable data](operations/maintenance-verification.md).
 - [Upgrade a local PostgreSQL 16 database to 18](operations/postgresql-upgrade.md).
