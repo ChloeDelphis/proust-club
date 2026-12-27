@@ -1,4 +1,4 @@
-name: Frontend CI
+name: Quality
 
 on:
   # No paths: filter here on purpose — this must always run on PRs to master
@@ -13,7 +13,9 @@ on:
       - ".github/workflows/frontend-ci.yml"
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Explicit key: backend-ci.yml has the same workflow name.
+  # Using github.workflow here would make them cancel each other.
+  group: quality-frontend-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -54,13 +56,3 @@ jobs:
           bash "${{ github.workspace }}/.github/scripts/coverage-summary.sh" \
             "Frontend code coverage" "$THRESHOLD" "$COVERED" "$TOTAL" >> "$GITHUB_STEP_SUMMARY"
       - run: pnpm build
-
-  # Informational: existing advisories can predate an unrelated PR. See docs/security/dependency-security.md.
-  dependency-audit:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/pnpm-audit-setup
-      - run: pnpm audit --audit-level high
-        working-directory: apps/frontend

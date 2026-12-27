@@ -23,7 +23,7 @@ Use `audit.ignore` only when the affected path does not apply and no practical f
 | Control | Purpose |
 | --- | --- |
 | [Frontend supply-chain check](../features/supply-chain-check.md) | Check the lockfile locally for packages reported as malicious before installation. |
-| `pnpm audit` | Check frontend dependencies for published advisories. The PR job is optional for merging. The [weekly audit](../../.github/workflows/frontend-security-audit.yml) reports all severities and fails on High or Critical findings or an audit error. |
+| `pnpm audit` | Check frontend dependencies for published advisories. The [audit workflow](../../.github/workflows/frontend-security-audit.yml) runs on PRs targeting `master`, on frontend pushes to `master`, on Mondays at 06:00 UTC and on manual dispatch. It reports all severities and fails on High or Critical findings or an audit error. The PR job is optional for merging. |
 | [Backend OSV audit](#local-backend-audit) | Check resolved runtime dependencies against published advisories. Local and CI failure thresholds differ. |
 | GitHub Dependabot | Reports vulnerable or malicious dependencies and can open security update PRs. An alert without a PR still needs triage and, when applicable, a normal fix PR. |
 

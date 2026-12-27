@@ -1,19 +1,32 @@
-name: Frontend security audit (weekly)
+name: Dependency audit
 
+# Informational on PRs: existing advisories can predate an unrelated change.
+# See docs/security/dependency-security.md.
 on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+    paths:
+      - "apps/frontend/**"
+      - ".github/workflows/frontend-security-audit.yml"
   schedule:
     - cron: "0 6 * * 1" # every Monday at 06:00 UTC
   workflow_dispatch: {}
 
 concurrency:
-  group: ${{ github.workflow }}
+  # Explicit key: backend-security-audit.yml has the same workflow name.
+  # Using github.workflow here would make them cancel each other.
+  # event_name: a push or manual run must not cancel the weekly audit.
+  group: dependency-audit-frontend-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  audit:
+  frontend-dependency-audit:
+    name: Frontend — pnpm audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
