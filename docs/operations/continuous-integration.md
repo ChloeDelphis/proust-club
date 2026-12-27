@@ -24,8 +24,9 @@ Open the check, then the **Summary** page of its run. GitHub shows summaries to 
 | Symptom | Where to look |
 | --- | --- |
 | Quality failed | **Start with** in the summary names the first failing check. Open the matching step in the job log. |
-| Tests or coverage are unavailable | No usable report was produced, often because an earlier step failed. This does not mean zero failures. |
-| An audit failed | The summary shows counts by severity and links to the report. **Analysis unavailable** means the audit could not be completed, so nothing is known about vulnerabilities. |
+| Tests or coverage are unavailable | An interrupted test run can leave partial reports. Unconfirmed counts are hidden. Check the test log. |
+| An audit failed | Check the severity counts or the job log. **Analysis unavailable** means the scan could not be confirmed. **Analysis inconclusive** means the pnpm threshold check and JSON report disagree. Neither shows counts. |
+| Report upload failed | The analysis and upload have separate outcomes. Only a published artifact gets a download link. |
 | Gitleaks failed | The summary links to the file and commit. Treat a real secret as exposed and revoke it, even if a later commit removes it. |
 | A CodeQL analysis job failed | The analysis itself did not complete. Read the job log. |
 | Code scanning results failed | The analysis worked and found new alerts. Read the annotations in **Files changed**. |
@@ -37,11 +38,11 @@ A new push cancels the runs of the previous commit. Only the latest commit count
 
 | Workflow | Pull request | Push to `master` | Mondays, 06:00 UTC | Manual |
 | --- | --- | --- | --- | --- |
-| Quality (backend) | Always | Backend or workflow changes | — | — |
-| Quality (frontend) | Always | Frontend or workflow changes | — | — |
+| Quality (backend) | Always | Backend, workflow or summary script changes | — | — |
+| Quality (frontend) | Always | Frontend, workflow or summary script changes | — | — |
 | Secrets scan | Always | Always | — | — |
 | Dependency audit (backend) | Always | — | Yes | Yes |
-| Dependency audit (frontend) | Always | Frontend or workflow changes | Yes | Yes |
+| Dependency audit (frontend) | Always | Frontend, workflow, audit setup or summary script changes | Yes | Yes |
 | CodeQL | Always | Always | Yes | Yes |
 | Backend dependency submission | — | Backend or workflow changes | — | From `master` only |
 
