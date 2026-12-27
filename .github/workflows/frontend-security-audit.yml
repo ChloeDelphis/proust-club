@@ -35,6 +35,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/pnpm-audit-setup
+      - name: Test the summary script
+        working-directory: .
+        run: python3 -m unittest discover -s .github/scripts -p test_pnpm_audit_summary.py
       - name: Run pnpm audit (blocking, High/Critical)
         id: audit
         continue-on-error: true
@@ -58,16 +61,19 @@ jobs:
         continue-on-error: true
         run: pnpm audit | tee audit-report-full.txt
 
+      # Feeds the counts in the job summary. The blocking step above alone decides the result.
+      - name: Collect severity counts
+        if: always()
+        continue-on-error: true
+        run: pnpm audit --json > audit-report.json
+
       - name: Write job summary
         if: always()
+        working-directory: .
         run: |
-          if [ "${{ steps.audit.outcome }}" = "success" ]; then
-            echo "✅ No High/Critical vulnerabilities found." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "❌ \`pnpm audit\` did not pass — either a High/Critical vulnerability was found, or the check itself could not complete (e.g. registry unreachable). See the full report below and the \"Run pnpm audit (blocking, High/Critical)\" step log for details." >> "$GITHUB_STEP_SUMMARY"
-          fi
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Full report (all severities, including non-blocking Low/Moderate) is attached below as the \`pnpm-audit-report\` artifact." >> "$GITHUB_STEP_SUMMARY"
+          python3 .github/scripts/pnpm_audit_summary.py apps/frontend/audit-report.json \
+            "${{ steps.audit.outcome }}" >> "$GITHUB_STEP_SUMMARY" \
+            || echo "Summary unavailable. See the job log." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload audit report
         if: always()

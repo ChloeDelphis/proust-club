@@ -1,6 +1,9 @@
+import contextlib
+import io
 import unittest
+from pathlib import Path
 
-from osv_summary import summarize
+from osv_summary import main, summarize
 
 
 def report(*scores):
@@ -39,3 +42,11 @@ class AuditPolicyTest(unittest.TestCase):
         for data in ({"results": []}, incomplete, report("NaN"), report("11")):
             with self.subTest(data=data), self.assertRaises(ValueError):
                 summarize(data)
+
+    def test_incomplete_scan_fails_without_counts(self):
+        for outcome in ("failure", "skipped", "cancelled", "success"):
+            with self.subTest(outcome=outcome), contextlib.redirect_stdout(io.StringIO()) as output:
+                with contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(main(Path("missing.json"), outcome), 2)
+                self.assertIn("Analysis unavailable", output.getvalue())
+                self.assertNotIn("| 0 |", output.getvalue())

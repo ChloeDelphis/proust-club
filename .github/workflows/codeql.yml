@@ -56,3 +56,14 @@ jobs:
         uses: github/codeql-action/analyze@cdf488f595d80d6e07e03d4674febd5ab45fa938 # v4.37.9
         with:
           category: "/language:${{ matrix.language }}"
+
+      - name: Write job summary
+        if: always()
+        run: |
+          {
+            echo "## ${{ matrix.label }}: ${{ job.status }}"
+            echo ""
+            echo "Scope: every file of this language family in the repository. Optional for merging."
+            echo "This result only covers the analysis itself. New alerts are reported by"
+            echo "**Code scanning results / CodeQL** and annotated on the changed lines."
+          } >> "$GITHUB_STEP_SUMMARY"

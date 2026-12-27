@@ -5,6 +5,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from audit_format import counts_table, heading, report_link
+
 
 def severity(value):
     if value in (None, ""):
@@ -36,27 +38,30 @@ def summarize(report):
         counts.update(severity(group.get("max_severity")) for group in groups)
 
     levels = ["Critical", "High", "Medium", "Low", "None", "Unknown"]
-    lines = [
-        "### Backend dependency audit",
-        f"Scanned {len(packages)} packages. Findings are counted per affected package.",
-        "",
-        "| " + " | ".join(levels) + " |",
-        "|" + "---|" * len(levels),
-        "| " + " | ".join(str(counts[level]) for level in levels) + " |",
-        "",
-        "See the backend-dependency-audit artifact for the CycloneDX inventory and OSV report.",
-    ]
+    blocked = counts["Critical"] + counts["High"] > 0
+    verdict = "❌ Failed" if blocked else "✅ Passed"
+    lines = heading("Backend", verdict, "OSV-Scanner", f"{len(packages)} runtime packages")
+    lines += counts_table({level: counts[level] for level in levels})
+    lines.append("Findings are counted per affected package.")
     if counts["Unknown"]:
         lines.append("Review unscored findings manually.")
-    blocked = counts["Critical"] + counts["High"] > 0
+    lines += ["", f"Report: {report_link('backend-dependency-audit')}."]
     return "\n".join(lines), int(blocked)
 
 
-def main(path):
+def unavailable():
+    lines = heading("Backend", "⚪ Analysis unavailable", "OSV-Scanner", "Runtime packages")
+    return "\n".join([*lines, "Setup, scanning or report validation failed, so no count is shown. See the job log."])
+
+
+def main(path, scan_outcome):
+    if scan_outcome != "success":
+        print(unavailable())
+        return 2
     try:
         summary, status = summarize(json.loads(path.read_text(encoding="utf-8")))
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
-        print("### Backend audit incomplete\nOSV report missing or invalid. See the job log.")
+        print(unavailable())
         print(error, file=sys.stderr)
         return 2
     print(summary)
@@ -64,4 +69,4 @@ def main(path):
 
 
 if __name__ == "__main__":
-    sys.exit(main(Path(sys.argv[1])))
+    sys.exit(main(Path(sys.argv[1]), sys.argv[2]))

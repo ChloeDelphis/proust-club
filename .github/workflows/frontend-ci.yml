@@ -46,14 +46,32 @@ jobs:
           working-directory: apps/frontend
           require-lockfile: true
           cache: true
-      - run: pnpm lint
-      - run: pnpm test:coverage
-      - name: Coverage summary
+      - name: Test the summary script
+        working-directory: .
+        run: python3 -m unittest discover -s .github/scripts -p test_quality_summary.py
+      - name: Lint
+        id: lint
+        run: pnpm lint
+      - name: Run tests and check coverage
+        id: tests
+        # default and github-actions are Vitest's CI reporters; junit feeds the job summary.
+        run: >-
+          pnpm test:coverage --reporter=default --reporter=github-actions
+          --reporter=junit --outputFile.junit="$RUNNER_TEMP/vitest-junit.xml"
+      - name: Build
+        id: build
+        run: pnpm build
+      - name: Write job summary
         if: always()
+        working-directory: .
         run: |
-          # Keep in sync with vite.config.ts's test.coverage.thresholds.lines.
-          THRESHOLD=85
-          read -r COVERED TOTAL <<< "$(node scripts/print-coverage-summary.ts 2>/dev/null)"
-          bash "${{ github.workspace }}/.github/scripts/coverage-summary.sh" \
-            "Frontend code coverage" "$THRESHOLD" "$COVERED" "$TOTAL" >> "$GITHUB_STEP_SUMMARY"
-      - run: pnpm build
+          # Keep the threshold in sync with test.coverage.thresholds.lines in vite.config.ts.
+          python3 .github/scripts/quality_summary.py frontend \
+            --job-status "${{ job.status }}" \
+            --lint "${{ steps.lint.outcome }}" \
+            --tests "${{ steps.tests.outcome }}" \
+            --build "${{ steps.build.outcome }}" \
+            --junit "$RUNNER_TEMP/vitest-junit.xml" \
+            --coverage apps/frontend/coverage/coverage-summary.json \
+            --threshold 85 >> "$GITHUB_STEP_SUMMARY" \
+            || echo "Summary unavailable. See the job log." >> "$GITHUB_STEP_SUMMARY"
