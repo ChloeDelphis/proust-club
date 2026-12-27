@@ -54,7 +54,7 @@ sequenceDiagram
     H->>DB: Commit independent insert
     opt Start committed
         T->>P: Invoke work with run and cutoff
-        loop One token transaction or up to 20 notification batches
+        loop One token transaction or successive notification batches
             P->>DB: Begin transaction and delete eligible rows
             P->>T: Report cumulative progress or final success
             T->>H: Update running row
@@ -78,4 +78,4 @@ sequenceDiagram
 
 Only one web instance may run against this database during startup reconciliation. An overlapping deployment could mark another instance's live execution as interrupted. Revisit execution ownership before enabling rolling deployments. Reconciliation only closes abandoned history records. The next scheduled or manual invocation handles any outstanding work.
 
-See the [data model](data-model.md#key-decisions-for-maintenance-history) for the time limits and retention rules.
+See [execution fields](data-model.md#key-decisions-for-maintenance-history) and [operational limits and recovery](../features/scheduled-jobs.md#failure-and-recovery).
