@@ -104,7 +104,7 @@ export default function TagPickerContent({ onSave, onCancel, isSaving, initialNe
         maxLength={MAX_TAG_NAME_LENGTH}
       />
 
-      {!isPending && !isError && tags?.length === 0 && search.trim().length === 0 && (
+      {!isPending && !isError && tags?.length === 0 && selectedNames.size === 0 && search.trim().length === 0 && (
         <p className={styles.emptyState} role="status">{t('tagPicker.emptyState')}</p>
       )}
 

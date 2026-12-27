@@ -67,7 +67,6 @@ export default function QuoteTagEditor({ quoteId, tags, onTagsChange }: QuoteTag
               {tag.name}
               <button
                 type="button"
-                className={styles.removeButton}
                 onClick={() => removeMutation.mutate(tag.id)}
                 disabled={removeMutation.isPending}
                 aria-label={t('tagPicker.removeTag', { name: tag.name })}

@@ -1,0 +1,27 @@
+.chip {
+  background: var(--color-tag-bg);
+  border: 1px solid var(--color-tag-border);
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.chip button {
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  line-height: var(--line-height-tight);
+  padding: 0;
+  font-size: var(--text-sm);
+}
+
+.chip button:hover:not(:disabled) {
+  color: var(--color-accent);
+}
+
+.input:focus {
+  border-color: var(--color-accent);
+  outline: 1px solid var(--color-accent);
+  outline-offset: 0;
+}
