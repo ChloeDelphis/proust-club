@@ -1,4 +1,4 @@
-name: Dependency audit
+name: Dependency audit (backend)
 
 on:
   pull_request:
@@ -11,8 +11,6 @@ permissions:
   contents: read
 
 concurrency:
-  # Explicit key: frontend-security-audit.yml has the same workflow name.
-  # Using github.workflow here would make them cancel each other.
   group: dependency-audit-backend-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
@@ -48,12 +46,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          if [[ "${{ steps.scan.outcome }}" != success ]]; then
-            echo "### Backend audit incomplete" >> "$GITHUB_STEP_SUMMARY"
-            echo "Setup, scanning or coverage validation failed. See the job log." >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-          python3 .github/scripts/osv_summary.py apps/backend/build/reports/osv.json >> "$GITHUB_STEP_SUMMARY"
+          python3 .github/scripts/osv_summary.py apps/backend/build/reports/osv.json "${{ steps.scan.outcome }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Retain the runtime inventory and scan report
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
