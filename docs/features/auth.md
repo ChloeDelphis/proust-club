@@ -27,7 +27,7 @@ Registration also opens a session. Admin accounts use the separate [admin sign-i
 
 ## Password policy
 
-- Passwords must be 15–128 characters and differ from the account identifiers. The breach check runs on creation and updates, with a fail-open policy if the external service is unavailable.
+- Passwords must be 15–128 characters and differ from the account identifiers. The [breach check](../architecture/ADR-011-compromised-password-check.md) runs on creation and updates, with a fail-open policy if the external service is unavailable.
 - Passwords are hashed with Argon2id. Credentials are removed from the session principal.
 
 ## Security
@@ -39,80 +39,14 @@ Registration also opens a session. Admin accounts use the separate [admin sign-i
 
 New accounts are usable before and after email confirmation. A confirmation link can be resent. Tokens are hashed at rest, expire after 24 hours and can be consumed only once. Confirmation does not require a session.
 
-Emails are sent after the transaction commits. Delivery is best-effort.
+[Authentication emails](email-notifications.md#authentication-email) are sent after commit. Readers can request another link if delivery fails.
 
 ## Token cleanup
 
-The backend removes expired or consumed one-time tokens to keep obsolete rows from accumulating. Reset and confirmation already accept only existing, unused tokens that have yet to expire. A consumed token is rejected before and after cleanup.
-
-Cleanup covers `identity.password_reset_tokens` (30-minute lifetime) and `identity.email_verification_tokens` (24-hour lifetime). Each run fixes one UTC cutoff and deletes rows whose `expires_at` is at or before that instant or whose `used_at` is set. Only unused tokens with a future expiration remain.
-
-### Components
-
-~~~mermaid
-flowchart LR
-    CRON["Spring scheduling<br/>Invokes the configured cron task"]
-    SCHEDULER["TokenCleanupScheduler<br/>Runs scheduled cleanup and logs failures"]
-    ADMIN["AdminMaintenanceController<br/>Receives authorized requests and audits outcomes"]
-    SERVICE["TokenCleanupService<br/>Uses the run cutoff and owns the transaction"]
-    CLOCK["Clock<br/>Supplies the current instant"]
-    REPO["OneTimeTokenRepository<br/>Executes jOOQ deletes and returns row counts"]
-    DB[("PostgreSQL")]
-
-    CRON --> SCHEDULER
-    SCHEDULER --> SERVICE
-    ADMIN --> SERVICE
-    SERVICE --> TRACKER[JobExecutionTracker]
-    TRACKER --> CLOCK
-    TRACKER --> HISTORY[JobExecutionRepository] --> DB
-    SERVICE --> CLOCK
-    SERVICE --> REPO
-    REPO --> DB
-~~~
-
-### Scheduler lifecycle
-
-Spring creates the scheduler only in the servlet application with cleanup enabled. The import and admin CLI commands start without a web context. If the server misses a scheduled run, obsolete rows wait for the next scheduled run or a [manual admin request](admin-console.md#token-cleanup). Disabling automatic cleanup leaves manual cleanup available.
-
-~~~mermaid
-flowchart TD
-    START(["Spring creates the application context"]) --> WEB{"Servlet web context?"}
-    WEB -- No --> SKIP(["Scheduler bean absent"])
-    WEB -- Yes --> ENABLED{"Cleanup enabled?"}
-    ENABLED -- No --> SKIP
-    ENABLED -- Yes --> REGISTER["Register the scheduler bean"]
-    REGISTER --> CRON{"Cron set to the disabled value?"}
-    CRON -- Yes --> INACTIVE(["No task scheduled"])
-    CRON -- No --> TASK["Register the cron task with its configured time zone"]
-    TASK --> TICK["Cron fires while the server is running"]
-    TICK --> RUN["Call TokenCleanupService"]
-    RUN --> RESULT{"Did the service throw?"}
-    RESULT -- Yes --> ERROR["Log the exception type"]
-    RESULT -- No --> END(["Invocation ends"])
-    ERROR --> END
-~~~
-
-### Transaction and logging
-
-After [recording the start](../architecture/data-model.md#key-decisions-for-maintenance-history), each run opens its own Spring transaction with a 30-second timeout. Both callers delete from the tables in the same order. Concurrent runs can wait for each other in PostgreSQL, and each counts only the rows it deletes. A failure during either delete or the final history write rolls back both. The service measures elapsed time with a monotonic clock, including the commit, and builds and logs the result after the commit succeeds. The scheduler logs failures and waits for the next scheduled run. The manual endpoint audits the administrator's UUID and the outcome. The logs contain no token data.
-
-See [the execution lifecycle](../architecture/ADR-022-maintenance-execution-history.md#execution-lifecycle) for commit and recovery semantics shared with notification retention.
-
-### Configuration
-
-The application reads these properties at startup.
-
-| Property | Environment variable | Default |
-| --- | --- | --- |
-| `app.auth.token-cleanup.enabled` | `TOKEN_CLEANUP_ENABLED` | `true` |
-| `app.auth.token-cleanup.cron` | `TOKEN_CLEANUP_CRON` | `0 0 0 * * *` (daily at midnight) |
-| `app.auth.token-cleanup.zone` | `TOKEN_CLEANUP_ZONE` | `Europe/Paris` |
-
-Set `enabled=false` to skip scheduler creation. Spring also accepts `-` as a disabled cron expression. See the [local cleanup procedure](../../apps/backend/README.md#checking-token-cleanup-locally) to exercise a scheduled run.
+Expired or used tokens are already invalid before [automatic cleanup](scheduled-jobs.md#token-cleanup) removes them.
 
 ## Further reading
 
 - [Password management](password-management.md) covers reset, change and account deletion.
 - [Session-based API authentication](../architecture/ADR-002-session-based-api-auth.md) explains how the session is established.
 - [Stable identity](../architecture/ADR-013-authentication-identifiers-and-stable-identity.md) explains the distinction between email, username and UUID.
-- API contracts are available in Swagger UI at `/swagger-ui.html`.

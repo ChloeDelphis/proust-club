@@ -9,7 +9,7 @@ Business exceptions continue to extend Spring's `ErrorResponseException` and bui
 While auditing the API's error-handling contract, two options were on the table:
 
 **Option A — Plain `RuntimeException` + `@RestControllerAdvice`**
-Business exceptions stay HTTP-agnostic; a single `ApiExceptionHandler` maps each exception type to a status/`ProblemDetail`. Cleaner separation of concerns on paper, but every new business exception (e.g. `CitationNotFoundException`, `TagNotFoundException` for the upcoming quote-saving step) requires a new `@ExceptionHandler` case — hand-written dispatch code that duplicates what Spring already does natively for `ErrorResponseException`.
+Business exceptions stay HTTP-agnostic; a single `ApiExceptionHandler` maps each exception type to a status/`ProblemDetail`. Cleaner separation of concerns on paper, but every new business exception (e.g. `CitationNotFoundException`, `TagNotFoundException` for saved quotes and tags) requires a new `@ExceptionHandler` case — hand-written dispatch code that duplicates what Spring already does natively for `ErrorResponseException`.
 
 **Option B — Keep extending `ErrorResponseException`** (chosen)
 Already in place for `ApiException` (auth) and `RateLimitExceededException` (rate limiting). Spring's `DefaultHandlerExceptionResolver` resolves `ErrorResponseException` natively — zero dispatch code, whether there are 2 exception types or 20. The tradeoff: each exception knows its own HTTP status and constructs its `ProblemDetail` directly.
@@ -21,6 +21,10 @@ Proust Club's backend is, and is expected to remain, a Spring Boot API — there
 ## Reevaluation trigger
 
 Revisit if a domain layer independent of HTTP transport is ever extracted — at that point, business exceptions knowing about `ProblemDetail` would become a leak across a real boundary, not a theoretical one.
+
+## Security filter errors
+
+Authentication and authorization failures can occur before MVC dispatch. The security filter chain uses an authentication entry point and access denied handler to return the same Problem Detail format for 401 and 403 responses.
 
 ## Convention
 

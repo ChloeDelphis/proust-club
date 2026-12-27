@@ -19,12 +19,12 @@ Login checks both buckets to limit attempts from one IP and attempts against one
 
 ## When a limit is reached
 
-The API returns `429` with a `Retry-After` delay. The email-resend response can also indicate when the next request will be available after the final available token is used.
+The API returns `429 Too Many Requests` with a `Retry-After` delay. The `ProblemDetail` response omits the exhausted bucket. The email-resend response can also indicate when the next request will be available after the final available token is used.
 
 Rate-limit logs identify the operation and key type. Login outcomes are logged separately without credentials or account identifiers.
 
 ## Deployment limits
 
-Buckets are local to each backend instance. Client IP comes from the connection address; forwarded headers are not trusted. Revisit this boundary when deploying behind a trusted proxy or running multiple instances.
+Each instance keeps its own buckets. The backend reads the client IP from the connection and ignores forwarded headers. Before deploying behind a proxy, check how it strips and sets those headers.
 
 See [ADR-003](../architecture/ADR-003-rate-limiting.md) for the choice of independent buckets.

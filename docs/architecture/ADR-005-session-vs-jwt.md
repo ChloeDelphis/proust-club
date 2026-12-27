@@ -6,17 +6,13 @@
 
 ## Context
 
-Two approaches were considered for authenticating users of a Spring Boot API:
+### Option A — Server-side HTTP session
+The current application stores sessions in memory. The browser receives an `HttpOnly` session cookie (`JSESSIONID`) with `SameSite=Strict`. Local development uses HTTP. In production, serve the application over HTTPS and verify that the cookie carries `Secure`, especially behind a TLS-terminating proxy. `SameSite=Strict` complements Spring Security’s CSRF protection.
 
-**Option A — Server-side HTTP session (native Spring Security)**
-The session is stored server-side (in memory, or Redis for multi-instance deployments). An `HttpOnly` + `Secure` + `SameSite=Strict` `JSESSIONID` cookie is sent to the browser. Spring Security handles CSRF protection natively.
+[Session authentication](ADR-002-session-based-api-auth.md) persists the security context in the standard servlet session. A shared session store would require a separate deployment decision.
 
-Not the separate *Spring Session* module — that dependency is only useful for sharing sessions across multiple instances via Redis/JDBC. For a single instance, Spring Security's native mechanism (persisting the `SecurityContext` in the standard `HttpSession`) is enough. This is what is actually implemented (see ADR-002).
-
-**Option B — JWT in an HttpOnly cookie**
+### Option B — JWT in an HttpOnly cookie
 A signed JWT is issued at login and stored in an `HttpOnly` cookie. The backend validates the signature on every request, with no server-side state.
-
-Important nuance: a JWT placed in an `HttpOnly` cookie is still sent automatically by the browser on every request, so it remains just as exposed to CSRF as a classic session cookie. `SameSite=Strict` helps (defense in depth) but doesn't replace real CSRF protection — switching to a JWT-in-cookie doesn't mean CSRF protection can be dropped.
 
 ## Comparison
 
@@ -24,9 +20,8 @@ Important nuance: a JWT placed in an `HttpOnly` cookie is still sent automatical
 |---|---|---|
 | Implementation complexity | Low — native Spring Security | Medium — issuance, validation, refresh |
 | Session revocation | Trivial (delete the session) | Complex (blacklist, or short-lived + refresh tokens) |
-| Horizontal scaling | Needs Redis (or the Spring Session module) beyond one instance | Stateless, nothing to share |
-| CSRF | Handled natively by Spring Security | Still required (cookie sent automatically) — `SameSite=Strict` is defense in depth only |
-| Security by default | Good | Good if implemented correctly |
+| Horizontal scaling | Requires session affinity or shared storage | Stateless, nothing to share |
+| CSRF | Spring Security protects session requests | Still required because browsers send cookies automatically |
 
 ## Why server-side session
 

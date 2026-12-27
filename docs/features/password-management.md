@@ -7,9 +7,9 @@ Readers can reset a forgotten password by email or change it while signed in. Ac
 ~~~mermaid
 flowchart TD
     A["Request a reset by email"] --> B["Show the same confirmation for any address"]
-    B --> C["If the account exists, send a one-time link"]
+    B --> C["For an existing account, request email delivery after commit"]
     C --> D["Validate the new password and consume the token"]
-    D --> E["Open a new session and expire other sessions"]
+    D --> E["Expire prior sessions and sign in readers only"]
 ~~~
 
 Reset tokens expire after 30 minutes. Only their SHA-256 hashes are stored. A new request replaces the previous unused token. Consumption is atomic, so concurrent requests cannot use the same token twice.
@@ -32,8 +32,6 @@ Cascading foreign keys remove personal quotes, comments, tags and authentication
 
 ## Protection
 
-CSRF protection applies to reset requests and confirmation. The reset request always gives the same response for known and unknown addresses. Limits vary by operation and are listed in [rate limiting](rate-limiting.md).
+CSRF protection applies to reset requests and confirmation. Limits vary by operation and are listed in [rate limiting](rate-limiting.md).
 
-Admin password reset does not open a session. The admin must sign in again with MFA. See [admin console](admin-console.md).
-
-API contracts are available in Swagger UI at `/swagger-ui.html`.
+After a reset, administrators must [sign in again with MFA](admin-console.md#access-and-mfa).
