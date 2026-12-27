@@ -26,3 +26,4 @@ Start with the [product vision](product/vision.md) and [vocabulary](product/voca
 - [Upgrade a local PostgreSQL 16 database to 18](operations/postgresql-upgrade.md).
 
 <!-- Temporary documentation-only check. -->
+<!-- Second push. -->
