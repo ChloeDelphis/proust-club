@@ -1,15 +1,5 @@
-/**
- * CLI entrypoint for the repo's safe dependency commands (`pnpm safe:add`/`safe:update`/
- * `safe:install`/`safe:remove`, see package.json). Orchestrates `check:supply-chain` around the
- * real pnpm add/update/install so the check can't be skipped by forgetting a manual step — see
- * docs/features/supply-chain-check.md and apps/frontend/.pnpmfile.mjs (which rejects any
- * pnpm add/update/install/remove that didn't go through this script, via the PROUST_SAFE_PNPM
- * marker set below). `safe:remove` exists only because that guard can't distinguish remove from
- * the others — see safePnpm.ts.
- *
- * Sequencing logic lives in safePnpm.ts (tested without spawning a real process); this file is
- * the untested I/O wrapper, same split as check-supply-chain.ts/supplyChainCheck.ts.
- */
+// CLI for the safe:* commands. safePnpm.ts defines the sequence, and .pnpmfile.mjs
+// checks the marker set here to prevent accidental direct dependency changes.
 
 import { spawnSync } from 'node:child_process'
 import {
@@ -59,9 +49,8 @@ if (!isKnownSubcommand) {
   const exitCode = runSafePnpm(subcommand as SafeSubcommand, extraArgs, spawnPnpm)
   if (exitCode !== 0) {
     console.error(
-      '\nsafe-pnpm stopped — a step failed (see output above). package.json/pnpm-lock.yaml may ' +
-        'already reflect the --lockfile-only resolution step; review before reverting (see ' +
-        'check-supply-chain.ts header comment) or re-running.',
+      '\nsafe-pnpm stopped — a step failed (see output above). Review changes to package.json and ' +
+        'pnpm-lock.yaml before retrying.',
     )
   }
   process.exitCode = exitCode

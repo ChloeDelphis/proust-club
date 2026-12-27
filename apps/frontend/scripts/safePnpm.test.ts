@@ -1,12 +1,12 @@
-import { buildPnpmSteps, isSafePnpmArg, runSafePnpm, validateSafePnpmArgs } from './safePnpm'
+import { buildPnpmSteps, type SafeSubcommand, isSafePnpmArg, runSafePnpm, validateSafePnpmArgs } from './safePnpm'
 
 describe('validateSafePnpmArgs', () => {
   it('rejects a package spec on install — pnpm treats "install <pkg>" as "add <pkg>"', () => {
-    // Regression test: verified empirically that `pnpm install left-pad` adds left-pad to
-    // package.json/pnpm-lock.yaml and installs it for real, identically to `pnpm add left-pad`.
-    // buildPnpmSteps's 'install' case only runs check:supply-chain against the *old* lockfile, so
-    // a package name here would install unchecked — bypassing the entire mechanism.
     expect(validateSafePnpmArgs('install', ['lodash'])).toMatch(/safe:add/)
+  })
+
+  it('rejects install flags even when they could change resolution', () => {
+    expect(validateSafePnpmArgs('install', ['--no-frozen-lockfile'])).toMatch(/safe:install/)
   })
 
   it('allows install with no args', () => {
@@ -63,99 +63,56 @@ describe('isSafePnpmArg', () => {
 })
 
 describe('buildPnpmSteps', () => {
-  it('add: resolves lockfile-only/ignore-scripts, checks, then installs', () => {
-    expect(buildPnpmSteps('add', ['lodash'])).toEqual([
-      ['add', 'lodash', '--lockfile-only', '--ignore-scripts'],
+  it.each<[SafeSubcommand, string[], string]>([
+    ['install', [], '--ignore-scripts'],
+    ['add', ['lodash@4.17.21', 'zod'], '--ignore-scripts'],
+    ['update', ['lodash'], '--ignore-scripts'],
+    ['update', [], '--ignore-scripts'],
+    ['remove', ['lodash', 'zod'], '--config.ignore-scripts=true'],
+  ])('%s %j resolves without scripts, checks the new lockfile and freezes installation', (command, args, flag) => {
+    expect(buildPnpmSteps(command, args)).toEqual([
+      [command, ...args, '--lockfile-only', flag],
       ['check:supply-chain'],
-      ['install'],
+      ['install', '--frozen-lockfile'],
     ])
-  })
-
-  it('add: forwards multiple extra args (e.g. several packages, or version-pinned specs)', () => {
-    expect(buildPnpmSteps('add', ['lodash@4.17.21', 'zod'])).toEqual([
-      ['add', 'lodash@4.17.21', 'zod', '--lockfile-only', '--ignore-scripts'],
-      ['check:supply-chain'],
-      ['install'],
-    ])
-  })
-
-  it('update: same shape as add but with the update subcommand', () => {
-    expect(buildPnpmSteps('update', ['lodash'])).toEqual([
-      ['update', 'lodash', '--lockfile-only', '--ignore-scripts'],
-      ['check:supply-chain'],
-      ['install'],
-    ])
-  })
-
-  it('update: works with no extra args (update everything)', () => {
-    expect(buildPnpmSteps('update', [])).toEqual([
-      ['update', '--lockfile-only', '--ignore-scripts'],
-      ['check:supply-chain'],
-      ['install'],
-    ])
-  })
-
-  it('install: no lockfile-only resolution step, nothing new to check', () => {
-    expect(buildPnpmSteps('install', [])).toEqual([['check:supply-chain'], ['install']])
-  })
-
-  it('install: forwards extra args to the real install step rather than dropping them', () => {
-    // buildPnpmSteps itself doesn't validate args — callers must run validateSafePnpmArgs first
-    // (which the CLI wrapper does, and which rejects any package-spec-shaped arg on 'install' —
-    // see the regression test above). This test only proves the plumbing itself isn't lossy for
-    // whatever does get through validation (e.g. a genuine install flag, if one is ever added to
-    // the allowlist).
-    expect(buildPnpmSteps('install', ['extra-arg'])).toEqual([
-      ['check:supply-chain'],
-      ['install', 'extra-arg'],
-    ])
-  })
-
-  it('remove: just the removal itself, nothing new to check', () => {
-    expect(buildPnpmSteps('remove', ['lodash'])).toEqual([['remove', 'lodash']])
   })
 })
 
 describe('runSafePnpm', () => {
-  it('runs every step in order when each succeeds', () => {
-    const calls: string[][] = []
-    const exitCode = runSafePnpm('add', ['lodash'], (args) => {
-      calls.push(args)
-      return 0
-    })
-    expect(exitCode).toBe(0)
-    expect(calls).toEqual([
-      ['add', 'lodash', '--lockfile-only', '--ignore-scripts'],
-      ['check:supply-chain'],
-      ['install'],
+  it('runs the frozen install only after a successful check', () => {
+    const run = vi.fn(() => 0)
+    expect(runSafePnpm('install', [], run)).toBe(0)
+    expect(run.mock.calls).toEqual([
+      [['install', '--lockfile-only', '--ignore-scripts']],
+      [['check:supply-chain']],
+      [['install', '--frozen-lockfile']],
     ])
   })
 
-  it('stops immediately when check:supply-chain fails, never runs the real install', () => {
-    const calls: string[][] = []
-    const exitCode = runSafePnpm('add', ['lodash'], (args) => {
-      calls.push(args)
-      return args[0] === 'check:supply-chain' ? 1 : 0
-    })
-    expect(exitCode).toBe(1)
-    expect(calls).toEqual([
-      ['add', 'lodash', '--lockfile-only', '--ignore-scripts'],
-      ['check:supply-chain'],
-    ])
+  it('stops before checking if resolution fails', () => {
+    const run = vi.fn(() => 1)
+    expect(runSafePnpm('add', ['missing-package'], run)).toBe(1)
+    expect(run).toHaveBeenCalledExactlyOnceWith(['add', 'missing-package', '--lockfile-only', '--ignore-scripts'])
   })
 
-  it('stops immediately when the lockfile-only resolution step itself fails', () => {
-    const calls: string[][] = []
-    const exitCode = runSafePnpm('add', ['not-a-real-package'], (args) => {
-      calls.push(args)
-      return args[0] === 'add' ? 1 : 0
-    })
-    expect(exitCode).toBe(1)
-    expect(calls).toEqual([['add', 'not-a-real-package', '--lockfile-only', '--ignore-scripts']])
+  it.each<[SafeSubcommand, string[]]>([
+    ['install', []],
+    ['remove', ['lodash']],
+    ['add', ['lodash']],
+    ['update', []],
+  ])('%s stops on a detection or an incomplete check and preserves the exit code', (command, args) => {
+    for (const code of [1, 2]) {
+      const run = vi.fn((step: string[]) => (step[0] === 'check:supply-chain' ? code : 0))
+      expect(runSafePnpm(command, args, run)).toBe(code)
+      expect(run).toHaveBeenCalledTimes(2)
+      expect(run).toHaveBeenLastCalledWith(['check:supply-chain'])
+    }
   })
 
-  it('propagates the exact non-zero exit code of the failing step', () => {
-    const exitCode = runSafePnpm('install', [], (args) => (args[0] === 'check:supply-chain' ? 2 : 0))
-    expect(exitCode).toBe(2)
+  it('never retries a rejected frozen install with a mutable lockfile', () => {
+    const run = vi.fn((step: string[]) => (step.includes('--frozen-lockfile') ? 1 : 0))
+    expect(runSafePnpm('install', [], run)).toBe(1)
+    expect(run).toHaveBeenCalledTimes(3)
+    expect(run).toHaveBeenLastCalledWith(['install', '--frozen-lockfile'])
   })
 })
