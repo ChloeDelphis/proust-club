@@ -1,45 +1,59 @@
 # Frontend — Proust Club
 
-React + Vite + TypeScript. Requires Node 24 LTS and pnpm 11.
+**Tech stack** — React · TypeScript · Vite · TanStack Query · Base UI
 
-## Prerequisites
+For initial setup, see [Getting started](../../README.md#getting-started).
 
-The backend must be running on `localhost:8080` for API calls (the dev server proxies `/api` automatically).
+## pnpm commands
 
-## Commands
+In `proust-club/apps/frontend/`.
 
-```bash
-pnpm safe:install   # install dependencies (runs the supply-chain check first — see below)
-pnpm dev            # development server (port 5173)
-pnpm build          # TypeScript check + production build
-pnpm preview        # serve the production build locally
-pnpm lint           # ESLint
-pnpm test           # tests in watch mode (Vitest)
-pnpm test:run       # one-shot tests, no watch
-pnpm test:coverage  # one-shot tests with coverage — CI command
-pnpm generate:api   # regenerate src/api/schema.generated.ts and src/api/generated/validationConstraints.generated.ts from the backend OpenAPI spec
-```
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start the development server on port 5173 |
+| `pnpm build` | Check TypeScript types and build for production |
+| `pnpm preview` | Serve the production build locally |
+| `pnpm lint` | Check the code with ESLint |
+| `pnpm test` | Run tests in watch mode |
+| `pnpm test:run` | Run all tests once |
+| `pnpm test:coverage` | Run tests with coverage |
+| `pnpm generate:api` | Generate TypeScript types and validation constraints from OpenAPI |
 
-### Adding or updating a dependency
+The development server forwards `/api` requests to the backend on `localhost:8080`.
 
-A plain `pnpm add`/`update`/`install`/`remove` is blocked (`apps/frontend/.pnpmfile.mjs`) — use these instead, they run the OSV supply-chain check (`check:supply-chain`) before anything gets installed:
+## Dependency management
 
-```bash
-pnpm safe:add <package>      # add a dependency
-pnpm safe:update [package]   # update one dependency, or all of them
-pnpm safe:install            # plain install (e.g. after a fresh clone or pulling a branch)
-pnpm safe:remove <package>   # remove a dependency
-```
+In `proust-club/apps/frontend/`. The project blocks direct dependency changes.
 
-See [the dependency security guide](../../docs/security/dependency-security.md) for the policy and [the checker design](../../docs/features/supply-chain-check.md) for implementation details.
+| Command | Description |
+| --- | --- |
+| `pnpm safe:install` | Check the lockfile and install dependencies |
+| `pnpm safe:add <package>` | Add a dependency |
+| `pnpm safe:update [package]` | Update one dependency or omit the package name to update all |
+| `pnpm safe:remove <package>` | Remove a dependency |
+| `pnpm check:supply-chain` | Check the lockfile without installing dependencies |
+
+For transitive fixes, follow the [override procedure](../../docs/security/dependency-security.md#transitive-dependencies). See [supply-chain checks](../../docs/features/supply-chain-check.md) for what each command verifies.
+
+## API contracts
+
+When a backend contract changes, start the backend on port 8080. In `proust-club/apps/frontend/`, run `pnpm generate:api` and review both generated files before committing them.
+
+- `src/api/schema.generated.ts` — TypeScript types
+- `src/api/generated/validationConstraints.generated.ts` — form validation constraints
+
+Check handwritten response types against the updated backend DTOs. [ADR-006](../../docs/architecture/ADR-006-openapi-type-generation.md) explains the exceptions.
 
 ## Tests
 
-Stack: Vitest + React Testing Library + jsdom.
+Tests use Vitest, React Testing Library and jsdom. The frontend CI runs lint, tests with coverage and the production build. The line coverage floor is 85%.
 
-```bash
-pnpm test:run       # quick local run
-pnpm test:coverage  # what CI runs — also enforces the coverage threshold (vite.config.ts)
-```
+## Source layout
 
-Tests cover the full search flow: input, results, loading state, API error, empty state, form validation.
+| Directory | Responsibility |
+| --- | --- |
+| `src/api` | HTTP client, domain types and generated contracts |
+| `src/components` | Components shared across features |
+| `src/features` | Feature-specific components, hooks and tests |
+| `src/locales` | [Translation catalog](../../docs/features/internationalization.md) |
+| `src/styles` | Fonts and [design tokens](../../docs/architecture/ADR-016-css-design-tokens.md) |

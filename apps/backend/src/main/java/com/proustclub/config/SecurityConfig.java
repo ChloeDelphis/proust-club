@@ -74,7 +74,7 @@ public class SecurityConfig {
                 .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
                 // Same ProblemDetail contract for both: Spring Security's filter chain runs before
                 // DispatcherServlet, so neither exception ever reaches Spring MVC's own resolvers
-                // (see docs/features/error-handling.md for why both need this explicit wiring).
+                // (see docs/architecture/ADR-004-error-handling.md#security-filter-errors for why both need this explicit wiring).
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(securityHandlers)
                         .accessDeniedHandler(securityHandlers)

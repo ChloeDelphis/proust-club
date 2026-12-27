@@ -16,17 +16,7 @@ The selection is extended to word boundaries. For signed-in readers, tags are st
 
 The backend derives the owner from the session and checks that the selected text exactly matches the paragraph at the supplied offsets. An invalid selection is rejected. A failure while creating the quote or its tags rolls back the transaction.
 
-## Stored data
-
-The [data model](../architecture/data-model.md#personal-library-and-identity) describes the tables and their relationships.
-
-| Table | Purpose |
-| --- | --- |
-| `library.quote_selections` | Owner, source paragraph, selected text, start and end offsets, optional comment and creation time |
-| `library.tags` | Personal tag name and palette index |
-| `library.quote_selection_tags` | Links quotes and tags |
-
-The text is kept as saved. The zero-based offsets identify the selection within the source paragraph, with the end excluded. They distinguish repeated occurrences of the same text. The paragraph also identifies the quote's volume and page. See [ADR-015](../architecture/ADR-015-opaque-identifiers-for-user-owned-resources.md) for the choice of UUIDs for personal resources.
+The saved text and its location stay fixed. If a phrase occurs twice in the same paragraph, its [offsets](../architecture/data-model.md#personal-library-and-identity) identify the exact occurrence selected.
 
 ## Managing saved citations
 
@@ -41,4 +31,4 @@ All quote and tag operations require an authenticated session and enforce owners
 
 - [Native text selection](../architecture/ADR-012-native-text-selection.md) explains the selection approach.
 - [Search](search-frontend.md) describes the saved-citation search scope.
-- The API contract is available in Swagger UI at `/swagger-ui.html`.
+- [ADR-015](../architecture/ADR-015-opaque-identifiers-for-user-owned-resources.md) explains why personal resources use UUIDs.

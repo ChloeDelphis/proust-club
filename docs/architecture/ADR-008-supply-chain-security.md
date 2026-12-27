@@ -4,7 +4,7 @@
 
 ## Context
 
-Frontend dependencies can introduce known vulnerabilities or malicious install-time code. The backend also needs repository-wide dependency monitoring.
+Frontend dependencies can introduce known vulnerabilities or malicious install-time code. Backend audits need an accurate inventory of the libraries Gradle resolves at runtime.
 
 ## Decision
 
@@ -12,8 +12,8 @@ Frontend dependencies can introduce known vulnerabilities or malicious install-t
   Check the scanned Maven coordinates against the resolved runtime artifacts. Keep the PR audit independent
   of the required build so a scanner outage cannot prevent merging. Repeat the audit weekly to catch new advisories.
 - Pin direct frontend dependencies to exact versions, wait 24 hours before installing new releases, and allow install scripts only for approved packages.
-- Require `pnpm safe:*` for frontend dependency changes; `safe:add`, `safe:update`, and `safe:install` check the lockfile against OSV's malicious-package data before installing packages.
-- Use `pnpm audit` for published advisories. Its PR job is non-required; the weekly job fails on High/Critical findings or audit failure and reports all severities.
+- Require the [safe wrappers](../features/supply-chain-check.md#installation-flow) for frontend dependency changes.
+- Use `pnpm audit` for published advisories. Keep PR audit findings advisory and enforce the [scheduled audit policy](../security/dependency-security.md#controls).
 - Patch vulnerable transitive dependencies with pnpm workspace overrides when their parent packages have not yet resolved a fixed version.
 - Use Dependabot alerts and security update PRs for repository-wide monitoring. Submit resolved Gradle dependencies from a dedicated workflow on `master` to keep write access out of pull request builds.
 
@@ -28,4 +28,4 @@ so they should inform review without blocking unrelated work.
 
 ## Implementation
 
-See the [dependency security guide](../security/dependency-security.md), [OSV check design](../features/supply-chain-check.md), and the frontend workflows under `.github/workflows/`.
+See the [backend audit policy](../security/dependency-security.md#backend-audit-in-github-actions), [frontend OSV check](../features/supply-chain-check.md) and [dependency submission workflow](../../.github/workflows/backend-dependency-submission.yml).

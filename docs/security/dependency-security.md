@@ -1,49 +1,64 @@
 # Dependency security
 
-## Updates
+## Frontend updates
 
-Routine dependency updates need no separate documentation: the manifest, lockfile and PR/commit are the record. For frontend changes, use `pnpm safe:*`; see the [frontend README](../../apps/frontend/README.md).
+For frontend changes, use the [safe dependency commands](../../apps/frontend/README.md#dependency-management). The manifest, lockfile and pull request document routine updates.
 
-For a vulnerable transitive dependency, use an override in `apps/frontend/pnpm-workspace.yaml`. Keep an `audit.ignore` entry only when the affected path does not apply and no practical fix is available; explain the reason beside it. A pnpm audit exclusion does not dismiss a Dependabot alert.
+### Transitive dependencies
+
+If the parent package has no fix yet, add an override in `proust-club/apps/frontend/pnpm-workspace.yaml`. The installation checks the **previous** lockfile, so verify the resolved versions afterward.
+
+In `proust-club/apps/frontend/`.
+
+~~~bash
+pnpm safe:install
+pnpm check:supply-chain
+~~~
+
+Review the lockfile diff and confirm the affected dependency now resolves to a fixed version. The supply-chain check looks for known malicious packages. Use `pnpm audit` to check published vulnerabilities.
+
+Use `audit.ignore` only when the affected path does not apply and no practical fix is available. Explain the reason beside the entry. A pnpm exclusion does not dismiss a Dependabot alert.
 
 ## Controls
 
 | Control | Purpose |
 | --- | --- |
-| `pnpm safe:add`, `safe:update`, `safe:install` | Check the frontend lockfile against OSV's malicious-package data before packages are installed. Not a CI check; see the [technical design](../features/supply-chain-check.md). |
-| `pnpm audit` | Checks the frontend dependency tree for published advisories. The PR job is non-required; the weekly job fails on High/Critical findings or audit failure and reports all severities. |
+| [Frontend supply-chain check](../features/supply-chain-check.md) | Check the lockfile locally for packages reported as malicious before installation. |
+| `pnpm audit` | Check frontend dependencies for published advisories. The PR job is optional for merging. The [weekly audit](../../.github/workflows/frontend-security-audit.yml) reports all severities and fails on High or Critical findings or an audit error. |
+| [Backend OSV audit](#local-backend-audit) | Check resolved runtime dependencies against published advisories. Local and CI failure thresholds differ. |
 | GitHub Dependabot | Reports vulnerable or malicious dependencies and can open security update PRs. An alert without a PR still needs triage and, when applicable, a normal fix PR. |
 
 The [backend submission workflow](../../.github/workflows/backend-dependency-submission.yml) sends resolved Gradle
 dependencies to GitHub on pushes to `master` that change the backend or the workflow. To refresh the inventory
 manually, run it on `master`.
 
-## Backend audit in GitHub Actions
-
-The [backend audit](../../.github/workflows/backend-security-audit.yml) runs on PRs targeting `master`,
-on Mondays at 06:00 UTC and on manual dispatch. The PR job runs alongside the required checks and is optional
-for merging. There is no OSV scan on push.
-
-The workflow runs `scanBackend` to validate coverage, then counts each OSV advisory group once per affected
-package. A maximum CVSS score of 7.0 or higher fails the job. Review unscored groups manually.
-An incomplete scan or invalid report is a technical failure, separate from vulnerability findings.
-The job summary shows counts by severity. Download the SBOM and JSON report from the
-`backend-dependency-audit` artifact within 14 days.
-
 ## Local backend audit
 
-From `apps/backend`, run `./gradlew cyclonedxDirectBom` to generate `build/reports/cyclonedx-direct/bom.cdx.json`.
-The inventory covers the runtime classpath. Dependabot also monitors tests and build plugins.
+Install [OSV-Scanner](https://github.com/google/osv-scanner/releases/tag/v2.8.1) (tested with 2.8.1). Add it to `PATH` or set `OSV_SCANNER` to the executable’s absolute path. No database is required.
 
-For a vulnerability check, install [OSV-Scanner](https://github.com/google/osv-scanner/releases/tag/v2.8.1)
-(tested with 2.8.1) on your PATH or set `OSV_SCANNER` to its absolute executable path.
-Run `./gradlew auditBackend` (Windows: `.\gradlew.bat auditBackend`). This generates the SBOM as needed and
-queries OSV online on every run. Neither task requires PostgreSQL or runs during a normal build.
+In `proust-club/apps/backend/`.
 
-The audit prints affected packages and advisory IDs. See `build/reports/osv.json` for details.
-Any finding fails the local audit. A scanner error, an empty runtime classpath or a report missing a resolved
-runtime dependency also fails the task. The package count can include additional Maven BOMs.
+~~~bash
+./gradlew auditBackend
+~~~
 
-## Documentation
+Gradle generates the CycloneDX software bill of materials (SBOM) as needed and queries OSV online on every run. **Any finding fails the local audit.** The console lists affected packages and advisory IDs.
 
-Keep operational guidance here, the rationale for lasting choices in [ADR-008](../architecture/ADR-008-supply-chain-security.md), and the OSV checker design in its [feature document](../features/supply-chain-check.md).
+| Report | Contents |
+| --- | --- |
+| `build/reports/cyclonedx-direct/bom.cdx.json` | Runtime inventory. Use `./gradlew cyclonedxDirectBom` to generate it without scanning. |
+| `build/reports/osv.json` | OSV results. The package count can include additional Maven BOMs. |
+
+Both local and CI scans check that the report covers every resolved runtime artifact. An empty classpath, a scanner error or an incomplete report is a technical failure. Dependabot also monitors test dependencies and build plugins.
+
+## Backend audit in GitHub Actions
+
+The [audit workflow](../../.github/workflows/backend-security-audit.yml) runs on PRs targeting `master`, on Mondays at 06:00 UTC and on manual dispatch. The PR job is optional for merging. Pushes to `master` can refresh GitHub’s dependency inventory without running an OSV scan.
+
+CI runs `scanBackend`, then [evaluates the report](../../.github/scripts/osv_summary.py). It counts each advisory group once per affected package and uses the group’s highest Common Vulnerability Scoring System (CVSS) score on a scale of 0 to 10.
+
+**One High or Critical finding fails the audit job.** A score of 6.9 appears in the summary without failing the job. A score of 7.0 reaches the High threshold and fails it. Review unscored groups manually.
+
+The job summary shows counts by severity. Download the SBOM and JSON report from the `backend-dependency-audit` artifact within 14 days.
+
+See [ADR-008](../architecture/ADR-008-supply-chain-security.md) for the policy rationale.

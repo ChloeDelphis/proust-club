@@ -82,8 +82,7 @@ public class AuthController {
     @ApiResponse(responseCode = "401", description = "Invalid email or password", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     @PostMapping(value = "/api/auth/login", produces = MediaType.APPLICATION_JSON_VALUE)
     public UserResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
-        // Baseline instrumentation for credential-stuffing detection (Phase A1) — see
-        // docs/features/rate-limiting.md "Login attempt baseline" for scope/rationale.
+        // For the scope of login outcome logs, see docs/features/rate-limiting.md#when-a-limit-is-reached.
         Authentication authentication;
         UserResponse user;
         boolean credentialsAccepted = false;

@@ -2,9 +2,7 @@
 
 ## Decision
 
-Account deletion physically removes the account and all private user data. PostgreSQL cascades deletion from `users` to saved quote selections (including comments), tags, quote-tag associations, and authentication tokens. The fixed Proust corpus is retained. The authenticated user must re-enter the current password; all active sessions are invalidated and the current session cookies are cleared.
-
-Security and audit events may include the account UUID when it is needed for traceability, including the deletion event. Logs must never contain email addresses, tokens, passwords, or personal content. Account deletion does not edit or individually purge historic logs; they follow the hosting environment's existing automatic retention and purge policy.
+[Account deletion](../features/password-management.md#account-deletion) permanently removes the account and its private data. PostgreSQL cascades the deletion to owned rows and preserves the shared corpus.
 
 ## Rationale
 
@@ -12,6 +10,4 @@ Soft deletion or retaining personal records would leave citations, comments, or 
 
 ## Consequences
 
-- Deletion is irreversible and requires a fresh password check.
-- A transaction removes all account-owned rows; public corpus rows are not touched.
-- The application logs the deleted account UUID for traceability, without credentials or user content. Existing external log retention is managed by deployment operations; deletion does not reach into log storage.
+The application records the deleted account UUID for traceability. Logs must exclude email addresses, tokens, passwords and personal content. Historical events follow the hosting environment’s retention policy and are not rewritten on deletion.

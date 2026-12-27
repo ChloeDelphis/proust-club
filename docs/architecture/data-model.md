@@ -47,7 +47,7 @@ erDiagram
 
 A paragraph is the unit of search and navigation. Its position is unique across the work. Its page number comes from the source file.
 
-The paragraph stores its volume directly to avoid an extra join. The importer assigns parts from their start pages and computes each volume's page bounds after importing paragraphs.
+The paragraph stores its volume directly to avoid an extra join. The [importer](../features/corpus-import.md) assigns parts from their start pages and computes each volume's page bounds after importing paragraphs.
 
 ## Personal library and identity
 
@@ -114,8 +114,8 @@ erDiagram
 
 - The account UUID is stable. Usernames are optional and unique when set. Personal resource IDs are UUIDs; ownership is still checked in application queries. See [ADR-015](ADR-015-opaque-identifiers-for-user-owned-resources.md).
 - A quote stores the selected text and its offsets. Offsets start at zero, include the start and exclude the end. Java and JavaScript use UTF-16 code units. The text remains available if the corpus changes.
-- The selected text and offsets cannot currently be edited. The optional comment and tags can change. Deleting an account cascades to its personal data, leaving the corpus intact.
-- Tags are optional and private. Names are trimmed and unique per user, ignoring case. The color index selects one of ten frontend palette entries.
+- Deleting an account cascades to its personal data, leaving the shared corpus intact.
+- A unique index on `(user_id, lower(name))` enforces tag uniqueness per account. The color index identifies a palette entry. The join table associates tags with quotes.
 - Reset and verification tokens are stored as hashes in separate tables. Each table allows at most one unused token per user.
 
 See [quote selections](../features/quote-save-tags.md) and [authentication](../features/auth.md) for behavior.
@@ -179,20 +179,22 @@ erDiagram
     }
 ~~~
 
-MFA secrets are encrypted with an externally supplied key. Recovery codes are hashed and single-use. The accepted TOTP counter prevents replay.
+MFA secrets use AES-GCM with an externally supplied key. Only SHA-256 hashes of single-use recovery codes are stored. The accepted TOTP counter prevents replay.
 
 Daily metrics retain aggregate registration and deletion counts without user identifiers. Notification events contain delivery state and event type; the recipient is resolved at delivery time. See the [admin console](../features/admin-console.md).
 
 ### Key decisions for maintenance history
 
-Each purge starts with an independently committed `RUNNING` row in `maintenance.job_executions` ([ADR-022](ADR-022-maintenance-execution-history.md)). Failure to create it prevents the purge. The independent start and failure transactions each have a five-second Spring timeout. Progress and success inherit the business transaction’s timeout. These limits do not bound connection acquisition or network recovery. A manual run records the session user's UUID. Account deletion clears the reference and preserves the trigger type.
+Each row in `maintenance.job_executions` represents one tracked run. Timestamps use UTC.
 
-Progress and `SUCCESS` require the caller's business transaction. A history write failure rolls back the current batch or the entire token purge. Only committed notification batches contribute to the stored counters. On rollback, a separate transaction can mark a running row `FAILED` while preserving those counters. A late failure cannot overwrite a committed success. If failure recording itself fails, the row can be reconciled later.
+| Field | Meaning and constraints |
+| --- | --- |
+| `job_name` | Identifies the token or notification purge. |
+| `trigger_type`, `triggered_by` | Only a manual run can reference an administrator. Deleting the account clears the UUID and preserves the trigger type. |
+| `status` | `RUNNING`, `SUCCESS`, `FAILED` or `INTERRUPTED`. |
+| `started_at`, `finished_at` | Start and recorded end. The end is absent while running. Success records the instant before the final history write, failure the detection time after rollback, and interruption the detection time on restart. |
+| `duration_ms` | Elapsed time measured with a monotonic clock. Unknown for running and interrupted executions. |
+| `result` | JSONB restricted to job-specific counters and the notification batch-limit flag. Required on success. Only notification runs can retain partial results. |
+| `error_code` | Required for failures and interruptions only. No exception details. |
 
-For success, `finished_at` and monotonic `duration_ms` describe work through the point immediately before the final history write. The manual token response measures through commit and can therefore report a later finish and longer duration. For failure, timing ends at failure detection after rollback. All timestamps use UTC.
-
-Startup reconciliation assumes a single instance with no deployment overlap. It marks runs started before the fixed startup cutoff as `INTERRUPTED` in one batch of up to 100, skipping locked rows. After the web application becomes ready, a background task starts with a five-second cancellation deadline and a five-second transaction timeout. Remaining rows are eligible on the next restart. It records detection time as `finished_at`, leaves duration unknown and never replays work. Closed rows become eligible for deletion strictly after 90 days by default (`JOB_EXECUTION_RETENTION_DAYS`). At 03:45 Europe/Paris each day the web application deletes up to 500 eligible rows and logs the count. History maintenance creates no execution records.
-
-## Access boundaries
-
-Schemas group objects by domain. PostgreSQL grants are provisioned separately. Spring Security and application logic enforce `USER` and `ADMIN` roles. See [database schemas](../features/database-schemas.md) and [ADR-021](ADR-021-postgresql-domain-schemas.md).
+See [transaction guarantees](ADR-022-maintenance-execution-history.md), [job schedules and retention](../features/scheduled-jobs.md) and [PostgreSQL permissions](../features/database-schemas.md#access-and-migrations).
