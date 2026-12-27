@@ -1,4 +1,4 @@
-name: Backend CI
+name: Quality
 
 on:
   # No paths: filter here on purpose — this must always run on PRs to master
@@ -13,7 +13,9 @@ on:
       - ".github/workflows/backend-ci.yml"
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Explicit key: frontend-ci.yml has the same workflow name.
+  # Using github.workflow here would make them cancel each other.
+  group: quality-backend-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:

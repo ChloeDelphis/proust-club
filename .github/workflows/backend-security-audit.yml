@@ -1,4 +1,4 @@
-name: Backend security audit
+name: Dependency audit
 
 on:
   pull_request:
@@ -11,11 +11,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  # Explicit key: frontend-security-audit.yml has the same workflow name.
+  # Using github.workflow here would make them cancel each other.
+  group: dependency-audit-backend-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   backend-dependency-audit:
+    name: Backend — OSV-Scanner
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
