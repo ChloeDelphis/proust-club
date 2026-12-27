@@ -14,6 +14,8 @@ flowchart TD
 
 The selection is extended to word boundaries. For signed-in readers, tags are staged until the quote is confirmed. Visitors can prepare a selection, then sign in or register. The draft stays in memory during authentication and requires confirmation before saving. Reloading the page discards it. When saving from the search excerpt, visitors can also prepare a new list name. If that name already exists, they are asked to choose another.
 
+In the search detail view, only the proposed quote stays highlighted while the reader chooses tags or considers signing in. Cancelling either step or encountering a save error restores the text selection so the reader can adjust it or try again.
+
 The backend derives the owner from the session and checks that the selected text exactly matches the paragraph at the supplied offsets. An invalid selection is rejected. A failure while creating the quote or its tags rolls back the transaction.
 
 The saved text and its location stay fixed. If a phrase occurs twice in the same paragraph, its [offsets](../architecture/data-model.md#personal-library-and-identity) identify the exact occurrence selected.
