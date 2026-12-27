@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from pnpm_audit_summary import read_report, summarize
 
@@ -67,10 +68,31 @@ class PnpmAuditSummaryTest(unittest.TestCase):
             with self.subTest(outcome=outcome):
                 text = self.summary(None, outcome)
                 self.assertIn("Not completed", text)
-                self.assertNotIn("Report:", text)
+                self.assertNotIn("Download audit report", text)
 
     def test_conflicting_results_are_reported(self):
-        self.assertIn("disagree", self.summary(report(), "failure"))
+        for content, outcome in ((report(), "failure"), (report(high=1), "success")):
+            with self.subTest(outcome=outcome):
+                text = self.summary(content, outcome)
+                self.assertIn("Analysis inconclusive", text)
+                self.assertNotIn("367", text)
+                self.assertNotIn("|", text)
+                self.assertNotIn("GHSA", text)
+
+    def test_link_requires_successful_publication_and_url(self):
+        for outcome, url in (("skipped", "url"), ("cancelled", "url"), ("success", ""), ("success", "url")):
+            with self.subTest(outcome=outcome, url=url), patch.dict(
+                "os.environ", UPLOAD_OUTCOME=outcome, REPORT_URL=url
+            ):
+                text = self.summary(report(), "success")
+                self.assertEqual("[Download audit report](url)" in text, outcome == "success" and bool(url))
+
+    @patch.dict("os.environ", UPLOAD_OUTCOME="failure", REPORT_URL="stale")
+    def test_failed_publication_is_distinct_from_a_clean_audit(self):
+        text = self.summary(report(), "success")
+        self.assertIn("❌ Report upload failed", text)
+        self.assertIn("The analysis passed", text)
+        self.assertNotIn("stale", text)
 
 
 if __name__ == "__main__":

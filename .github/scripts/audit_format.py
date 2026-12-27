@@ -2,22 +2,29 @@
 
 import os
 
+PASSED = "✅ Passed"
 MERGE_NOTE = "This check is optional: its result does not block merging."
 
 
-def report_link(name):
-    server, repository, run = (os.environ.get(f"GITHUB_{key}") for key in ("SERVER_URL", "REPOSITORY", "RUN_ID"))
-    if not (server and repository and run):
-        return f"`{name}` artifact"
-    return f"[`{name}` artifact]({server}/{repository}/actions/runs/{run}#artifacts)"
-
-
 def heading(layer, verdict, tool, scope):
+    upload = os.environ.get("UPLOAD_OUTCOME")
+    url = os.environ.get("REPORT_URL")
+    if upload == "failure":
+        publication = "Report upload failed. See the job log."
+        if verdict == PASSED:
+            verdict = "❌ Report upload failed"
+            publication = "The analysis passed, but the report upload failed. See the job log."
+    elif upload == "success" and url:
+        publication = f"[Download audit report]({url})"
+    else:
+        publication = "No report link available."
     return [
         f"## {layer} dependency audit: {verdict}",
         "",
         f"{tool} · {scope} · Fails on High or Critical findings.",
         MERGE_NOTE,
+        "",
+        publication,
         "",
     ]
 

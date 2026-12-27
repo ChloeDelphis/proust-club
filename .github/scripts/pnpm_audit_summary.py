@@ -5,7 +5,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from audit_format import counts_table, heading, report_link
+from audit_format import PASSED, counts_table, heading
 
 LEVELS = ["critical", "high", "moderate", "low", "info"]
 
@@ -44,7 +44,7 @@ def summarize(report, outcome):
     elif report is None:
         scope = "`apps/frontend` dependencies"
         if outcome == "success":
-            verdict = "✅ Passed"
+            verdict = PASSED
             body = ["No High or Critical finding. Counts by severity are unavailable.", ""]
         else:
             verdict = "⚪ Analysis unavailable"
@@ -55,12 +55,12 @@ def summarize(report, outcome):
         counts = {level.capitalize(): severities[level] for level in LEVELS}
         scope = f"{total} `apps/frontend` dependencies"
         blocking = counts["Critical"] + counts["High"]
-        verdict = "✅ Passed" if outcome == "success" else "❌ Failed"
-        body = counts_table(counts) + advisories_table(advisories)
         if (outcome == "failure") != (blocking > 0):
-            body += ["The threshold check and this report disagree. See the job log.", ""]
-    if outcome in ("success", "failure"):
-        body += [f"Report: {report_link('pnpm-audit-report')}."]
+            verdict, scope = "⚪ Analysis inconclusive", "`apps/frontend` dependencies"
+            body = ["The threshold check and JSON report disagree. See the job log.", ""]
+        else:
+            verdict = PASSED if outcome == "success" else "❌ Failed"
+            body = counts_table(counts) + advisories_table(advisories)
     return "\n".join(heading("Frontend", verdict, "pnpm audit", scope) + body)
 
 

@@ -2,6 +2,7 @@ import contextlib
 import io
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from osv_summary import main, summarize
 
@@ -28,6 +29,22 @@ class AuditPolicyTest(unittest.TestCase):
         for score in ("7.0", "8.9", "9", "10.0"):
             with self.subTest(score=score):
                 self.assertEqual(summarize(report(score))[1], 1)
+
+    @patch.dict("os.environ", UPLOAD_OUTCOME="failure", REPORT_URL="stale")
+    def test_upload_failure_preserves_scan_exit_code(self):
+        for score, expected in (("6.9", 0), ("7.0", 1)):
+            with self.subTest(score=score):
+                text, status = summarize(report(score))
+                self.assertEqual(status, expected)
+                self.assertIn("Report upload failed", text)
+                self.assertNotIn("stale", text)
+                self.assertNotIn("✅ Passed", text)
+
+    @patch.dict("os.environ", UPLOAD_OUTCOME="success", REPORT_URL="url")
+    def test_failed_threshold_keeps_published_report(self):
+        text, status = summarize(report("9"))
+        self.assertEqual(status, 1)
+        self.assertIn("[Download audit report](url)", text)
 
     def test_aliases_count_once(self):
         data = report("9.8")

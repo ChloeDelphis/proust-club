@@ -41,8 +41,6 @@ jobs:
         run: python3 -m unittest discover -s .github/scripts -p test_pnpm_audit_summary.py
       - name: Run pnpm audit (blocking, High/Critical)
         id: audit
-        continue-on-error: true
-        # Keep the audit exit code; print its report in the next step.
         run: pnpm audit --audit-level high > audit-report.txt
 
       # Kept separate from the step above so printing the report can never influence its exit
@@ -63,15 +61,8 @@ jobs:
         # The job summary lists these advisories.
         run: pnpm audit --json > audit-report.json
 
-      - name: Write job summary
-        if: always()
-        working-directory: .
-        run: |
-          python3 .github/scripts/pnpm_audit_summary.py apps/frontend/audit-report.json \
-            "${{ steps.audit.outcome }}" >> "$GITHUB_STEP_SUMMARY" \
-            || echo "Summary unavailable. See the job log." >> "$GITHUB_STEP_SUMMARY"
-
       - name: Upload audit report
+        id: upload
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -80,6 +71,13 @@ jobs:
             apps/frontend/audit-report.txt
             apps/frontend/audit-report.json
 
-      - name: Fail the job if the blocking audit did not pass
-        if: steps.audit.outcome != 'success'
-        run: exit 1
+      - name: Write job summary
+        if: always()
+        env:
+          UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
+          REPORT_URL: ${{ steps.upload.outputs.artifact-url }}
+        working-directory: .
+        run: |
+          python3 .github/scripts/pnpm_audit_summary.py apps/frontend/audit-report.json \
+            "${{ steps.audit.outcome }}" >> "$GITHUB_STEP_SUMMARY" \
+            || echo "Summary unavailable. See the job log." >> "$GITHUB_STEP_SUMMARY"
