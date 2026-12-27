@@ -1,0 +1,41 @@
+import unittest
+
+from osv_summary import summarize
+
+
+def report(*scores):
+    package = {
+        "vulnerabilities": [{"id": str(i)} for i in range(len(scores))],
+        "groups": [{"ids": [str(i)], "max_severity": score} for i, score in enumerate(scores)],
+    }
+    return {"results": [{"packages": [package]}]}
+
+
+class AuditPolicyTest(unittest.TestCase):
+    def test_clean_report(self):
+        self.assertEqual(summarize({"results": [{"packages": [{"package": {}}]}]})[1], 0)
+
+    def test_non_blocking_findings_are_visible(self):
+        summary, status = summarize(report("6.9", "4", "3.9", "0", None))
+        self.assertEqual(status, 0)
+        self.assertIn("| 0 | 0 | 2 | 1 | 1 | 1 |", summary)
+        self.assertIn("unscored", summary)
+
+    def test_high_and_critical_each_fail(self):
+        for score in ("7.0", "8.9", "9", "10.0"):
+            with self.subTest(score=score):
+                self.assertEqual(summarize(report(score))[1], 1)
+
+    def test_aliases_count_once(self):
+        data = report("9.8")
+        package = data["results"][0]["packages"][0]
+        package["groups"][0]["ids"].append("alias")
+        package["vulnerabilities"].append({"id": "alias"})
+        self.assertIn("| 1 | 0 | 0 | 0 | 0 | 0 |", summarize(data)[0])
+
+    def test_invalid_reports_fail(self):
+        incomplete = report("9")
+        del incomplete["results"][0]["packages"][0]["groups"]
+        for data in ({"results": []}, incomplete, report("NaN"), report("11")):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                summarize(data)

@@ -17,9 +17,8 @@ val runtimeModules = configurations.named("runtimeClasspath").get().incoming.art
 val inventory = layout.buildDirectory.file("reports/cyclonedx-direct/bom.cdx.json")
 val report = layout.buildDirectory.file("reports/osv.json")
 
-tasks.register<Exec>("auditBackend") {
-	group = "verification"
-	description = "Scan the backend runtime SBOM with OSV-Scanner."
+val scanBackend = tasks.register<Exec>("scanBackend") {
+	description = "Generate a coverage-checked OSV report for the runtime SBOM."
 	dependsOn("cyclonedxDirectBom")
 	executable = providers.environmentVariable("OSV_SCANNER").getOrElse("osv-scanner")
 	args("scan", "source", "--all-packages", "--format", "json", "--output-file", report.get().asFile,
@@ -47,8 +46,21 @@ tasks.register<Exec>("auditBackend") {
 			val ids = it.entriesFor("vulnerabilities").map { advisory -> advisory["id"] }
 			logger.lifecycle("${coordinates(it)} $ids")
 		}
-		check(affected.isEmpty()) { "OSV found vulnerabilities in ${affected.size} packages" }
-		result.assertNormalExitValue()
-		logger.lifecycle("No known vulnerabilities found.")
+		// OSV returns 1 for findings. Only accept that status with a matching report.
+		check((result.exitValue == 1) == affected.isNotEmpty()) {
+			"OSV exit code ${result.exitValue} disagrees with the vulnerability report"
+		}
+		if (affected.isEmpty()) logger.lifecycle("No known vulnerabilities found.")
+		else logger.lifecycle("OSV found vulnerabilities in ${affected.size} packages")
+	}
+}
+
+tasks.register("auditBackend") {
+	group = "verification"
+	description = "Fail on any known backend runtime vulnerability."
+	dependsOn(scanBackend)
+	val result = scanBackend.flatMap { it.executionResult }
+	doLast {
+		check(result.get().exitValue == 0) { "OSV reported vulnerabilities. See ${report.get().asFile}" }
 	}
 }
