@@ -1,3 +1,14 @@
+// Remove when the Spring Boot Gradle plugin resolves commons-lang3 >= 3.18.0 on its own.
+buildscript {
+	dependencies {
+		constraints {
+			classpath("org.apache.commons:commons-lang3:3.20.0") {
+				because("CVE-2025-48924 in the Spring Boot Gradle plugin classpath")
+			}
+		}
+	}
+}
+
 plugins {
 	java
 	jacoco
