@@ -2,9 +2,22 @@
 
 ## Updates
 
-Routine dependency updates need no separate documentation: the manifest, lockfile and PR/commit are the record. For frontend changes, use `pnpm safe:*`; see the [frontend README](../../apps/frontend/README.md).
+For frontend changes, use the [safe dependency commands](../../apps/frontend/README.md#dependency-management). The manifest, lockfile and pull request document routine updates.
 
-For a vulnerable transitive dependency, use an override in `apps/frontend/pnpm-workspace.yaml`. Keep an `audit.ignore` entry only when the affected path does not apply and no practical fix is available; explain the reason beside it. A pnpm audit exclusion does not dismiss a Dependabot alert.
+### Transitive dependencies
+
+If the parent package has no fix yet, add an override in `proust-club/apps/frontend/pnpm-workspace.yaml`. The installation checks the **previous** lockfile, so verify the resolved versions afterward.
+
+In `proust-club/apps/frontend/`.
+
+~~~bash
+pnpm safe:install
+pnpm check:supply-chain
+~~~
+
+Review the lockfile diff and confirm the affected dependency now resolves to a fixed version. The supply-chain check looks for known malicious packages. Use `pnpm audit` to check published vulnerabilities.
+
+Use `audit.ignore` only when the affected path does not apply and no practical fix is available. Explain the reason beside the entry. A pnpm exclusion does not dismiss a Dependabot alert.
 
 ## Controls
 
@@ -16,6 +29,4 @@ For a vulnerable transitive dependency, use an override in `apps/frontend/pnpm-w
 
 The [backend submission workflow](../../.github/workflows/backend-dependency-submission.yml) sends resolved Gradle dependencies to GitHub on pushes to `master` that change the backend or the workflow. To refresh the inventory manually, run it on `master`. After the first submission, confirm that GitHub lists direct and transitive Maven packages with the versions resolved by Gradle.
 
-## Documentation
-
-Keep operational guidance here, the rationale for lasting choices in [ADR-008](../architecture/ADR-008-supply-chain-security.md), and the OSV checker design in its [feature document](../features/supply-chain-check.md).
+See [ADR-008](../architecture/ADR-008-supply-chain-security.md) for the policy rationale.
