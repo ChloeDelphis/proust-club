@@ -1,44 +1,25 @@
-# ADR-006: Generating TypeScript types from OpenAPI
+# ADR-006: Generate TypeScript contracts from OpenAPI
 
-## Decision
+## Status
 
-**`openapi-typescript`**, generating `src/api/schema.generated.ts` from the backend's OpenAPI spec.
+Accepted on 2026-08-01. Updated on 2026-12-26 to describe response types and validation constraints.
 
 ## Context
 
-The Spring Boot backend exposes an OpenAPI spec via springdoc-openapi (`/v3/api-docs`). The frontend needs TypeScript types matching the backend DTOs (e.g. `SearchResponse`, `SearchHit`).
+The SPA needs request parameters, response shapes and form constraints that match the Spring API. Copying these independently makes it easy to miss a renamed field or a changed validation rule.
 
-**Option A — Hand-written types**
-Manually duplicate the Java DTOs in TypeScript. Simple at first, but risks permanent drift: every backend change has to be manually mirrored on the frontend — a source of silent bugs.
+## Decision
 
-**Option B — Generate from OpenAPI (`openapi-typescript`)**
-A script queries the running backend (`GET /v3/api-docs`) and generates a `schema.generated.ts` file containing the exact types. The backend is the single source of truth.
+Generate TypeScript types and validation constraints from the same OpenAPI snapshot. Commit both generated files. Components access domain types through `src/api/*.ts` and never edit or import `schema.generated.ts` directly.
 
-## Why Option B
+| Contract | How the frontend represents it |
+| --- | --- |
+| Requests | Derive bodies and query parameters from generated operations. Some older declarations, including `AdminLoginParams`, remain manual. |
+| Responses | Use generated schemas when they describe required fields accurately, as in [jobs.ts](../../apps/frontend/src/api/jobs.ts). When the schema marks guaranteed fields optional, keep an explicit domain type, as in [search.ts](../../apps/frontend/src/api/search.ts) and [auth.ts](../../apps/frontend/src/api/auth.ts). |
+| Validation | Extract the supported constraints for each DTO into `validationConstraints.generated.ts` for form validation. Components may import these plain values directly. |
 
-Hand-written types drift silently — nothing catches a backend field rename or type change until a runtime bug (or a very attentive reviewer) surfaces it. Generating from the spec turns that drift into a compile error instead.
+## Consequences
 
-```json
-"generate:api": "node scripts/fetch-openapi-snapshot.ts && openapi-typescript .openapi-snapshot.json -o src/api/schema.generated.ts && node scripts/generate-validation-constraints.ts"
-```
+Generated types make many contract changes visible at compile time. Manual declarations still need comparison with the API when a DTO changes. Prefer switching them to generated schemas once the required fields match.
 
-Re-run on every backend contract change.
-
-## Conventions
-
-- `schema.generated.ts` is never hand-edited, and is committed — it documents the contract as of that commit.
-- Domain types (`SearchResponse`, `SearchHit`, etc.) are extracted from it in `src/api/*.ts` — no component imports `schema.generated.ts` directly.
-
-## Tradeoff accepted
-
-The backend must be running to (re)generate types — no offline generation for now. Acceptable for a single-developer MVP workflow.
-
-## Date
-
-2026-08-01
-
-## Addendum (2026-08-29)
-
-`generate:api` now also produces `src/api/generated/validationConstraints.generated.ts` (length constraints extracted from the same OpenAPI spec), fetched into a local snapshot once and shared by both `openapi-typescript` and this new extraction step rather than two independent fetches.
-
-This second generated file is a deliberate exception to the "no component imports `schema.generated.ts` directly" convention above: it holds plain data (length bounds), not types, so components import it directly — there is no equivalent of the `src/api/*.ts` wrapper layer to go through for a handful of numbers.
+Regeneration requires a running backend. See the [frontend workflow](../../apps/frontend/README.md#api-contracts).
