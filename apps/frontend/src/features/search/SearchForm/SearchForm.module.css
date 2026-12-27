@@ -73,7 +73,6 @@
   padding: 0 var(--space-16);
   font-family: var(--font-ui);
   font-size: var(--text-sm);
-  font-weight: 500;
   letter-spacing: var(--font-tracking-wide);
   line-height: var(--line-height-normal);
   background: var(--color-accent);

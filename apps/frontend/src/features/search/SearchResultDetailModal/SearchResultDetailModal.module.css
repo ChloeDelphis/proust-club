@@ -74,7 +74,6 @@
   background: var(--color-selection-bg);
   color: var(--color-text);
   cursor: pointer;
-  font-size: var(--text-md);
 }
 
 .saveButton:hover {
@@ -124,6 +123,5 @@
 
   .saveButton {
     min-height: var(--space-12);
-    font-size: var(--text-sm);
   }
 }

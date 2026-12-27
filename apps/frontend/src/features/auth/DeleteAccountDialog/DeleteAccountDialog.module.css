@@ -34,7 +34,7 @@
   padding: var(--space-3) var(--space-4);
   border: var(--border-width) solid transparent;
   border-radius: var(--radius-md);
-  font: 500 var(--text-xs) / var(--line-height-normal) var(--font-ui);
+  line-height: var(--line-height-normal);
   cursor: pointer;
 }
 

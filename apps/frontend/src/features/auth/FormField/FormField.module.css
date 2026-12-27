@@ -43,10 +43,8 @@
 
 .uiField .label,
 .uiField .hint,
-.uiField .input,
 .accountField .label,
-.accountField .hint,
-.accountField .input {
+.accountField .hint {
   font-family: var(--font-ui);
 }
 
@@ -60,7 +58,6 @@
 
 .accountField .input {
   padding: var(--space-1-5) var(--space-3);
-  font-size: var(--text-xs);
 }
 
 .accountField .visibilityToggle {
@@ -74,9 +71,8 @@
 }
 
 .input {
+  min-width: 0;
   padding: var(--space-2-5) var(--space-3-5);
-  font-size: var(--text-md);
-  font-family: var(--font-reading);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-page-bg);

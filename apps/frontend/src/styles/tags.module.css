@@ -1,4 +1,5 @@
 .chip {
+  font-size: var(--text-xs);
   background: var(--color-tag-bg);
   border: 1px solid var(--color-tag-border);
   border-radius: var(--radius-full);
