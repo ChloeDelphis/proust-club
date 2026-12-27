@@ -23,11 +23,11 @@ The development server forwards `/api` requests to the backend on `localhost:808
 
 ## Dependency management
 
-In `proust-club/apps/frontend/`. The project blocks direct dependency changes.
+In `proust-club/apps/frontend/`. The project blocks direct dependency changes. All four `safe:*` commands check the resolved lockfile before installing with it frozen.
 
 | Command | Description |
 | --- | --- |
-| `pnpm safe:install` | Check the lockfile and install dependencies |
+| `pnpm safe:install` | Synchronize dependencies after a clone, pull or override change |
 | `pnpm safe:add <package>` | Add a dependency |
 | `pnpm safe:update [package]` | Update one dependency or omit the package name to update all |
 | `pnpm safe:remove <package>` | Remove a dependency |

@@ -4,17 +4,17 @@ The local check compares every resolved frontend package version in `pnpm-lock.y
 
 ## Installation flow
 
-| Command | What the wrapper checks |
-| --- | --- |
-| `pnpm safe:add <pkg>`, `pnpm safe:update [pkg]` | Resolves the new lockfile with scripts disabled, checks it, then installs. |
-| `pnpm safe:install` | Checks the existing lockfile before installation. |
-| `pnpm safe:remove <pkg>` | Runs removal without a separate OSV check. |
+All four [safe commands](../../apps/frontend/README.md#dependency-management) follow the same sequence. Even removing a package can apply a pending workspace override and change the version of another dependency.
+
+1. Resolve the requested change into the lockfile with lifecycle scripts disabled. Leave `node_modules` untouched.
+2. Check the resolved package versions against OSV. Stop if a malicious package is detected or the check cannot complete.
+3. Install with a frozen lockfile. If pnpm needs to rewrite it to satisfy the configuration, installation fails without a fallback.
 
 For workspace overrides, follow the [installation and verification procedure](../security/dependency-security.md#transitive-dependencies).
 
-The pnpm guard blocks direct add, update, install and remove commands. `pnpm safe:install` accepts no arguments. If resolution succeeded and the check failed, manifest and lockfile changes remain for review. Do not discard unrelated local changes.
+The pnpm guard blocks direct add, update, install and remove commands. `pnpm safe:install` accepts no arguments. After a failure, review changes to `package.json` and `pnpm-lock.yaml` before retrying. The wrapper leaves them in place to preserve unrelated local edits.
 
-## Check results
+## OSV check results
 
 | Exit code | Meaning |
 | --- | --- |
