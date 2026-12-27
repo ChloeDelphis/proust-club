@@ -23,6 +23,7 @@ permissions:
 
 jobs:
   frontend:
+    name: Frontend — Lint, tests, coverage & build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
