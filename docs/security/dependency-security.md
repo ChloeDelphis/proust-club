@@ -18,6 +18,18 @@ The [backend submission workflow](../../.github/workflows/backend-dependency-sub
 dependencies to GitHub on pushes to `master` that change the backend or the workflow. To refresh the inventory
 manually, run it on `master`.
 
+## Backend audit in GitHub Actions
+
+The [backend audit](../../.github/workflows/backend-security-audit.yml) runs on PRs targeting `master`,
+on Mondays at 06:00 UTC and on manual dispatch. The PR job runs alongside the required checks and is optional
+for merging. There is no OSV scan on push.
+
+The workflow runs `scanBackend` to validate coverage, then counts each OSV advisory group once per affected
+package. A maximum CVSS score of 7.0 or higher fails the job. Review unscored groups manually.
+An incomplete scan or invalid report is a technical failure, separate from vulnerability findings.
+The job summary shows counts by severity. Download the SBOM and JSON report from the
+`backend-dependency-audit` artifact within 14 days.
+
 ## Local backend audit
 
 From `apps/backend`, run `./gradlew cyclonedxDirectBom` to generate `build/reports/cyclonedx-direct/bom.cdx.json`.

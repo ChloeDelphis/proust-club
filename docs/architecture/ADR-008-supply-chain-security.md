@@ -8,9 +8,9 @@ Frontend dependencies can introduce known vulnerabilities or malicious install-t
 
 ## Decision
 
-- Audit backend runtime dependencies locally with OSV-Scanner using a CycloneDX SBOM from Gradle.
-  Check the scanned Maven coordinates against the resolved runtime artifacts.
-
+- Audit backend runtime dependencies locally and in CI with OSV-Scanner using a CycloneDX SBOM from Gradle.
+  Check the scanned Maven coordinates against the resolved runtime artifacts. Keep the PR audit independent
+  of the required build so a scanner outage cannot prevent merging. Repeat the audit weekly to catch new advisories.
 - Pin direct frontend dependencies to exact versions, wait 24 hours before installing new releases, and allow install scripts only for approved packages.
 - Require `pnpm safe:*` for frontend dependency changes; `safe:add`, `safe:update`, and `safe:install` check the lockfile against OSV's malicious-package data before installing packages.
 - Use `pnpm audit` for published advisories. Its PR job is non-required; the weekly job fails on High/Critical findings or audit failure and reports all severities.
