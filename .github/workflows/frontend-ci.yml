@@ -11,6 +11,7 @@ on:
     paths:
       - "apps/frontend/**"
       - ".github/workflows/frontend-ci.yml"
+      - ".github/scripts/*quality_summary.py"
 
 concurrency:
   group: quality-frontend-${{ github.ref }}
