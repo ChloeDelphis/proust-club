@@ -42,12 +42,8 @@ jobs:
         id: scan
         working-directory: apps/backend
         run: OSV_SCANNER="$RUNNER_TEMP/osv-scanner" ./gradlew scanBackend --no-daemon
-      - name: Summarize findings and enforce severity threshold
-        if: always()
-        shell: bash
-        run: |
-          python3 .github/scripts/osv_summary.py apps/backend/build/reports/osv.json "${{ steps.scan.outcome }}" >> "$GITHUB_STEP_SUMMARY"
       - name: Retain the runtime inventory and scan report
+        id: upload
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -57,3 +53,11 @@ jobs:
             apps/backend/build/reports/osv.json
           if-no-files-found: error
           retention-days: 14
+      - name: Summarize findings and enforce severity threshold
+        if: always()
+        env:
+          UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
+          REPORT_URL: ${{ steps.upload.outputs.artifact-url }}
+        shell: bash
+        run: |
+          python3 .github/scripts/osv_summary.py apps/backend/build/reports/osv.json "${{ steps.scan.outcome }}" >> "$GITHUB_STEP_SUMMARY"

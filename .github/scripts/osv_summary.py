@@ -5,7 +5,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from audit_format import counts_table, heading, report_link
+from audit_format import PASSED, counts_table, heading
 
 
 def severity(value):
@@ -39,13 +39,12 @@ def summarize(report):
 
     levels = ["Critical", "High", "Medium", "Low", "None", "Unknown"]
     blocked = counts["Critical"] + counts["High"] > 0
-    verdict = "❌ Failed" if blocked else "✅ Passed"
+    verdict = "❌ Failed" if blocked else PASSED
     lines = heading("Backend", verdict, "OSV-Scanner", f"{len(packages)} runtime packages")
     lines += counts_table({level: counts[level] for level in levels})
     lines.append("Findings are counted per affected package.")
     if counts["Unknown"]:
         lines.append("Review unscored findings manually.")
-    lines += ["", f"Report: {report_link('backend-dependency-audit')}."]
     return "\n".join(lines), int(blocked)
 
 
