@@ -10,6 +10,9 @@ on:
     paths:
       - "apps/frontend/**"
       - ".github/workflows/frontend-security-audit.yml"
+      - ".github/actions/pnpm-audit-setup/**"
+      - ".github/scripts/audit_format.py"
+      - ".github/scripts/*pnpm_audit_summary.py"
   schedule:
     - cron: "0 6 * * 1" # every Monday at 06:00 UTC
   workflow_dispatch: {}

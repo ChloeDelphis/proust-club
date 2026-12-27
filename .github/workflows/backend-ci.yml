@@ -11,6 +11,7 @@ on:
     paths:
       - "apps/backend/**"
       - ".github/workflows/backend-ci.yml"
+      - ".github/scripts/*quality_summary.py"
 
 concurrency:
   group: quality-backend-${{ github.ref }}
