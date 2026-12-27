@@ -16,4 +16,4 @@ The public context endpoint uses the center paragraph's ID and returns neighbori
 
 Each expansion requests the larger window. The response indicates whether more neighbors exist on either side. Reading context is public, while saved citations remain private.
 
-See [quote selections and tags](quote-save-tags.md) for the saved-citation view and [search](search.md) for corpus results. The API contract is available in Swagger UI at `/swagger-ui.html`.
+See [quote selections and tags](quote-save-tags.md) for the saved-citation view and [search](search.md) for corpus results.
