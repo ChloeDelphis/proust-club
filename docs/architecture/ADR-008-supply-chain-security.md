@@ -1,12 +1,15 @@
 # ADR-008: Dependency and supply-chain security
 
-**Status:** Accepted · **Created:** 2026-08-05 · **Updated:** 2026-12-26
+**Status:** Accepted · **Created:** 2026-08-05 · **Updated:** 2026-12-27
 
 ## Context
 
 Frontend dependencies can introduce known vulnerabilities or malicious install-time code. The backend also needs repository-wide dependency monitoring.
 
 ## Decision
+
+- Audit backend runtime dependencies locally with OSV-Scanner using a CycloneDX SBOM from Gradle.
+  Check the scanned Maven coordinates against the resolved runtime artifacts.
 
 - Pin direct frontend dependencies to exact versions, wait 24 hours before installing new releases, and allow install scripts only for approved packages.
 - Require `pnpm safe:*` for frontend dependency changes; `safe:add`, `safe:update`, and `safe:install` check the lockfile against OSV's malicious-package data before installing packages.
@@ -16,7 +19,12 @@ Frontend dependencies can introduce known vulnerabilities or malicious install-t
 
 ## Rationale
 
-The OSV check catches packages reported as malicious; `pnpm audit` and Dependabot cover published security advisories. Exact pins and the release delay make dependency changes reviewable. PR audit findings may predate a change, so they should inform review without blocking unrelated work.
+Direct JAR scanning misidentified Maven groups and missed known advisories for Tomcat and PostgreSQL.
+Gradle supplies the resolved package identities independently of GitHub's dependency graph.
+
+The frontend OSV check catches packages reported as malicious. `pnpm audit` and Dependabot cover published advisories.
+Exact pins and the release delay make dependency changes reviewable. PR audit findings may predate a change,
+so they should inform review without blocking unrelated work.
 
 ## Implementation
 

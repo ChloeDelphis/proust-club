@@ -1,9 +1,13 @@
-// Remove when the Spring Boot Gradle plugin resolves commons-lang3 >= 3.18.0 on its own.
 buildscript {
 	dependencies {
 		constraints {
+			// Remove when the Spring Boot Gradle plugin resolves commons-lang3 >= 3.18.0 on its own.
 			classpath("org.apache.commons:commons-lang3:3.20.0") {
 				because("CVE-2025-48924 in the Spring Boot Gradle plugin classpath")
+			}
+			// Remove when the CycloneDX plugin resolves Guava >= 33.7.2-jre on its own.
+			classpath("com.google.guava:guava:33.7.2-jre") {
+				because("CVE-2026-102554 in the CycloneDX Gradle plugin classpath")
 			}
 		}
 	}
@@ -15,6 +19,7 @@ plugins {
 	id("org.springframework.boot") version "4.1.4"
 	id("io.spring.dependency-management") version "1.1.7"
 	id("org.jooq.jooq-codegen-gradle") version "3.21.5"
+	id("org.cyclonedx.bom") version "3.6.1" apply false
 }
 
 group = "com.proustclub"
@@ -29,6 +34,15 @@ java {
 repositories {
 	mavenCentral()
 }
+
+// Register only the local task so Spring Boot does not embed an aggregate SBOM in bootJar.
+tasks.register<org.cyclonedx.gradle.CyclonedxDirectTask>("cyclonedxDirectBom") {
+	includeConfigs = listOf("runtimeClasspath")
+	jsonOutput = layout.buildDirectory.file("reports/cyclonedx-direct/bom.cdx.json")
+	xmlOutput.unsetConvention()
+}
+
+apply(from = "gradle/osv-audit.gradle.kts")
 
 val schemaMigrator by sourceSets.creating
 configurations[schemaMigrator.implementationConfigurationName]
