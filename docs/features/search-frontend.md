@@ -19,6 +19,6 @@ Signed-in readers can switch to saved citations. The phrase is preserved when sw
 
 ## Location filters
 
-Volume and part filters combine with the phrase and, for saved citations, the selected tag. Changing location resets pagination. The desktop frieze and the mobile volume drawer share the selection. Breadcrumbs return to a broader location.
+Volume and part filters combine with the phrase and, for saved citations, the selected tag. Changing location resets pagination. The desktop frieze and the mobile volume drawer share the selection. Selecting a location narrows the list and the visible markers together. Breadcrumbs return to a broader location. Volume and part controls also work with the keyboard.
 
 See [corpus search](search.md), [personal timeline](personal-timeline.md) and [quote selections](quote-save-tags.md) for the related behavior.

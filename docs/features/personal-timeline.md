@@ -13,7 +13,9 @@ flowchart LR
 
 The timeline loads all of the signed-in reader's quotes so every bookmark can be placed. Volume page bounds are computed at corpus import and stored for reuse.
 
-The frieze and location filters share the selected volume and part. Selecting a location narrows results and bookmarks. Breadcrumbs return to the parent location. Opening a bookmark shows the [quote detail](quote-save-tags.md). Volume and part controls can also be used from the keyboard.
+Opening a bookmark shows the [saved citation](quote-save-tags.md). The [location filters](search-frontend.md#location-filters) determine which bookmarks are visible.
+
+For example, saving two different passages on the same page creates two bookmarks at that page. Each opens its own saved citation.
 
 ## Public and personal views
 
