@@ -3,25 +3,10 @@ export type SafeSubcommand = (typeof SAFE_SUBCOMMANDS)[number]
 
 export const PROUST_SAFE_PNPM_ENV = 'PROUST_SAFE_PNPM'
 
-/**
- * `pnpm install <pkg>` is not "just re-sync from the lockfile" — pnpm treats it as an alias for
- * `pnpm add <pkg>` (verified empirically: it writes the package into package.json/pnpm-lock.yaml
- * and installs it for real, scripts included). `buildPnpmSteps`'s `'install'` case runs
- * check:supply-chain against the *old* lockfile and then a plain `pnpm install ...extraArgs` —
- * if extraArgs contains a package spec, that package gets fully installed without ever being
- * checked, defeating the entire point of this mechanism. `pnpm safe:install <pkg>` is also a
- * very plausible typo/habit coming from `npm install <pkg>`, so this has to be a hard error, not
- * just documentation. Only `add`/`update` accept package specs; `install` takes no arguments at
- * all today — not even install flags, which is a stricter rule than the alias problem alone
- * requires, but simpler and safer than trying to distinguish a legitimate flag from a package
- * spec that merely happens to not start with `-`.
- *
- * `remove` requires at least one package — `pnpm remove` with nothing to remove is a no-op that's
- * better rejected here, with a clear reason, than forwarded to pnpm's own generic usage error.
- */
+// pnpm treats `install <pkg>` as an alias for add. Keep safe:install argument-free.
 export function validateSafePnpmArgs(subcommand: SafeSubcommand, extraArgs: string[]): string | null {
   if (subcommand === 'install' && extraArgs.length > 0) {
-    return "pnpm safe:install doesn't take any arguments (pnpm treats `install <pkg>` as `add <pkg>`, bypassing the check) — did you mean `pnpm safe:add`?"
+    return "pnpm safe:install doesn't take any arguments — did you mean `pnpm safe:add`?"
   }
   if (subcommand === 'remove' && extraArgs.length === 0) {
     return 'pnpm safe:remove needs at least one package name.'
@@ -29,33 +14,16 @@ export function validateSafePnpmArgs(subcommand: SafeSubcommand, extraArgs: stri
   return null
 }
 
-/**
- * The pnpm invocations for each safe subcommand, in order. `add`/`update` resolve the new graph
- * without touching node_modules first (`--lockfile-only --ignore-scripts`), so the supply-chain
- * check runs against the already-rewritten lockfile before any third-party code is fetched.
- *
- * `remove` doesn't introduce any new package, so there's nothing to check — it only exists here
- * because .pnpmfile.mjs's preResolution guard blocks *any* pnpm add/update/install/remove without
- * the PROUST_SAFE_PNPM marker (it has no way to tell them apart), so a plain `pnpm remove <pkg>`
- * would otherwise be blocked for no real reason.
- *
- * Callers must run `validateSafePnpmArgs` first — this function assumes `install` never receives
- * a package spec in `extraArgs` and just forwards them as install flags.
- */
+// Even install and remove can resolve new versions after a workspace override changes.
+// Only the resolution step receives the package arguments validated by the CLI.
 export function buildPnpmSteps(subcommand: SafeSubcommand, extraArgs: string[]): string[][] {
-  switch (subcommand) {
-    case 'add':
-    case 'update':
-      return [
-        [subcommand, ...extraArgs, '--lockfile-only', '--ignore-scripts'],
-        ['check:supply-chain'],
-        ['install'],
-      ]
-    case 'install':
-      return [['check:supply-chain'], ['install', ...extraArgs]]
-    case 'remove':
-      return [['remove', ...extraArgs]]
-  }
+  // pnpm 11 remove rejects --ignore-scripts as a CLI option but accepts the config form.
+  const ignoreScripts = subcommand === 'remove' ? '--config.ignore-scripts=true' : '--ignore-scripts'
+  return [
+    [subcommand, ...extraArgs, '--lockfile-only', ignoreScripts],
+    ['check:supply-chain'],
+    ['install', '--frozen-lockfile'],
+  ]
 }
 
 // Package specs pnpm accepts: name (with optional @scope), optional @version/@range, or a
@@ -81,13 +49,7 @@ export function isSafePnpmArg(arg: string): boolean {
 
 export type PnpmRunner = (args: string[]) => number
 
-/**
- * Runs each step in order via the injected runner, stopping at the first non-zero exit code
- * (mirrors the fail-closed behaviour already documented in check-supply-chain.ts). Does not
- * attempt to revert whatever the `--lockfile-only` step already wrote to package.json/
- * pnpm-lock.yaml on failure — see that file's header comment for why an automatic revert would be
- * unsafe in general (it could discard unrelated pre-existing local changes on those same files).
- */
+// Keep the first failure code. Automatic rollback could discard pre-existing manifest edits.
 export function runSafePnpm(subcommand: SafeSubcommand, extraArgs: string[], run: PnpmRunner): number {
   const steps = buildPnpmSteps(subcommand, extraArgs)
   for (const step of steps) {

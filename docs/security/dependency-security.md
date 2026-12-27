@@ -6,13 +6,12 @@ For frontend changes, use the [safe dependency commands](../../apps/frontend/REA
 
 ### Transitive dependencies
 
-If the parent package has no fix yet, add an override in `proust-club/apps/frontend/pnpm-workspace.yaml`. The installation checks the **previous** lockfile, so verify the resolved versions afterward.
+If the parent package has no fix yet, add an override in `proust-club/apps/frontend/pnpm-workspace.yaml`. Run the [safe installation](../features/supply-chain-check.md#installation-flow) to resolve and check the new versions before installing them.
 
 In `proust-club/apps/frontend/`.
 
 ~~~bash
 pnpm safe:install
-pnpm check:supply-chain
 ~~~
 
 Review the lockfile diff and confirm the affected dependency now resolves to a fixed version. The supply-chain check looks for known malicious packages. Use `pnpm audit` to check published vulnerabilities.

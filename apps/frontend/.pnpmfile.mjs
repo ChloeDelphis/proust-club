@@ -9,7 +9,7 @@ export const hooks = {
     if (process.env.PROUST_SAFE_PNPM !== '1') {
       throw new Error(
         "Direct pnpm add/update/install/remove is blocked. Use 'pnpm safe:add', 'pnpm safe:update', " +
-          "'pnpm safe:install', or 'pnpm safe:remove' instead — add/update/install run the OSV " +
+          "'pnpm safe:install', or 'pnpm safe:remove' instead — all four run the OSV " +
           'supply-chain check before installing. See docs/features/supply-chain-check.md.',
       )
     }
