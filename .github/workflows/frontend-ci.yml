@@ -53,8 +53,9 @@ jobs:
       - name: Run tests and check coverage
         id: tests
         # default and github-actions are Vitest's CI reporters; junit feeds the job summary.
+        # The empty variable stops Vitest from adding its own summary before ours.
         run: >-
-          pnpm test:coverage --reporter=default --reporter=github-actions
+          GITHUB_STEP_SUMMARY= pnpm test:coverage --reporter=default --reporter=github-actions
           --reporter=junit --outputFile.junit="$RUNNER_TEMP/vitest-junit.xml"
       - name: Build
         id: build

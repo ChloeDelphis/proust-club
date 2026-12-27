@@ -2,6 +2,7 @@
 
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 from audit_format import counts_table, heading, report_link
@@ -10,16 +11,30 @@ LEVELS = ["critical", "high", "moderate", "low", "info"]
 
 
 def read_report(path):
-    """Return (severity counts, audited dependencies), or None if the analysis did not complete."""
+    """Return (advisories, audited dependencies), or None if the analysis did not complete."""
     try:
-        metadata = json.loads(path.read_text(encoding="utf-8"))["metadata"]
-        counts = {level.capitalize(): metadata["vulnerabilities"][level] for level in LEVELS}
-        total = metadata["totalDependencies"]
-    except (OSError, ValueError, KeyError, TypeError):
+        report = json.loads(path.read_text(encoding="utf-8"))
+        # metadata.vulnerabilities also counts ignored advisories, unlike this list.
+        advisories = [
+            (item["severity"], item["module_name"], item["github_advisory_id"])
+            for item in report["advisories"].values()
+        ]
+        total = report["metadata"]["totalDependencies"]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
-    if not total or not all(isinstance(value, int) for value in [total, *counts.values()]):
+    if not isinstance(total, int) or total <= 0 or any(item[0] not in LEVELS for item in advisories):
         return None
-    return counts, total
+    return sorted(advisories, key=lambda item: (LEVELS.index(item[0]), *item[1:])), total
+
+
+def advisories_table(advisories):
+    if not advisories:
+        return []
+    rows = [
+        f"| {severity.capitalize()} | `{package}` | [{advisory}](https://github.com/advisories/{advisory}) |"
+        for severity, package, advisory in advisories
+    ]
+    return ["| Severity | Package | Advisory |", "| --- | --- | --- |", *rows, ""]
 
 
 def summarize(report, outcome):
@@ -35,11 +50,13 @@ def summarize(report, outcome):
             verdict = "⚪ Analysis unavailable"
             body = ["The audit could not be confirmed, so no count is shown. See the job log.", ""]
     else:
-        counts, total = report
+        advisories, total = report
+        severities = Counter(severity for severity, _, _ in advisories)
+        counts = {level.capitalize(): severities[level] for level in LEVELS}
         scope = f"{total} `apps/frontend` dependencies"
         blocking = counts["Critical"] + counts["High"]
         verdict = "✅ Passed" if outcome == "success" else "❌ Failed"
-        body = counts_table(counts)
+        body = counts_table(counts) + advisories_table(advisories)
         if (outcome == "failure") != (blocking > 0):
             body += ["The threshold check and this report disagree. See the job log.", ""]
     if outcome in ("success", "failure"):
