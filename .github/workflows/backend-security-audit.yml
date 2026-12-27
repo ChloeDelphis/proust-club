@@ -41,7 +41,7 @@ jobs:
       - name: Scan runtime dependencies and verify coverage
         id: scan
         working-directory: apps/backend
-        run: OSV_SCANNER="$RUNNER_TEMP/osv-scanner" ./gradlew scanBackend --no-daemon
+        run: OSV_SCANNER="$RUNNER_TEMP/osv-scanner" ./gradlew scanBackend --no-daemon && exit 1
       - name: Summarize findings and enforce severity threshold
         if: always()
         shell: bash

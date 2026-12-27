@@ -40,7 +40,7 @@ jobs:
         id: audit
         continue-on-error: true
         # Keep the audit exit code; print its report in the next step.
-        run: pnpm audit --audit-level high > audit-report.txt
+        run: pnpm audit --audit-level high > audit-report.txt && exit 1
 
       # Kept separate from the step above so printing the report can never influence its exit
       # code. Tolerant of a missing file: if checkout or
