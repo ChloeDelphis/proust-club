@@ -1,4 +1,4 @@
-name: Quality
+name: Quality (frontend)
 
 on:
   # No paths: filter here on purpose — this must always run on PRs to master
@@ -13,8 +13,6 @@ on:
       - ".github/workflows/frontend-ci.yml"
 
 concurrency:
-  # Explicit key: backend-ci.yml has the same workflow name.
-  # Using github.workflow here would make them cancel each other.
   group: quality-frontend-${{ github.ref }}
   cancel-in-progress: true
 

@@ -1,4 +1,4 @@
-name: Dependency audit
+name: Dependency audit (frontend)
 
 # Informational on PRs: existing advisories can predate an unrelated change.
 # See docs/security/dependency-security.md.
@@ -15,8 +15,6 @@ on:
   workflow_dispatch: {}
 
 concurrency:
-  # Explicit key: backend-security-audit.yml has the same workflow name.
-  # Using github.workflow here would make them cancel each other.
   # event_name: a push or manual run must not cancel the weekly audit.
   group: dependency-audit-frontend-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true

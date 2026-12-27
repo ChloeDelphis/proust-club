@@ -1,4 +1,4 @@
-name: Dependency audit
+name: Dependency audit (backend)
 
 on:
   pull_request:
@@ -11,8 +11,6 @@ permissions:
   contents: read
 
 concurrency:
-  # Explicit key: frontend-security-audit.yml has the same workflow name.
-  # Using github.workflow here would make them cancel each other.
   group: dependency-audit-backend-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
