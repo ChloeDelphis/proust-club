@@ -152,10 +152,12 @@ class AdminConsoleIntegrationTest {
     @Test
     void expiredNotificationLeaseCanBeClaimedAgain() {
         var eventId = UUID.randomUUID();
+        var expiredAt = OffsetDateTime.now().minusMinutes(1);
         dsl.insertInto(ADMIN_NOTIFICATION_OUTBOX)
                 .set(ADMIN_NOTIFICATION_OUTBOX.ID, eventId)
                 .set(ADMIN_NOTIFICATION_OUTBOX.EVENT_TYPE, "REGISTRATION")
-                .set(ADMIN_NOTIFICATION_OUTBOX.CLAIMED_UNTIL, OffsetDateTime.now().minusMinutes(1))
+                .set(ADMIN_NOTIFICATION_OUTBOX.NEXT_ATTEMPT_AT, expiredAt)
+                .set(ADMIN_NOTIFICATION_OUTBOX.CLAIMED_UNTIL, expiredAt)
                 .set(ADMIN_NOTIFICATION_OUTBOX.ATTEMPTS, 1)
                 .execute();
 

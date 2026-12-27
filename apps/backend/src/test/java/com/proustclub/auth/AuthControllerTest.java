@@ -486,6 +486,11 @@ class AuthControllerTest {
         String sessionIdAfterRegister = sessionAfterRegister.getId();
 
         MvcResult loginResult = mockMvc.perform(post("/api/auth/login").with(csrf()).session(sessionAfterRegister)
+                        // MockMvc attaches the session but does not send its id back as a browser would.
+                        .with(request -> {
+                            request.setRequestedSessionId(sessionIdAfterRegister);
+                            return request;
+                        })
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(loginJson("sessionrotation@example.com", "hunter2222password")))
                 .andExpect(status().isOk())

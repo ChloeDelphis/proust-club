@@ -1,6 +1,6 @@
 # Backend — Proust Club
 
-Spring Boot 4.1.0 (Java 21, jOOQ, PostgreSQL 18, Flyway). Requires a running PostgreSQL instance (see `docker-compose.yml` at the repo root).
+Spring Boot 4.1.4 (Java 21, jOOQ, PostgreSQL 18, Flyway).
 
 ## Commands
 
@@ -13,7 +13,9 @@ Spring Boot 4.1.0 (Java 21, jOOQ, PostgreSQL 18, Flyway). Requires a running Pos
 ./gradlew importProust                                 # import the Proust corpus into the database (one-shot)
 ```
 
-Code generation and compilation require PostgreSQL to be running. Start the local database from the repository root with `docker compose up -d postgres`. Generated sources live under `build/generated-src/jooq/main` and are recreated automatically before Java compilation. Set `JOOQ_DB_URL`, `JOOQ_DB_USERNAME`, and `JOOQ_DB_PASSWORD` to override the code generation connection; these are separate from the application's `DB_*` connection settings. The codegen migration task only accepts a loopback database URL.
+Before generating jOOQ sources or compiling Java, start PostgreSQL from the repository root with `docker compose up -d postgres`. Gradle automatically regenerates the sources under `build/generated-src/jooq/main` before compilation.
+
+Set `JOOQ_DB_URL`, `JOOQ_DB_USERNAME`, and `JOOQ_DB_PASSWORD` to override the code generation connection independently of the application's `DB_*` settings. The codegen migration task only accepts a loopback database URL.
 
 The application connects with `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`. Flyway uses those same credentials by default; set `DB_MIGRATION_USERNAME` and `DB_MIGRATION_PASSWORD` to use a separate migration role. A separate role must own (or assume the owner of) existing Flyway objects and have `CREATE` on target schemas. Provision PostgreSQL grants outside the application: schema names do not create access boundaries. jOOQ's local migration/code-generation connection uses `JOOQ_DB_*` and is independent of both roles.
 
