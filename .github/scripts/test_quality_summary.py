@@ -87,7 +87,9 @@ class SummaryTest(unittest.TestCase):
         text = self.summary(
             "frontend", "failure", junit(10), (90, 100), lint="success", tests="failure", build="skipped"
         )
-        self.assertIn("| Tests | ❌ Failed | 10 run, 0 failed, 0 skipped. The command failed", text)
+        self.assertIn("| Tests | ❌ Failed | The command failed", text)
+        self.assertNotIn("10 run", text)
+        self.assertIn("| Line coverage | ⚪ Unavailable |", text)
 
     def test_frontend_build_failure_after_passing_tests(self):
         text = self.summary(
@@ -125,7 +127,33 @@ class SummaryTest(unittest.TestCase):
 
     def test_backend_interrupted_tests_are_not_reported_as_passed(self):
         text = self.summary("backend", "failure", junit(10), build="failure")
-        self.assertIn("| Tests | ⚪ Not completed | 10 run", text)
+        self.assertIn("| Tests | ⚪ Not completed |", text)
+        self.assertNotIn("10 run", text)
+
+    def test_cancelled_gradle_ignores_partial_reports(self):
+        text = self.summary("backend", "cancelled", junit(10, 1), (95, 100), build="cancelled")
+        self.assertIn("| Tests | ⚪ Cancelled |", text)
+        self.assertIn("| Line coverage | ⚪ Unavailable |", text)
+        self.assertNotIn("10 run", text)
+        self.assertNotIn("95.00%", text)
+
+    def test_cancelled_vitest_ignores_partial_reports(self):
+        text = self.summary("frontend", "cancelled", junit(6), (86, 100), tests="cancelled")
+        self.assertIn("| Tests | ⚪ Cancelled |", text)
+        self.assertIn("| Line coverage | ⚪ Unavailable |", text)
+        self.assertNotIn("6 run", text)
+        self.assertNotIn("86.00%", text)
+
+    def test_missing_junit_cannot_confirm_a_coverage_only_failure(self):
+        text = self.summary("frontend", "failure", lines=(80, 100), tests="failure")
+        self.assertIn("**Start with:** Tests", text)
+        self.assertIn("| Line coverage | ⚪ Unavailable |", text)
+        self.assertNotIn("80.00%", text)
+
+    def test_cancelled_frontend_build_preserves_completed_tests(self):
+        text = self.summary("frontend", "cancelled", junit(6), (86, 100), tests="success", build="cancelled")
+        self.assertIn("6 run", text)
+        self.assertIn("86.00%", text)
 
     def test_setup_failure_and_cancellation(self):
         for layer, status in (("backend", "failure"), ("frontend", "cancelled")):

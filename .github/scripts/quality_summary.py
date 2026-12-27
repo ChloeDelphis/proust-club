@@ -72,12 +72,15 @@ def frontend_rows(args, tests, coverage):
     details = tests_details(tests)
     if result == NOT_RUN:
         details, coverage_result = "", (NOT_RUN, f"Minimum {args.threshold}%")
-    elif result == FAILED and tests and tests[1] == 0:
-        if coverage_result[0] == FAILED:
+    elif result == CANCELLED:
+        details, coverage_result = "", coverage_row(None, args.threshold)
+    elif result == FAILED and (not tests or tests[1] == 0):
+        if tests and coverage_result[0] == FAILED:
             # Vitest uses the same exit code for failed tests and insufficient coverage.
             result = PASSED
         else:
-            details += ". The command failed, see its log"
+            details = "The command failed without confirmed test results. See the job log"
+            coverage_result = coverage_row(None, args.threshold)
     return [
         ("Lint", STEP_RESULTS.get(args.lint, NOT_RUN), ""),
         ("Tests", result, details),
@@ -97,12 +100,15 @@ def backend_rows(args, tests, coverage):
         ]
     build = STEP_RESULTS[args.build]
     details = tests_details(tests)
-    if tests and tests[1]:
+    if build == CANCELLED:
+        result, details = CANCELLED, ""
+        coverage_result = coverage_row(None, args.threshold)
+    elif tests and tests[1]:
         result = FAILED
     elif tests and (build == PASSED or coverage):
         result = PASSED
     elif tests:
-        result, details = NOT_COMPLETED, f"{details} before Gradle stopped"
+        result, details = NOT_COMPLETED, "Gradle stopped before test completion could be confirmed"
     else:
         result = UNAVAILABLE
     if build == FAILED and FAILED in (result, coverage_result[0]):
