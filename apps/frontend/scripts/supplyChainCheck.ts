@@ -1,8 +1,6 @@
 // Pure logic for the pre-install supply-chain check (see check-supply-chain.ts for the CLI entry
-// point, and docs/features/supply-chain-check.md for the design rationale). No npm
-// dependency, by design: this must be able to run before `node_modules` exists (right after
-// `pnpm add/update --lockfile-only`, before the real install) — a devDependency here would create
-// a circular requirement on the very install it's meant to gate.
+// point, and docs/features/supply-chain-check.md for the design rationale). Use only Node
+// built-ins so the resolved lockfile can be checked before `node_modules` exists.
 
 export interface LockfilePackage {
   name: string
