@@ -29,7 +29,7 @@ jobs:
         working-directory: apps/frontend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/setup@ce3b1e5f04cd26dbb4614172464b544b5633cc92 # v2.1.0
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         env:
           # This step runs a real `pnpm install` internally. apps/frontend/.pnpmfile.mjs blocks
           # any pnpm add/update/install/remove that isn't marked this way — CI trusts the
@@ -44,6 +44,8 @@ jobs:
           working-directory: apps/frontend
           require-lockfile: true
           cache: true
+          # pnpm/setup 3 can save the whole store on every run. Pull requests only restore it.
+          save-cache: ${{ github.ref == 'refs/heads/master' }}
       - name: Test the summary script
         working-directory: .
         run: python3 -m unittest discover -s .github/scripts -p test_quality_summary.py
