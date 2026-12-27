@@ -57,12 +57,7 @@ jobs:
       - name: Run pnpm audit (informational, all severities)
         if: always()
         continue-on-error: true
-        run: pnpm audit | tee audit-report-full.txt
-
-      # Feeds the counts in the job summary. The blocking step above alone decides the result.
-      - name: Collect severity counts
-        if: always()
-        continue-on-error: true
+        # The job summary lists these advisories.
         run: pnpm audit --json > audit-report.json
 
       - name: Write job summary
@@ -80,7 +75,7 @@ jobs:
           name: pnpm-audit-report
           path: |
             apps/frontend/audit-report.txt
-            apps/frontend/audit-report-full.txt
+            apps/frontend/audit-report.json
 
       - name: Fail the job if the blocking audit did not pass
         if: steps.audit.outcome != 'success'
