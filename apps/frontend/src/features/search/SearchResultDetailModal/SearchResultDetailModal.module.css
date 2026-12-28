@@ -9,14 +9,17 @@
 .mark {
   background: var(--color-highlight-bg);
   color: inherit;
-  padding: 0 0.1em;
   border-radius: var(--radius-sm);
 }
 
 .selectedText {
-  background: var(--color-text-selection-bg);
+  /* Paint one full line per fragment without changing the text's line spacing. */
+  --selection-fill: var(--color-text-selection-bg);
+  padding-block: 0.5lh;
+  background: linear-gradient(var(--selection-fill), var(--selection-fill)) center / 100% 1lh no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   color: inherit;
-  border-radius: var(--radius-sm);
 }
 
 .locationBlock {
@@ -71,7 +74,6 @@
   background: var(--color-selection-bg);
   color: var(--color-text);
   cursor: pointer;
-  font-size: var(--text-md);
 }
 
 .saveButton:hover {
@@ -121,6 +123,5 @@
 
   .saveButton {
     min-height: var(--space-12);
-    font-size: var(--text-sm);
   }
 }

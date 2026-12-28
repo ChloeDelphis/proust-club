@@ -14,11 +14,8 @@ import type { TimelineBarProps, TimelinePreview } from './TimelineBar.types'
 import { Bookmarks, SearchMatches } from './TimelineMarkerLayers'
 import { PartStructure, VolumeDelimiters, VolumeZones } from './TimelineStructureLayers'
 import {
-  PREVIEW_HEIGHT,
-  PREVIEW_WIDTH,
   TITLE_TRACK_HEIGHT,
   VIEWBOX_HEIGHT,
-  percentToX,
 } from './timelineSvgLayout'
 import { useTimelineViewport } from './useTimelineViewport'
 import styles from './TimelineBar.module.css'
@@ -30,9 +27,12 @@ const EMPTY_COUNTS = new Map<number, number>()
 
 export default function TimelineBar({
   isConnected,
-  activeTagId,
+  activeTagIds,
+  timelineText = '',
+  previewQuery,
   selectedVolumeId,
   selectedPartId,
+  hoveredResultId,
   corpusSearchActive = false,
   corpusSearchOverview,
   onSelectVolume,
@@ -43,10 +43,10 @@ export default function TimelineBar({
   const [hoveredPreview, setHoveredPreview] = useState<TimelinePreview | null>(null)
 
   const volumesQuery = useVolumes()
-  const timelineQuery = useTimeline(activeTagId, isConnected && !corpusSearchActive)
+  const timelineQuery = useTimeline(activeTagIds, timelineText, isConnected && !corpusSearchActive)
   const volumes = volumesQuery.data ?? EMPTY_VOLUMES
   const quotes = isConnected && !corpusSearchActive ? timelineQuery.data?.quotes ?? EMPTY_QUOTES : EMPTY_QUOTES
-  const isPending = volumesQuery.isPending || (isConnected && !corpusSearchActive && timelineQuery.isPending)
+  const isPending = volumesQuery.isPending
   const isError = volumesQuery.isError || (isConnected && !corpusSearchActive && timelineQuery.isError)
 
   // Hooks below must run unconditionally (before the isPending/isError/empty early returns).
@@ -196,22 +196,20 @@ export default function TimelineBar({
           />
         )}
         {corpusSearchActive ? (
-          <SearchMatches groups={searchGroups} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} />
+          <SearchMatches hoveredResultId={hoveredResultId} groups={searchGroups} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} viewBoxScale={viewBoxScale} />
         ) : isConnected && (
-          <Bookmarks groups={quoteGroups} onOpen={onOpenQuote} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} />
-        )}
-
-        {hoveredPreview && (
-          <foreignObject
-            x={Math.min(Math.max(0, percentToX(hoveredPreview.offsetPercent, viewBoxWidth) - PREVIEW_WIDTH / 2), viewBoxWidth - PREVIEW_WIDTH)}
-            y={0}
-            width={PREVIEW_WIDTH}
-            height={PREVIEW_HEIGHT}
-          >
-            <QuoteHoverPreview text={hoveredPreview.text} />
-          </foreignObject>
+          <Bookmarks hoveredResultId={hoveredResultId} groups={quoteGroups} onOpen={onOpenQuote} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} viewBoxScale={viewBoxScale} />
         )}
       </svg>
+      {hoveredPreview && (
+        <QuoteHoverPreview
+          key={hoveredPreview.text}
+          text={hoveredPreview.text}
+          delayed={hoveredPreview.delayed}
+          query={previewQuery}
+          hasBreadcrumb={Boolean(selectedVolume)}
+        />
+      )}
     </section>
   )
 }

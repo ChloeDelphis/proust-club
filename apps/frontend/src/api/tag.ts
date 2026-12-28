@@ -14,6 +14,8 @@ export function listTags(signal?: AbortSignal): Promise<TagResponse[]> {
   return apiFetch<TagResponse[]>('/api/tags', { signal })
 }
 
+export const MAX_RENAMED_TAG_LENGTH = validationConstraints.RenameTagRequest.name.maxLength
+
 export type RenameTagParams = operations['rename']['requestBody']['content']['application/json']
 
 export function renameTag(id: string, params: RenameTagParams, signal?: AbortSignal): Promise<TagResponse> {

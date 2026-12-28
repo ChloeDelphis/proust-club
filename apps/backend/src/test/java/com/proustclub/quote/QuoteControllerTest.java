@@ -296,6 +296,33 @@ class QuoteControllerTest {
     }
 
     @Test
+    void listAndTimelineRequireEveryDistinctTagBeforePagination() throws Exception {
+        var session = registerAndLogin("alice", "alice@example.com");
+        var tagged = mockMvc.perform(post("/api/quotes").with(csrf()).session(session).contentType(MediaType.APPLICATION_JSON)
+                        .content(createQuoteJson(paragraphId, 3, 12, "madeleine", List.of("Combray", "goût"))))
+                .andExpect(status().isCreated()).andReturn();
+        var tags = objectMapper.readTree(tagged.getResponse().getContentAsString()).get("tags");
+        String first = tags.get(0).get("id").asText();
+        String second = tags.get(1).get("id").asText();
+        mockMvc.perform(post("/api/quotes").with(csrf()).session(session).contentType(MediaType.APPLICATION_JSON)
+                        .content(createQuoteJson(paragraphId, 0, 2, "La", List.of("Combray"))))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/quotes").session(session).param("tagId", second, first, first).param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.results[0].selectedText").value("madeleine"));
+        mockMvc.perform(get("/api/quotes/timeline").session(session).param("tagId", first, second))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.quotes.length()").value(1))
+                .andExpect(jsonPath("$.quotes[0].selectedText").value("madeleine"));
+        for (String endpoint : List.of("/api/quotes", "/api/quotes/timeline")) {
+            mockMvc.perform(get(endpoint).session(session).param("tagId", first, "invalid"))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
     void listQuotesFiltersByTextCaseInsensitively() throws Exception {
         var session = registerAndLogin("alice", "alice@example.com");
         createQuote(session, paragraphId, 3, 12, "madeleine");

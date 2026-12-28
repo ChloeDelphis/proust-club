@@ -242,26 +242,45 @@
   transition: opacity var(--motion-duration-zoom) var(--motion-ease-out);
 }
 
-.bookmark {
-  fill: var(--color-accent);
-  cursor: pointer;
-  transition: fill var(--motion-duration-fast) var(--motion-ease-standard);
+.bookmark, .searchMatch {
+  fill: transparent;
 }
 
-.bookmark:hover,
-.bookmark:focus-visible {
+/* Keyboard focus highlights the visible marker, not its wider hit area. */
+.bookmark:focus, .searchMatch:focus {
+  outline: none;
+}
+
+.bookmark {
+  cursor: pointer;
+}
+
+.marker {
+  pointer-events: none;
+  fill: var(--color-frieze);
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: transform var(--motion-duration-marker) var(--motion-ease-out),
+    fill var(--motion-duration-marker) var(--motion-ease-out);
+}
+
+.bookmark + .marker {
+  fill: var(--color-accent);
+}
+
+:is(.bookmark, .searchMatch):is(:hover, :focus-visible, [data-highlighted]) + .marker {
+  transform: scale(2, 1.5);
   fill: var(--color-accent-hover);
 }
 
-.searchMatch {
-  fill: var(--color-frieze);
-  cursor: default;
-  transition: fill var(--motion-duration-fast) var(--motion-ease-standard);
+.searchMatch:is(:hover, :focus-visible, [data-highlighted]) + .marker {
+  fill: var(--color-interactive-highlight-fg);
 }
 
-.searchMatch:hover,
-.searchMatch:focus-visible {
-  fill: var(--color-interactive-highlight-fg);
+@media (prefers-reduced-motion: reduce) {
+  .marker {
+    transition: none;
+  }
 }
 
 .searchCountBadge {

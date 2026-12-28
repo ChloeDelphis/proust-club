@@ -8,21 +8,11 @@
 }
 
 .selectedChip {
+  composes: chip from '../../../styles/tags.module.css';
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  background: var(--color-highlight-bg);
-  border-radius: var(--radius-full);
   padding: var(--space-1) var(--space-2);
-  font-size: var(--text-xs);
-}
-
-.selectedChip button {
-  border: none;
-  background: none;
-  cursor: pointer;
-  line-height: var(--line-height-tight);
-  padding: 0;
 }
 
 .limitMessage {
@@ -39,11 +29,11 @@
 }
 
 .searchInput {
+  composes: input from '../../../styles/tags.module.css';
   width: 100%;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  font-size: var(--text-md);
   margin-bottom: var(--space-3);
 }
 
@@ -61,6 +51,10 @@
   overflow-y: auto;
 }
 
+.tagList:empty {
+  display: none;
+}
+
 .tagOption {
   display: flex;
   align-items: center;
@@ -68,7 +62,7 @@
   gap: var(--space-3);
   padding: var(--space-2) var(--space-2);
   border-radius: var(--radius-sm);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 
@@ -90,7 +84,6 @@
   border-radius: var(--radius-md);
   background: none;
   cursor: pointer;
-  font-size: var(--text-sm);
 }
 
 .createButton:disabled {
@@ -107,7 +100,6 @@
   background: var(--color-accent);
   color: var(--color-text-on-accent);
   cursor: pointer;
-  font-size: var(--text-md);
 }
 
 .cancelButton {
@@ -119,7 +111,6 @@
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
-  font-size: var(--text-sm);
 }
 
 .cancelButton:hover:not(:disabled) {

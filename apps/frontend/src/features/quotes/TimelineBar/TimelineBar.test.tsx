@@ -15,7 +15,7 @@ import { quoteId } from './timelineTestFixtures'
 // TimelineBar is controlled (selectedVolumeId/onSelectVolume owned by the parent in real usage,
 // SearchPage) — this feeds the prop back so tests can observe the effect of clicking a zone
 // directly in the bar, same pattern as any other controlled-component test in this codebase.
-function ControlledTimelineBar({ activeTagId }: { activeTagId: string | null }) {
+function ControlledTimelineBar({ activeTagIds }: { activeTagIds: string[] }) {
   const [selectedVolumeId, setSelectedVolumeId] = useState<number | null>(null)
   const [selectedPartId, setSelectedPartId] = useState<number | null>(null)
   function selectVolume(id: number | null) {
@@ -36,7 +36,7 @@ function ControlledTimelineBar({ activeTagId }: { activeTagId: string | null }) 
     setSelectedVolumeId(volumeId)
     setSelectedPartId(current => current === partId ? null : partId)
   }
-  return <TimelineBar isConnected={true} activeTagId={activeTagId} selectedVolumeId={selectedVolumeId} selectedPartId={selectedPartId} onSelectVolume={selectVolume} onSelectPart={selectPart} onOpenQuote={vi.fn()} />
+  return <TimelineBar isConnected={true} activeTagIds={activeTagIds} selectedVolumeId={selectedVolumeId} selectedPartId={selectedPartId} onSelectVolume={selectVolume} onSelectPart={selectPart} onOpenQuote={vi.fn()} />
 }
 
 vi.mock('../../../api/quote')
@@ -74,7 +74,7 @@ beforeEach(() => {
 })
 
 it('shows the corpus structure without requesting personal bookmarks for a guest', async () => {
-  render(<TimelineBar isConnected={false} activeTagId={null} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
+  render(<TimelineBar isConnected={false} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
 
   expect(await screen.findByRole('group', { name: 'Structure des tomes de l’œuvre' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /^Citation page/ })).not.toBeInTheDocument()
@@ -85,7 +85,7 @@ it('shows the corpus structure without requesting personal bookmarks for a guest
 it('shows a spinner while loading', () => {
   vi.mocked(quoteApi.getQuoteTimeline).mockReturnValue(new Promise(() => {}))
 
-  render(<TimelineBar isConnected={true} activeTagId={null} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
+  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
 
   expect(screen.getByRole('status')).toBeInTheDocument()
 })
@@ -93,7 +93,7 @@ it('shows a spinner while loading', () => {
 it('shows an error message when the request fails', async () => {
   vi.mocked(quoteApi.getQuoteTimeline).mockRejectedValue(new Error('HTTP 500'))
 
-  render(<TimelineBar isConnected={true} activeTagId={null} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
+  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
 
   expect(await screen.findByRole('alert')).toBeInTheDocument()
 })
@@ -104,7 +104,7 @@ it('renders one bookmark per saved quote', async () => {
     quotes: [makeQuote(1, 9, 1), makeQuote(2, 150, 2)],
   })
 
-  render(<TimelineBar isConnected={true} activeTagId={null} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
+  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
 
   expect(await screen.findByRole('button', { name: 'Citation page 9' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Citation page 150' })).toBeInTheDocument()
@@ -118,7 +118,7 @@ it('keeps multiple bookmarks on the same page independently clickable and identi
   const onOpenQuote = vi.fn()
   const user = userEvent.setup()
 
-  render(<TimelineBar isConnected={true} activeTagId={null} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={onOpenQuote} />, { wrapper })
+  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={onOpenQuote} />, { wrapper })
 
   const firstBookmark = await screen.findByRole('button', { name: 'Citation page 9, 1 sur 2' })
   const secondBookmark = screen.getByRole('button', { name: 'Citation page 9, 2 sur 2' })
@@ -138,7 +138,7 @@ it('zooming by clicking directly on a volume zone in the bar hides bookmarks fro
   })
   const user = userEvent.setup()
 
-  render(<ControlledTimelineBar activeTagId={null} />, { wrapper })
+  render(<ControlledTimelineBar activeTagIds={[]} />, { wrapper })
   await screen.findByRole('button', { name: 'Citation page 150' })
 
   await user.click(screen.getByRole('button', { name: 'Filtrer les résultats sur Du Côté de Chez Swann et zoomer sur ce tome' }))
@@ -154,7 +154,7 @@ it('filters bookmarks by part and returns to the tome when the active part is se
   })
   const user = userEvent.setup()
 
-  render(<ControlledTimelineBar activeTagId={null} />, { wrapper })
+  render(<ControlledTimelineBar activeTagIds={[]} />, { wrapper })
   await screen.findByRole('button', { name: 'Citation page 150' })
 
   await user.click(screen.getByRole('button', { name: 'Filtrer les résultats sur Du Côté de Chez Swann et zoomer sur ce tome' }))
@@ -180,7 +180,7 @@ it('keeps the selected volume zone reachable while hiding the others from the ac
   })
   const user = userEvent.setup()
 
-  const { container } = render(<ControlledTimelineBar activeTagId={null} />, { wrapper })
+  const { container } = render(<ControlledTimelineBar activeTagIds={[]} />, { wrapper })
   await screen.findByRole('button', { name: 'Filtrer les résultats sur Du Côté de Chez Swann et zoomer sur ce tome' })
 
   await user.click(screen.getByRole('button', { name: 'Filtrer les résultats sur Du Côté de Chez Swann et zoomer sur ce tome' }))
@@ -205,11 +205,11 @@ it('returns to the full view when selectedVolumeId goes back to null', async () 
     quotes: [makeQuote(1, 9, 1), makeQuote(2, 150, 2)],
   })
 
-  const { rerender } = render(<TimelineBar isConnected={true} activeTagId={null} selectedVolumeId={1} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
+  const { rerender } = render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={1} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
   await screen.findByRole('button', { name: 'Citation page 9' })
   expect(screen.queryByRole('button', { name: 'Citation page 150' })).not.toBeInTheDocument()
 
-  rerender(<TimelineBar isConnected={true} activeTagId={null} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />)
+  rerender(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />)
 
   expect(screen.getByRole('button', { name: 'Citation page 9' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Citation page 150' })).toBeInTheDocument()
@@ -223,7 +223,7 @@ it('clicking a bookmark reports which quote to the parent, which owns the detail
   const onOpenQuote = vi.fn()
   const user = userEvent.setup()
 
-  render(<TimelineBar isConnected={true} activeTagId={null} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={onOpenQuote} />, { wrapper })
+  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={onOpenQuote} />, { wrapper })
   await user.click(await screen.findByRole('button', { name: 'Citation page 9' }))
 
   expect(onOpenQuote).toHaveBeenCalledWith(quoteId(1))
@@ -236,11 +236,14 @@ it('hovering a bookmark shows a preview, leaving hides it', async () => {
   })
   const user = userEvent.setup()
 
-  render(<TimelineBar isConnected={true} activeTagId={null} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
+  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
   const bookmark = await screen.findByRole('button', { name: 'Citation page 9' })
 
   await user.hover(bookmark)
-  expect(screen.getByRole('tooltip')).toHaveTextContent('Il y avait déjà bien des années')
+  expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+  await user.unhover(bookmark)
+  await user.hover(bookmark)
+  expect(await screen.findByRole('tooltip')).toHaveTextContent('Il y avait déjà bien des années')
 
   await user.unhover(bookmark)
   expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
@@ -250,10 +253,10 @@ it('refetches with the active tag filter', async () => {
   vi.mocked(quoteApi.getQuoteTimeline).mockResolvedValue({ volumes, quotes: [] })
   const tagId = '00000000-0000-4000-8000-000000000101'
 
-  render(<TimelineBar isConnected={true} activeTagId={tagId} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
+  render(<TimelineBar isConnected={true} activeTagIds={[tagId]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
 
   await waitFor(() => {
-    expect(quoteApi.getQuoteTimeline).toHaveBeenCalledWith({ tagId }, expect.anything())
+    expect(quoteApi.getQuoteTimeline).toHaveBeenCalledWith({ tagId: [tagId] }, expect.anything())
   })
 })
 
@@ -272,7 +275,7 @@ it('shows corpus search markers, volume counts, and a preview without requesting
   render(
     <TimelineBar
       isConnected={false}
-      activeTagId={null}
+      activeTagIds={[]}
       selectedVolumeId={null}
       selectedPartId={null}
       corpusSearchActive
@@ -311,7 +314,7 @@ it('filters corpus search markers to the selected part and announces its match c
   render(
     <TimelineBar
       isConnected={false}
-      activeTagId={null}
+      activeTagIds={[]}
       selectedVolumeId={1}
       selectedPartId={12}
       corpusSearchActive
@@ -327,4 +330,15 @@ it('filters corpus search markers to the selected part and announces its match c
   expect(screen.getByRole('img', { name: 'Passage trouvé page 50 : Un amour de Swann' })).toBeInTheDocument()
   expect(screen.queryByRole('img', { name: 'Passage trouvé page 9 : Combray' })).not.toBeInTheDocument()
   expect(screen.queryByRole('img', { name: 'Passage trouvé page 96 : Noms de pays' })).not.toBeInTheDocument()
+})
+
+it('keeps the frieze mounted while loading bookmarks for a new tag selection', async () => {
+  vi.mocked(quoteApi.getQuoteTimeline)
+    .mockResolvedValueOnce({ volumes, quotes: [makeQuote(1, 9, 1)] })
+    .mockReturnValueOnce(new Promise(() => {}))
+  const { rerender } = render(<ControlledTimelineBar activeTagIds={[]} />, { wrapper })
+  const marker = await screen.findByRole('button', { name: 'Citation page 9' })
+  rerender(<ControlledTimelineBar activeTagIds={['tag']} />)
+  await waitFor(() => expect(quoteApi.getQuoteTimeline).toHaveBeenCalledTimes(2))
+  expect(marker).toBeInTheDocument()
 })

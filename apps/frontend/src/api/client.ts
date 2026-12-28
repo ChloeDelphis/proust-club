@@ -11,11 +11,13 @@ export class ApiError extends Error {
   }
 }
 
-export function buildQuery(params: Record<string, string | number | undefined>): string {
-  const definedEntries = Object.entries(params).filter(
-    (entry): entry is [string, string | number] => entry[1] !== undefined,
-  )
-  return new URLSearchParams(definedEntries.map(([key, value]) => [key, String(value)])).toString()
+export function buildQuery(params: Record<string, string | number | string[] | undefined>): string {
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined) continue
+    for (const item of Array.isArray(value) ? value : [value]) query.append(key, String(item))
+  }
+  return query.toString()
 }
 
 function getCookie(name: string): string | null {

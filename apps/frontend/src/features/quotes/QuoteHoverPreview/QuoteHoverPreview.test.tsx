@@ -7,6 +7,12 @@ describe('QuoteHoverPreview', () => {
     expect(screen.getByRole('tooltip')).toHaveTextContent('Il y avait déjà bien des années')
   })
 
+  it('keeps the matched words visible in long quotes and preserves accents', () => {
+    render(<QuoteHoverPreview text={'Longtemps '.repeat(30) + 'un jour d’Été.'} query="d'ete" />)
+    expect(screen.getByText('d’Été', { selector: 'mark' })).toBeInTheDocument()
+    expect(screen.getByRole('tooltip').textContent).toMatch(/^…/)
+  })
+
   it('truncates long text with an ellipsis', () => {
     const longText = 'a'.repeat(200)
     render(<QuoteHoverPreview text={longText} />)

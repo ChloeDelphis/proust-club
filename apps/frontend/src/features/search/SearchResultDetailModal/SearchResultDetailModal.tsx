@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useCreateQuoteMutation } from '../useCreateQuoteMutation'
@@ -45,7 +45,7 @@ function selectionFlowReducer(state: SelectionFlowState, action: SelectionFlowAc
       if (state.kind !== 'selected' || state.paragraphId !== action.paragraphId) return state
       return { ...state, kind: action.kind }
     case 'restoreSelection':
-      return { kind: 'selected', ...action.selection }
+      return { ...action.selection, kind: 'selected' }
     case 'close':
       if (state.kind === 'idle' && state.paragraphId === action.paragraphId) return state
       return { kind: 'idle', paragraphId: action.paragraphId }
@@ -70,9 +70,8 @@ export default function SearchResultDetailModal({
   const createQuoteMutation = useCreateQuoteMutation()
   const { setDraft, clearDraft } = useGuestQuoteSave()
   const textRef = useRef<HTMLParagraphElement>(null)
-  const retainSelectionAfterCancelRef = useRef(false)
+  const restoreNativeSelection = useRef(false)
   const [flowState, dispatchFlow] = useReducer(selectionFlowReducer, { kind: 'idle', paragraphId: null })
-  const [preserveSelectionHighlight, setPreserveSelectionHighlight] = useState(false)
   const flowRef = useRef<SelectionFlowState>(flowState)
   const transitionFlow = useCallback((action: SelectionFlowAction) => {
     // Keep the document-level selection listener's guard current immediately, before React
@@ -94,7 +93,6 @@ export default function SearchResultDetailModal({
       const container = textRef.current
       const nativeSelection = window.getSelection()
       if (currentPhase === 'selected' && (!nativeSelection || nativeSelection.isCollapsed)) return
-      if (retainSelectionAfterCancelRef.current && nativeSelection?.isCollapsed) return
       if (!container || !hit || !nativeSelection || nativeSelection.isCollapsed || nativeSelection.rangeCount === 0) {
         transitionFlow({ type: 'close', paragraphId: hit?.paragraphId ?? null })
         return
@@ -159,14 +157,15 @@ export default function SearchResultDetailModal({
   }, [hit, resumeDraft, transitionFlow])
 
   useEffect(() => {
-    if (phase !== 'selected' && phase !== 'tagPanel') return
+    if (!activeSelection || (phase !== 'selected' && phase !== 'tagPanel')) return
     const frame = window.requestAnimationFrame(() => {
       if (typeof window.matchMedia !== 'function' || !window.matchMedia('(width < 48rem)').matches) return
-      const reader = textRef.current?.closest<HTMLElement>('[data-reader-scroll]')
-      const nativeSelection = window.getSelection()
-      if (!reader || !nativeSelection || nativeSelection.isCollapsed || nativeSelection.rangeCount === 0) return
-
-      const selectionRect = nativeSelection.getRangeAt(0).getBoundingClientRect()
+      const container = textRef.current
+      const reader = container?.closest<HTMLElement>('[data-reader-scroll]')
+      if (!container || !reader) return
+      const range = createRangeForOffsets(container, activeSelection.start, activeSelection.end)
+      if (!range) return
+      const selectionRect = range.getBoundingClientRect()
       const readerRect = reader.getBoundingClientRect()
       if (selectionRect.bottom > readerRect.bottom) {
         reader.scrollBy({ top: selectionRect.bottom - readerRect.bottom, behavior: 'auto' })
@@ -180,6 +179,8 @@ export default function SearchResultDetailModal({
   function handleActionClick() {
     if (!activeSelection || !hit) return
     transitionFlow({ type: 'openAction', paragraphId: hit.paragraphId, kind: isConnected ? 'tagPanel' : 'authPrompt' })
+    // Clear the live range before React splits the paragraph into preview segments.
+    window.getSelection()?.removeAllRanges()
   }
 
   function continueToAuthentication(path: '/login' | '/register') {
@@ -215,33 +216,30 @@ export default function SearchResultDetailModal({
         },
         onError: () => {
           showToast(t('quoteSelection.saveErrorToast'), { variant: 'error' })
-          transitionFlow({ type: 'restoreSelection', selection: activeSelection })
+          returnToTextSelection()
         },
       },
     )
   }
 
   function handleClose() {
-    retainSelectionAfterCancelRef.current = false
-    setPreserveSelectionHighlight(false)
     if (resumeDraft?.resumeInDetail) clearDraft()
     transitionFlow({ type: 'close', paragraphId: hit?.paragraphId ?? null })
     window.getSelection()?.removeAllRanges()
     onClose()
   }
 
-  function cancelSelection() {
-    if (!hit) return
-    retainSelectionAfterCancelRef.current = false
-    setPreserveSelectionHighlight(false)
-    window.getSelection()?.removeAllRanges()
-    transitionFlow({ type: 'close', paragraphId: hit.paragraphId })
-  }
-
   function returnToTextSelection() {
     if (!hit || !activeSelection) return
-    retainSelectionAfterCancelRef.current = true
-    setPreserveSelectionHighlight(true)
+    restoreNativeSelection.current = true
+    transitionFlow({ type: 'restoreSelection', selection: activeSelection })
+  }
+
+  // Rebuild the range only once the original text nodes are back in place.
+  useLayoutEffect(() => {
+    if (!restoreNativeSelection.current) return
+    restoreNativeSelection.current = false
+    if (phase !== 'selected' || !activeSelection) return
     const container = textRef.current
     const range = container && createRangeForOffsets(container, activeSelection.start, activeSelection.end)
     if (range) {
@@ -249,21 +247,13 @@ export default function SearchResultDetailModal({
       nativeSelection?.removeAllRanges()
       nativeSelection?.addRange(range)
     }
-    transitionFlow({
-      type: 'restoreSelection',
-      selection: {
-        paragraphId: activeSelection.paragraphId,
-        start: activeSelection.start,
-        end: activeSelection.end,
-      },
-    })
-  }
+  }, [phase, activeSelection])
 
   const segments = hit
     ? buildSelectionSegments(
       hit.text,
       { start: hit.startOffset, end: hit.endOffset },
-      activeSelection && (phase === 'tagPanel' || phase === 'authPrompt' || preserveSelectionHighlight)
+      activeSelection && (phase === 'tagPanel' || phase === 'authPrompt')
         ? { start: activeSelection.start, end: activeSelection.end }
         : null,
     )
@@ -308,7 +298,7 @@ export default function SearchResultDetailModal({
       sideContent={hit && (
         <div className={styles.selectionControls}>
           {phase === 'tagPanel' ? (
-            <TagPickerContent onSave={handleSave} onCancel={cancelSelection} isSaving={createQuoteMutation.isPending} />
+            <TagPickerContent onSave={handleSave} onCancel={returnToTextSelection} isSaving={createQuoteMutation.isPending} />
           ) : phase === 'idle' || phase === 'selected' ? (
             <div className={styles.selectionAction}>
               {phase === 'idle' ? (

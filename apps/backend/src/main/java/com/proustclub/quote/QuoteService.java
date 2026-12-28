@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -86,10 +87,10 @@ public class QuoteService {
     }
 
     @Transactional(readOnly = true)
-    public QuoteSelectionListResponse list(UUID userId, UUID tagId, String q, Integer volumeId, Integer partId, int page, int size) {
+    public QuoteSelectionListResponse list(UUID userId, Set<UUID> tagIds, String q, Integer volumeId, Integer partId, int page, int size) {
         String normalizedQ = blankToNull(q);
-        var quotes = quoteRepository.findByUserId(userId, tagId, normalizedQ, volumeId, partId, page, size);
-        long total = quoteRepository.countByUserId(userId, tagId, normalizedQ, volumeId, partId);
+        var quotes = quoteRepository.findByUserId(userId, tagIds, normalizedQ, volumeId, partId, page, size);
+        long total = quoteRepository.countByUserId(userId, tagIds, normalizedQ, volumeId, partId);
 
         var quoteIds = quotes.stream().map(entry -> entry.quote().id()).toList();
         var tagsByQuoteId = quoteTagRepository.findByQuoteIds(quoteIds);
@@ -103,8 +104,8 @@ public class QuoteService {
     }
 
     @Transactional(readOnly = true)
-    public TimelineResponse getTimeline(UUID userId, UUID tagId, String q) {
-        var entries = timelineRepository.findByUserId(userId, tagId, blankToNull(q));
+    public TimelineResponse getTimeline(UUID userId, Set<UUID> tagIds, String q) {
+        var entries = timelineRepository.findByUserId(userId, tagIds, blankToNull(q));
         var quoteIds = entries.stream().map(TimelineEntry::id).toList();
         var tagsByQuoteId = quoteTagRepository.findByQuoteIds(quoteIds);
 

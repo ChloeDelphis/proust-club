@@ -84,8 +84,6 @@
   padding: var(--space-3) var(--space-4);
   border: none;
   border-radius: var(--radius-md);
-  font-family: var(--font-ui);
-  font-size: var(--text-sm);
   cursor: pointer;
   transition:
     background var(--motion-duration-fast) var(--motion-ease-standard),

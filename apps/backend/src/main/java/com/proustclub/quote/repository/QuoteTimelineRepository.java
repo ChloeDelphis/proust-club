@@ -6,6 +6,7 @@ import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.proustclub.jooq.corpus.Tables.PARAGRAPHS;
@@ -21,7 +22,7 @@ public class QuoteTimelineRepository {
     }
 
     // Unpaginated by design: the timeline needs every saved quote to place every bookmark.
-    public List<TimelineEntry> findByUserId(UUID userId, UUID tagId, String q) {
+    public List<TimelineEntry> findByUserId(UUID userId, Set<UUID> tagIds, String q) {
         var quoteSelections = QUOTE_SELECTIONS.as("qs");
         var paragraphs = PARAGRAPHS.as("p");
 
@@ -30,7 +31,7 @@ public class QuoteTimelineRepository {
                         quoteSelections.CREATED_AT)
                 .from(quoteSelections)
                 .join(paragraphs).on(quoteSelections.PARAGRAPH_ID.eq(paragraphs.ID))
-                .where(QuoteQueryConditions.forUser(quoteSelections, userId, tagId, q, null, null))
+                .where(QuoteQueryConditions.forUser(quoteSelections, userId, tagIds, q, null, null))
                 .orderBy(paragraphs.POSITION)
                 .fetch(r -> new TimelineEntry(
                         r.get(quoteSelections.ID), r.get(quoteSelections.PARAGRAPH_ID), r.get(paragraphs.PAGE_NUMBER),

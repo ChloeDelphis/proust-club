@@ -59,6 +59,7 @@ function fakeSelection(collapsed: boolean): Selection {
     rangeCount: collapsed ? 0 : 1,
     getRangeAt: () => fakeRange,
     removeAllRanges: vi.fn(),
+    addRange: vi.fn(),
   } as unknown as Selection
 }
 
@@ -102,6 +103,7 @@ afterEach(() => {
 describe('SearchResultDetailModal selection flow', () => {
   it('keeps the selected passage visible when the mobile action footer appears', async () => {
     vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }))
+    vi.mocked(selectionRangeOffset.createRangeForOffsets).mockReturnValue(fakeRange)
     vi.spyOn(fakeRange, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 280, 20, 40))
 
     render(<SearchResultDetailModal hit={firstHit} onClose={vi.fn()} />, { wrapper })
@@ -137,7 +139,10 @@ describe('SearchResultDetailModal selection flow', () => {
     render(<SearchResultDetailModal hit={firstHit} onClose={vi.fn()} />, { wrapper })
 
     setSelection({ start: 8, end: 9 })
+    const nativeSelection = window.getSelection()!
     await user.click(await screen.findByRole('button', { name: 'Enregistrer ce passage' }))
+    expect(nativeSelection.removeAllRanges).toHaveBeenCalled()
+    expect(screen.getByText('hello')).not.toHaveAttribute('data-selected-passage')
     expect(await screen.findByRole('textbox', { name: 'Chercher un tag' })).toBeInTheDocument()
     expect(screen.getByText('world').getAttribute('class')).toContain('selectedText')
     expect(screen.getByText('Du côté de chez Swann')).toBeInTheDocument()
@@ -157,13 +162,15 @@ describe('SearchResultDetailModal selection flow', () => {
     expect(screen.getByText('world').getAttribute('class')).toContain('selectedText')
     expect(screen.getByText('Jojo')).toBeInTheDocument()
 
+    vi.mocked(selectionRangeOffset.createRangeForOffsets).mockReturnValue(fakeRange)
     await user.click(screen.getByRole('button', { name: 'Annuler' }))
-    expect(screen.queryByRole('button', { name: 'Enregistrer ce passage' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Enregistrer ce passage' })).toBeInTheDocument()
+    expect(selectionRangeOffset.createRangeForOffsets).toHaveBeenCalledWith(screen.getByText('world').parentElement, 6, 11)
+    expect(window.getSelection()?.addRange).toHaveBeenCalledWith(fakeRange)
     expect(screen.getByText('world').getAttribute('class')).not.toContain('selectedText')
     expect(screen.queryByRole('textbox', { name: 'Chercher un tag' })).not.toBeInTheDocument()
     expect(quoteApi.createQuote).not.toHaveBeenCalled()
 
-    setSelection({ start: 8, end: 9 })
     await user.click(await screen.findByRole('button', { name: 'Enregistrer ce passage' }))
     await user.click(await screen.findByRole('button', { name: 'Enregistrer sans tag' }))
 

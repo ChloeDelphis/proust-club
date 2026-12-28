@@ -2,9 +2,12 @@ import type { SearchOverviewResponse } from '../../../api/search'
 
 export interface TimelineBarProps {
   isConnected: boolean
-  activeTagId: string | null
+  activeTagIds: string[]
+  timelineText?: string
+  previewQuery?: string
   selectedVolumeId: number | null
   selectedPartId: number | null
+  hoveredResultId?: number | string | null
   corpusSearchActive?: boolean
   corpusSearchOverview?: SearchOverviewResponse
   onSelectVolume: (id: number | null) => void
@@ -14,4 +17,4 @@ export interface TimelineBarProps {
   onOpenQuote: (id: string) => void
 }
 
-export type TimelinePreview = { text: string; offsetPercent: number }
+export type TimelinePreview = { text: string; delayed?: boolean }

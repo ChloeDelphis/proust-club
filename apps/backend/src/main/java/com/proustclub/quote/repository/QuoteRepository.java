@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import static com.proustclub.jooq.corpus.Tables.PARAGRAPHS;
@@ -65,7 +66,7 @@ public class QuoteRepository {
                 ));
     }
 
-    public List<QuoteListEntry> findByUserId(UUID userId, UUID tagId, String q, Integer volumeId, Integer partId, int page, int size) {
+    public List<QuoteListEntry> findByUserId(UUID userId, Set<UUID> tagIds, String q, Integer volumeId, Integer partId, int page, int size) {
         var quoteSelections = QUOTE_SELECTIONS.as("qs");
         var paragraphs = PARAGRAPHS.as("p");
         var parts = PARTS.as("pt");
@@ -80,7 +81,7 @@ public class QuoteRepository {
                 .join(paragraphs).on(quoteSelections.PARAGRAPH_ID.eq(paragraphs.ID))
                 .join(parts).on(paragraphs.PART_ID.eq(parts.ID))
                 .join(volumes).on(paragraphs.VOLUME_ID.eq(volumes.ID))
-                .where(QuoteQueryConditions.forUser(quoteSelections, userId, tagId, q, volumeId, partId))
+                .where(QuoteQueryConditions.forUser(quoteSelections, userId, tagIds, q, volumeId, partId))
                 .orderBy(quoteSelections.CREATED_AT.desc(), quoteSelections.ID.desc())
                 .limit(size)
                 .offset((long) page * size)
@@ -114,10 +115,10 @@ public class QuoteRepository {
                 ));
     }
 
-    public long countByUserId(UUID userId, UUID tagId, String q, Integer volumeId, Integer partId) {
+    public long countByUserId(UUID userId, Set<UUID> tagIds, String q, Integer volumeId, Integer partId) {
         return dsl.selectCount()
                 .from(QUOTE_SELECTIONS)
-                .where(QuoteQueryConditions.forUser(QUOTE_SELECTIONS, userId, tagId, q, volumeId, partId))
+                .where(QuoteQueryConditions.forUser(QUOTE_SELECTIONS, userId, tagIds, q, volumeId, partId))
                 .fetchOne(0, Long.class);
     }
 

@@ -48,7 +48,6 @@
   border-radius: var(--radius-full);
   background: var(--color-surface-inverse);
   color: var(--color-text-on-accent);
-  font-size: var(--text-md);
   cursor: pointer;
   box-shadow: var(--shadow-sm);
 }

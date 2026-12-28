@@ -104,6 +104,9 @@
     transparent
   );
 
+  --color-tag-bg: var(--blush-1);
+  --color-tag-border: var(--rose-1);
+
   /* Tag color slots — aligned with backend Tag.colorIndex (0–9). */
   --color-tag-1: var(--tag-coral);
   --color-tag-2: var(--tag-lavender-1);
@@ -128,6 +131,7 @@
   --text-2xs: 0.75rem;
   --text-xs: 0.875rem;
   --text-sm: 1rem;
+  --text-preview: 1.0625rem;
   --text-md: 1.125rem;
   --text-lg: 1.25rem;
   --text-xl: 1.5rem;
@@ -193,6 +197,7 @@
 
   /* Motion. */
   --motion-duration-fast: 0.15s;
+  --motion-duration-marker: 0.2s;
   --motion-duration-hover: 0.25s;
   --motion-duration-zoom: 0.45s;
   --motion-duration-spin: 0.7s;

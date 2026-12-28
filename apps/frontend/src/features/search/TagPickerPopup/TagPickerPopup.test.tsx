@@ -35,7 +35,14 @@ describe('TagPickerPopup', () => {
     vi.mocked(tagApi.listTags).mockResolvedValue([])
     render(<TagPickerPopup onSave={vi.fn()} onCancel={vi.fn()} isSaving={false} />, { wrapper })
 
-    expect(await screen.findByText('Aucun tag pour le moment. Saisissez un nom pour en créer un.')).toBeInTheDocument()
+    const hint = 'Aucun tag pour le moment. Saisissez un nom pour en créer un.'
+    expect(await screen.findByText(hint)).toBeInTheDocument()
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Chercher un tag' }), 'pluie{Enter}')
+    expect(screen.queryByText(hint)).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer pluie' }))
+    expect(screen.getByText(hint)).toBeInTheDocument()
   })
 
   it('filters the list as the user types', async () => {
