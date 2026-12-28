@@ -405,6 +405,7 @@
     "title": "Mes tags",
     "search": "Rechercher un tag…",
     "clear": "Tout décocher",
+    "clearSearch": "Effacer la recherche de tags",
     "remove": "Retirer le filtre {{name}}",
     "more_one": "Afficher l’autre tag sélectionné",
     "more_other": "Afficher les {{count}} autres tags sélectionnés",

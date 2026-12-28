@@ -125,6 +125,36 @@
   border-radius: var(--radius-md);
 }
 
+.search {
+  position: relative;
+}
+
+.search .input {
+  padding-right: var(--space-12);
+}
+
+.search input::-webkit-search-cancel-button {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.clearSearch {
+  position: absolute;
+  inset-block: var(--space-1);
+  right: var(--space-1);
+  width: var(--space-10);
+  border: none;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: var(--text-xl);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.clearSearch:hover {
+  color: var(--color-accent-hover);
+}
+
 .filterHeading {
   display: flex;
   justify-content: space-between;
