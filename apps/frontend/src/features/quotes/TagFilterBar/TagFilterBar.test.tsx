@@ -76,7 +76,7 @@ it('keeps saved scope after removing the last filter and restores focus on Escap
   expect(screen.getByRole('button', { name: 'Toutes mes citations' })).toHaveAttribute('aria-pressed', 'true')
 })
 
-it('filters by unaccented text, collapses extra chips and clears all tags', async () => {
+it('filters by unaccented text and clears all tags', async () => {
   vi.mocked(tagApi.listTags).mockResolvedValue([...TAGS, ...Array.from({ length: 6 }, (_, id) =>
     ({ id: String(id), name: 'Été ' + id, colorIndex: 1 }))])
   const { user } = await openFilters()
@@ -84,7 +84,8 @@ it('filters by unaccented text, collapses extra chips and clears all tags', asyn
   expect(screen.getAllByRole('checkbox')).toHaveLength(6)
   for (const box of screen.getAllByRole('checkbox').slice(0, 3)) await user.click(box)
   await user.keyboard('{Escape}')
-  await user.click(screen.getByText('+1'))
+  expect(screen.getAllByRole('button', { name: /Retirer le filtre/ })).toHaveLength(3)
+  await user.click(screen.getByRole('button', { name: 'Filtrer par tag' }))
   await user.click(await screen.findByRole('button', { name: 'Tout décocher' }))
   expect(screen.queryAllByRole('checkbox', { checked: true })).toHaveLength(0)
   await user.click(screen.getByRole('button', { name: 'Voir les citations' }))

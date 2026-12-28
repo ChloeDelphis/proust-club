@@ -1,4 +1,4 @@
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { useRef, useState } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import dialog from '../../../components/Dialog/Dialog.module.css'
 import { useTranslation } from 'react-i18next'
@@ -11,12 +11,7 @@ import { filteredTags } from './filteredTags'
 import type { TagFilterBarProps } from './TagFilterBar.types'
 import styles from './TagFilterBar.module.css'
 
-const narrow = window.matchMedia?.('(width < 40rem)')
-
-function subscribeToWidth(notify: () => void) {
-  narrow?.addEventListener('change', notify)
-  return () => narrow?.removeEventListener('change', notify)
-}
+import { useTagCapacity } from './useTagCapacity'
 
 export default function TagFilterBar({ scope, hasOtherFilters, activeTagIds, onSelectTags, onSelectCorpusScope }: TagFilterBarProps) {
   const { t } = useTranslation()
@@ -27,9 +22,9 @@ export default function TagFilterBar({ scope, hasOtherFilters, activeTagIds, onS
   const saved = scope === 'saved'
   const savedLabel = activeTagIds.length || hasOtherFilters ? 'tagFilterBar.myQuotes' : 'tagFilterBar.allQuotes'
   const trigger = useRef<HTMLButtonElement>(null)
-  const isNarrow = useSyncExternalStore(subscribeToWidth, () => narrow?.matches)
-  const limit = isNarrow ? 1 : 2
-  const extra = activeTagIds.length - limit
+  const selected = activeTagIds.flatMap(id => tags.find(tag => tag.id === id) ?? [])
+  const { row, limit } = useTagCapacity(selected.length)
+  const extra = selected.length - limit
   const visible = open ? filteredTags(tags, search) : []
 
   function toggle(id: string) {
@@ -100,20 +95,22 @@ export default function TagFilterBar({ scope, hasOtherFilters, activeTagIds, onS
           </Dialog.Popup>
         </Dialog.Portal>
       </Dialog.Root>
-      {activeTagIds.slice(0, limit).map(id => {
-        const tag = tags.find(item => item.id === id)
-        return tag && (
-          <button type="button" key={id} title={tag.name} className={styles.chip} onClick={() => toggle(id)}
-            aria-label={t('tagFilterBar.remove', { name: tag.name })}>
-            <span>{tag.name}</span><span aria-hidden="true">×</span>
-          </button>
-        )
-      })}
-      {extra > 0 && (
-        <button type="button" className={styles.more} onClick={() => changeOpen(true)}
-          aria-label={t('tagFilterBar.more', { count: extra })}>
-          {t('tagFilterBar.moreCount', { count: extra })}
-        </button>
+      {selected.length > 0 && (
+        <div className={styles.selected} ref={row}>
+          {selected.map((tag, index) => (
+            <button type="button" key={tag.id} title={tag.name} className={styles.chip}
+              data-overflow={index >= limit} onClick={() => toggle(tag.id)}
+              aria-label={t('tagFilterBar.remove', { name: tag.name })}>
+              <span>{tag.name}</span><span aria-hidden="true">×</span>
+            </button>
+          ))}
+          {extra > 0 && (
+            <button type="button" className={styles.more} onClick={() => changeOpen(true)}
+              aria-label={t('tagFilterBar.more', { count: extra })}>
+              {t('tagFilterBar.moreCount', { count: extra })}
+            </button>
+          )}
+        </div>
       )}
       {managing && (
         <TagManager tags={tags} trigger={trigger} onClose={() => setManaging(false)}

@@ -1,4 +1,4 @@
-.root, .actions, .chip {
+.root, .actions, .selected, .chip {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -90,7 +90,25 @@
 }
 
 .chip {
-  max-width: min(14rem, 42%);
+  max-width: min(14rem, 75%);
+}
+
+.selected {
+  position: relative;
+  flex: 1 0 min(12rem, 100%);
+  min-width: 0;
+}
+
+.selected > button {
+  flex: none;
+  width: max-content;
+}
+
+/* Keep overflow chips measurable but outside the layout and tab order. */
+.chip[data-overflow='true'] {
+  position: absolute;
+  left: 0;
+  visibility: hidden;
 }
 
 .chip span:first-child {
@@ -291,8 +309,5 @@
   }
   .entries .actions span {
     flex-basis: 100%;
-  }
-  .chip {
-    max-width: 36%;
   }
 }
