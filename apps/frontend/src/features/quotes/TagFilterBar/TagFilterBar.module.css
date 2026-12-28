@@ -66,12 +66,18 @@
   border: solid currentColor;
   border-width: 0 var(--border-width) var(--border-width) 0;
   transform: rotate(45deg);
+  transition: transform var(--motion-duration-hover) var(--motion-ease-out);
 }
 
 .trigger[aria-expanded='true']::after {
-  transform: rotate(225deg);
+  transform: rotate(-45deg);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .trigger::after {
+    transition: none;
+  }
+}
 
 .group[data-saved='true'] {
   background: var(--color-accent);
