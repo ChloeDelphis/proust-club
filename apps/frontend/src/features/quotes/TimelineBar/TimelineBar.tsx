@@ -14,11 +14,8 @@ import type { TimelineBarProps, TimelinePreview } from './TimelineBar.types'
 import { Bookmarks, SearchMatches } from './TimelineMarkerLayers'
 import { PartStructure, VolumeDelimiters, VolumeZones } from './TimelineStructureLayers'
 import {
-  PREVIEW_HEIGHT,
-  PREVIEW_WIDTH,
   TITLE_TRACK_HEIGHT,
   VIEWBOX_HEIGHT,
-  percentToX,
 } from './timelineSvgLayout'
 import { useTimelineViewport } from './useTimelineViewport'
 import styles from './TimelineBar.module.css'
@@ -32,6 +29,7 @@ export default function TimelineBar({
   isConnected,
   activeTagIds,
   timelineText = '',
+  previewQuery,
   selectedVolumeId,
   selectedPartId,
   hoveredResultId,
@@ -202,18 +200,16 @@ export default function TimelineBar({
         ) : isConnected && (
           <Bookmarks hoveredResultId={hoveredResultId} groups={quoteGroups} onOpen={onOpenQuote} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} viewBoxScale={viewBoxScale} />
         )}
-
-        {hoveredPreview && (
-          <foreignObject
-            x={Math.min(Math.max(0, percentToX(hoveredPreview.offsetPercent, viewBoxWidth) - PREVIEW_WIDTH / 2), viewBoxWidth - PREVIEW_WIDTH)}
-            y={0}
-            width={PREVIEW_WIDTH}
-            height={PREVIEW_HEIGHT}
-          >
-            <QuoteHoverPreview text={hoveredPreview.text} />
-          </foreignObject>
-        )}
       </svg>
+      {hoveredPreview && (
+        <QuoteHoverPreview
+          key={hoveredPreview.text}
+          text={hoveredPreview.text}
+          delayed={hoveredPreview.delayed}
+          query={previewQuery}
+          hasBreadcrumb={Boolean(selectedVolume)}
+        />
+      )}
     </section>
   )
 }

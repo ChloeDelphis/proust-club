@@ -210,6 +210,7 @@ export default function SearchPage() {
         isConnected={isConnected}
         activeTagIds={tagIds}
         timelineText={timelineText}
+        previewQuery={query}
         selectedVolumeId={selectedVolumeId}
         selectedPartId={selectedPartId}
         corpusSearchActive={scope === 'corpus' && isQueryValid}

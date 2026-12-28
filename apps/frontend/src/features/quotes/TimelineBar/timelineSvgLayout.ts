@@ -4,8 +4,6 @@ export const VIEWBOX_WIDTH = 1000
 export const VIEWBOX_HEIGHT = 100
 export const TITLE_TRACK_HEIGHT = 64
 export const MARKER_TRACK_HEIGHT = VIEWBOX_HEIGHT - TITLE_TRACK_HEIGHT
-export const PREVIEW_WIDTH = 110
-export const PREVIEW_HEIGHT = 45
 export function percentToX(percent: number, viewBoxWidth: number): number {
   return percent * (viewBoxWidth / 100)
 }

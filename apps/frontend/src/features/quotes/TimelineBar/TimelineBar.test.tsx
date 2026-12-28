@@ -240,7 +240,10 @@ it('hovering a bookmark shows a preview, leaving hides it', async () => {
   const bookmark = await screen.findByRole('button', { name: 'Citation page 9' })
 
   await user.hover(bookmark)
-  expect(screen.getByRole('tooltip')).toHaveTextContent('Il y avait déjà bien des années')
+  expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+  await user.unhover(bookmark)
+  await user.hover(bookmark)
+  expect(await screen.findByRole('tooltip')).toHaveTextContent('Il y avait déjà bien des années')
 
   await user.unhover(bookmark)
   expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()

@@ -4,6 +4,7 @@ export interface TimelineBarProps {
   isConnected: boolean
   activeTagIds: string[]
   timelineText?: string
+  previewQuery?: string
   selectedVolumeId: number | null
   selectedPartId: number | null
   hoveredResultId?: number | string | null
@@ -16,4 +17,4 @@ export interface TimelineBarProps {
   onOpenQuote: (id: string) => void
 }
 
-export type TimelinePreview = { text: string; offsetPercent: number }
+export type TimelinePreview = { text: string; delayed?: boolean }

@@ -57,7 +57,7 @@ export function Bookmarks({
               : t('timelineBar.bookmarkAriaLabel', { page })}
             onOpen={() => onOpen(quote.id)}
             onHoverChange={onHoverChange}
-            preview={{ text: quote.selectedText, offsetPercent: group.offsetPercent }}
+            preview={{ text: quote.selectedText }}
           />
         )
       })}
@@ -84,7 +84,7 @@ export function SearchMatches({
     <>
       {groups.map((group, index) => {
         const marker = group.quotes[0]
-        const preview = { text: marker.previewText, offsetPercent: group.offsetPercent }
+        const preview = { text: marker.previewText }
         return (
           <Marker
             key={marker.paragraphId}
@@ -121,7 +121,7 @@ function Marker({ highlighted, target, scale, label, onOpen, onHoverChange, prev
         role={onOpen ? 'button' : 'img'} tabIndex={0} aria-label={label}
         onClick={onOpen}
         onKeyDown={onOpen && activateOnEnterOrSpace(onOpen)}
-        onMouseEnter={() => onHoverChange(preview)}
+        onMouseEnter={() => onHoverChange({ ...preview, delayed: true })}
         onMouseLeave={() => onHoverChange(null)}
         onFocus={() => onHoverChange(preview)}
         onBlur={() => onHoverChange(null)}
