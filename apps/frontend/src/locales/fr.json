@@ -398,7 +398,6 @@
     "deleteConfirm": "Supprimer le tag « {{name}} » ? Vos citations seront conservées.",
     "view": "Voir les citations",
     "returnToCorpus": "Revenir à l’œuvre",
-    "unfiltered": "Toutes les citations, même sans tag",
     "anyTag": "Résultats avec ou sans tag",
     "hint_one": "1 tag sélectionné",
     "hint_other": "Avec ces {{count}} tags à la fois",

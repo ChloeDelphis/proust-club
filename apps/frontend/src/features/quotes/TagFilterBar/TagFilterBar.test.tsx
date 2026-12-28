@@ -160,7 +160,7 @@ it('offers search even for two tags without filtering the quotes until a box is 
   const { user } = await openFilters()
   const search = await screen.findByRole('searchbox', { name: 'Rechercher un tag…' })
   await user.type(search, 'Bal')
-  expect(screen.getByText('Toutes les citations, même sans tag')).toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: 'Balbec' })).not.toBeChecked()
   expect(screen.queryByRole('checkbox', { name: 'Combray' })).not.toBeInTheDocument()
   await user.click(screen.getByRole('checkbox', { name: 'Balbec' }))
   await user.clear(search)

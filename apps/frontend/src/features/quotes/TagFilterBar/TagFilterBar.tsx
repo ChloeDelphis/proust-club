@@ -71,7 +71,7 @@ export default function TagFilterBar({ scope, hasOtherFilters, activeTagIds, onS
                 <span aria-live="polite">
                   {activeTagIds.length
                     ? t('tagFilterBar.hint', { count: activeTagIds.length })
-                    : t(hasOtherFilters ? 'tagFilterBar.anyTag' : 'tagFilterBar.unfiltered')}
+                    : hasOtherFilters && t('tagFilterBar.anyTag')}
                 </span>
                 {activeTagIds.length > 0 && (
                   <button type="button" onClick={() => onSelectTags([])}>{t('tagFilterBar.clear')}</button>
