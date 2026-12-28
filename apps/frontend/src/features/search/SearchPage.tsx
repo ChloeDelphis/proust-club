@@ -28,15 +28,12 @@ import { useVolumes } from '../quotes/useVolumes'
 
 // The text filter takes priority over "no tag selected" in the message: a query present means the
 // empty result is about the search, not about the (lack of a) tag filter.
-function savedScopeEmptyStateKey(tagId: string | null, query: string): string {
+function savedScopeEmptyStateKey(tagIds: string[], query: string): string {
   if (query) return 'searchPage.emptyStateNoTextMatch'
-  if (tagId === null) return 'searchPage.emptyStateNoQuotes'
+  if (!tagIds.length) return 'searchPage.emptyStateNoQuotes'
   return 'searchPage.emptyStateNoTagMatch'
 }
 
-// Searches either the corpus or the connected user's own saved citations — scope follows
-// whichever entry is active in TagFilterBar (a real tag, or the special "saved citations" one),
-// defaulting to corpus search. Not route-split: this is one page, matching the reference mockup.
 export default function SearchPage() {
   const { t } = useTranslation()
   const { draft, clearDraft } = useGuestQuoteSave()
@@ -49,7 +46,7 @@ export default function SearchPage() {
   const [query, setQuery] = useState(() => draft?.query ?? '')
   const isQueryValid = query.trim().length >= 2
   const [scope, setScope] = useState<'corpus' | 'saved'>('corpus')
-  const [tagId, setTagId] = useState<string | null>(null)
+  const [tagIds, setTagIds] = useState<string[]>([])
   const [pagination, setPagination] = useState(() => ({ selectionRevision, page: draft?.page ?? 0 }))
   const page = pagination.selectionRevision === selectionRevision ? pagination.page : 0
   const resultsAnchorRef = useRef<HTMLDivElement>(null)
@@ -58,7 +55,8 @@ export default function SearchPage() {
   // It must remain available if removing a tag makes the quote disappear from the frieze/list, or
   // if the frieze request fails after a quote was opened from the saved-citations list.
   const [selectedDetailQuote, setSelectedDetailQuote] = useState<{ userId: string; quote: QuoteDetailModalQuote } | null>(null)
-  const timelineQuery = useTimeline(tagId, isConnected && (scope === 'saved' || !isQueryValid))
+  const timelineText = scope === 'saved' ? query : ''
+  const timelineQuery = useTimeline(tagIds, timelineText, isConnected && (scope === 'saved' || !isQueryValid))
   const [detailHit, setDetailHit] = useState<SearchHit | null>(null)
 
   function setPage(nextPage: number) {
@@ -81,9 +79,9 @@ export default function SearchPage() {
     setPage(0)
   }
 
-  function selectScope(nextScope: 'corpus' | 'saved', nextTagId: string | null = null) {
+  function selectScope(nextScope: 'corpus' | 'saved', nextTagIds: string[] = []) {
     setScope(nextScope)
-    setTagId(nextTagId)
+    setTagIds(nextTagIds)
     setPage(0)
   }
 
@@ -130,7 +128,7 @@ export default function SearchPage() {
     : null
 
   const savedQuery = useSavedQuotesQuery({
-    tagId,
+    tagIds,
     query,
     volumeId: selectedVolumeId,
     partId: selectedPartId,
@@ -187,7 +185,7 @@ export default function SearchPage() {
   } else if (savedQuery.isError) {
     content = <ErrorMessage message={t('common.genericError')} />
   } else if (savedQuery.data.results.length === 0) {
-    content = <EmptyState message={t(savedScopeEmptyStateKey(tagId, query))} />
+    content = <EmptyState message={t(savedScopeEmptyStateKey(tagIds, query))} />
   } else {
     content = (
       <ResultList
@@ -207,7 +205,8 @@ export default function SearchPage() {
     <main className={styles.root}>
       <TimelineBar
         isConnected={isConnected}
-        activeTagId={tagId}
+        activeTagIds={tagIds}
+        timelineText={timelineText}
         selectedVolumeId={selectedVolumeId}
         selectedPartId={selectedPartId}
         corpusSearchActive={scope === 'corpus' && isQueryValid}
@@ -232,9 +231,9 @@ export default function SearchPage() {
         {isConnected && (
           <TagFilterBar
             scope={scope}
-            activeTagId={tagId}
-            onSelectSavedScope={() => selectScope('saved')}
-            onSelectTag={id => selectScope('saved', id)}
+            hasOtherFilters={Boolean(query.trim() || selectedVolumeId || selectedPartId)}
+            activeTagIds={tagIds}
+            onSelectTags={ids => selectScope('saved', ids)}
             onSelectCorpusScope={() => selectScope('corpus')}
           />
         )}

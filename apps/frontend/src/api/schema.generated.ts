@@ -1360,11 +1360,8 @@ export interface operations {
     list_1: {
         parameters: {
             query?: {
-                /**
-                 * @description Only return quotes tagged with this tag id. A tagId that doesn't exist or belongs to another user yields an empty list, not an error.
-                 * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
-                 */
-                tagId?: string;
+                /** @description Repeat tagId to require all listed tags. Unknown or inaccessible tags yield no results. */
+                tagId?: string[];
                 /**
                  * @description Case-insensitive substring match against the quote's own saved text (not its comment). Blank/omitted means no text filter.
                  * @example madeleine
@@ -2248,11 +2245,8 @@ export interface operations {
     timeline: {
         parameters: {
             query?: {
-                /**
-                 * @description Only return quotes tagged with this tag id. A tagId that doesn't exist or belongs to another user yields an empty quotes list, not an error.
-                 * @example 3fa85f64-5717-4562-b3fc-2c963f66afa6
-                 */
-                tagId?: string;
+                /** @description Repeat tagId to require all listed tags. Unknown or inaccessible tags yield no results. */
+                tagId?: string[];
                 /**
                  * @description Case-insensitive substring match against the quote's own saved text. Blank/omitted means no text filter.
                  * @example madeleine

@@ -11,7 +11,7 @@ flowchart LR
     C --> D["Open a citation or filter by location"]
 ~~~
 
-The timeline loads all of the signed-in reader's quotes so every bookmark can be placed. Volume page bounds are computed at corpus import and stored for reuse.
+In saved citations, the timeline applies the same text and tag filters as the list. It loads matches across all pages so pagination never hides a bookmark. When filters change, the frieze stays in place and retains the previous bookmarks until the new ones arrive. Volume page bounds are computed at corpus import and stored for reuse.
 
 Opening a bookmark shows the [saved citation](quote-save-tags.md). The [location filters](search-frontend.md#location-filters) determine which bookmarks are visible.
 

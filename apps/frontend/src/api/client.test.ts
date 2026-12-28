@@ -1,4 +1,4 @@
-import { apiFetch, ApiError } from './client'
+import { apiFetch, ApiError, buildQuery } from './client'
 
 function setCookie(value: string) {
   document.cookie = `XSRF-TOKEN=${value}; path=/`
@@ -86,4 +86,9 @@ describe('apiFetch', () => {
 
     await expect(apiFetch('/api/whatever')).resolves.toBeUndefined()
   })
+})
+
+it('repeats tagId for each selected tag and omits empty filters', () => {
+  expect(buildQuery({ tagId: ['first', 'second'], q: 'a & b' })).toBe('tagId=first&tagId=second&q=a+%26+b')
+  expect(buildQuery({ tagId: [], page: 0 })).toBe('page=0')
 })

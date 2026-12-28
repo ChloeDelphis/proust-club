@@ -3,7 +3,7 @@ import { listQuotes } from '../../api/quote'
 import { SEARCH_PAGE_SIZE } from './searchConstants'
 
 type SavedQuotesQueryParams = {
-  tagId: string | null
+  tagIds: string[]
   query: string
   volumeId: number | null
   partId: number | null
@@ -11,12 +11,12 @@ type SavedQuotesQueryParams = {
   enabled: boolean
 }
 
-export function useSavedQuotesQuery({ tagId, query, volumeId, partId, page, enabled }: SavedQuotesQueryParams) {
+export function useSavedQuotesQuery({ tagIds, query, volumeId, partId, page, enabled }: SavedQuotesQueryParams) {
   return useQuery({
-    queryKey: ['quotes', tagId, query, volumeId, partId, page],
+    queryKey: ['quotes', tagIds, query, volumeId, partId, page],
     queryFn: async ({ signal }) => {
       const params = {
-        tagId: tagId ?? undefined,
+        tagId: tagIds.length ? tagIds : undefined,
         q: query || undefined,
         volumeId: volumeId ?? undefined,
         partId: partId ?? undefined,

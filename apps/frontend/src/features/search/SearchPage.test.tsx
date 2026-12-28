@@ -157,7 +157,7 @@ describe('SearchPage', () => {
     render(<SearchPage />, { wrapper })
     await user.click(await screen.findByRole('button', { name: 'Filtrer les résultats sur Du côté de chez Swann et zoomer sur ce tome' }))
     await user.click(screen.getByRole('button', { name: 'Filtrer les résultats sur Un amour de Swann et zoomer sur cette partie' }))
-    await user.type(screen.getByRole('searchbox'), 'madeleine')
+    await user.type(screen.getByRole('searchbox', { name: 'Rechercher un passage' }), 'madeleine')
     await user.click(screen.getByRole('button', { name: 'Chercher' }))
 
     await screen.findByRole('article')
@@ -446,13 +446,13 @@ describe('connected', () => {
     const timelineQuote: quoteApi.TimelineQuote = { ...savedQuote, pageNumber: 9, volumeId: 1 }
     let tagRemoved = false
     vi.mocked(quoteApi.listQuotes).mockImplementation((params = {}) => Promise.resolve({
-      results: params.tagId === COMBRAY_TAG_ID && tagRemoved ? [] : [savedQuote],
-      total: tagRemoved && params.tagId === COMBRAY_TAG_ID ? 0 : 1,
+      results: params.tagId?.includes(COMBRAY_TAG_ID) && tagRemoved ? [] : [savedQuote],
+      total: tagRemoved && params.tagId?.includes(COMBRAY_TAG_ID) ? 0 : 1,
       page: 0,
       size: 10,
     }))
     vi.mocked(quoteApi.getQuoteTimeline).mockImplementation(({ tagId } = {}) => Promise.resolve(
-      tagId === COMBRAY_TAG_ID && tagRemoved
+      tagId?.includes(COMBRAY_TAG_ID) && tagRemoved
         ? { volumes: [], quotes: [] }
         : { volumes: [{ id: 1, title: 'Combray', position: 1, minPage: 1, maxPage: 20 }], quotes: [timelineQuote] },
     ))
@@ -464,7 +464,9 @@ describe('connected', () => {
 
     render(<SearchPage />, { wrapper })
     const tagFilters = await screen.findByRole('navigation', { name: 'Filtrer par tag' })
-    await user.click(await within(tagFilters).findByRole('button', { name: 'Combray' }))
+    await user.click(within(tagFilters).getByRole('button', { name: 'Filtrer par tag' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Combray' }))
+    await user.keyboard('{Escape}')
     await user.click(await screen.findByRole('button', { name: 'citation 4' }))
     const comment = screen.getByRole('textbox', { name: 'Commentaire personnel' })
     await user.type(comment, 'Brouillon à préserver')
@@ -472,7 +474,7 @@ describe('connected', () => {
 
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Retirer Combray' })).not.toBeInTheDocument())
     await waitFor(() => {
-      const activeTagFetches = vi.mocked(quoteApi.listQuotes).mock.calls.filter(([params]) => params?.tagId === COMBRAY_TAG_ID)
+      const activeTagFetches = vi.mocked(quoteApi.listQuotes).mock.calls.filter(([params]) => params?.tagId?.includes(COMBRAY_TAG_ID))
       expect(activeTagFetches.length).toBeGreaterThanOrEqual(2)
     })
     expect(screen.getByRole('dialog', { name: 'Citation' })).toBeInTheDocument()
@@ -495,7 +497,7 @@ describe('connected', () => {
 
     render(<SearchPage />, { wrapper })
     await user.click(await screen.findByRole('button', { name: 'Mes citations enregistrées' }))
-    await user.type(screen.getByRole('searchbox'), 'madeleine')
+    await user.type(screen.getByRole('searchbox', { name: 'Rechercher un passage' }), 'madeleine')
     await user.click(screen.getByRole('button', { name: 'Chercher' }))
 
     await waitFor(() =>
@@ -509,22 +511,44 @@ describe('connected', () => {
 
     render(<SearchPage />, { wrapper })
     await user.click(await screen.findByRole('button', { name: 'Mes citations enregistrées' }))
-    await user.type(screen.getByRole('searchbox'), 'guermantes')
+    await user.type(screen.getByRole('searchbox', { name: 'Rechercher un passage' }), 'guermantes')
     await user.click(screen.getByRole('button', { name: 'Chercher' }))
 
     expect(await screen.findByText('Aucune citation ne correspond à cette recherche.')).toBeInTheDocument()
-    expect(screen.queryByText('Aucune citation avec ce tag.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Aucune citation ne correspond à cette sélection de tags.')).not.toBeInTheDocument()
   })
 
-  it('clicking an already-active tag returns to corpus search', async () => {
+  it('applies the same tags and text to saved citations and bookmarks', async () => {
+    const tags = [
+      { id: COMBRAY_TAG_ID, name: 'Combray', colorIndex: 0 },
+      { id: '00000000-0000-4000-8000-000000000222', name: 'Balbec', colorIndex: 1 },
+    ]
+    vi.mocked(tagApi.listTags).mockResolvedValue(tags)
+    vi.mocked(quoteApi.listQuotes).mockResolvedValue({ results: [], total: 0, page: 0, size: 10 })
+    const user = userEvent.setup()
+    render(<SearchPage />, { wrapper })
+    await user.click(await screen.findByRole('button', { name: 'Filtrer par tag' }))
+    for (const tag of tags) await user.click(await screen.findByRole('checkbox', { name: tag.name }))
+    await user.keyboard('{Escape}')
+    await user.type(screen.getByRole('searchbox'), 'pluie{Enter}')
+    const filters = { tagId: tags.map(tag => tag.id), q: 'pluie' }
+    await waitFor(() => {
+      expect(quoteApi.listQuotes).toHaveBeenLastCalledWith(expect.objectContaining({ ...filters, page: 0 }), expect.anything())
+      expect(quoteApi.getQuoteTimeline).toHaveBeenLastCalledWith(filters, expect.anything())
+    })
+  })
+
+  it('returns to corpus search using the scope button', async () => {
     vi.mocked(quoteApi.listQuotes).mockResolvedValue({ results: [], total: 0, page: 0, size: 10 })
     const user = userEvent.setup()
 
     render(<SearchPage />, { wrapper })
-    await user.click(await screen.findByRole('button', { name: 'Combray' }))
-    await screen.findByText('Aucune citation avec ce tag.')
+    await user.click(await screen.findByRole('button', { name: 'Filtrer par tag' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Combray' }))
+    await user.click(screen.getByRole('button', { name: 'Voir les citations' }))
+    await screen.findByText('Aucune citation ne correspond à cette sélection de tags.')
 
-    await user.click(screen.getByRole('button', { name: 'Combray' }))
+    await user.click(screen.getByRole('button', { name: 'Mes citations' }))
 
     expect(await screen.findByText("Explorez l'oeuvre au fil des mots")).toBeInTheDocument()
   })

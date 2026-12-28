@@ -18,6 +18,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -68,8 +69,8 @@ public class QuoteController {
     @ApiResponse(responseCode = "400", description = "Invalid request parameters", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     @GetMapping(value = "/api/quotes", produces = MediaType.APPLICATION_JSON_VALUE)
     public QuoteSelectionListResponse list(
-        @Parameter(description = "Only return quotes tagged with this tag id. A tagId that doesn't exist or belongs to another user yields an empty list, not an error.", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
-        @RequestParam(required = false) UUID tagId,
+        @Parameter(description = "Repeat tagId to require all listed tags. Unknown or inaccessible tags yield no results.")
+        @RequestParam(name = "tagId", required = false) Set<UUID> tagIds,
 
         @Parameter(description = "Case-insensitive substring match against the quote's own saved text (not its comment). Blank/omitted means no text filter.", example = "madeleine")
         @RequestParam(required = false) @Size(max = 500, message = "q must be at most {max} characters") String q,
@@ -88,7 +89,7 @@ public class QuoteController {
 
         Authentication authentication
     ) {
-        return service.list(currentUser.resolveUuid(authentication), tagId, q, volumeId, partId, page, size);
+        return service.list(currentUser.resolveUuid(authentication), tagIds, q, volumeId, partId, page, size);
     }
 
     @Operation(summary = "Get my personal timeline", description = "Returns every one of the authenticated user's saved quotes, positioned on the work's structure (volume, page) — unpaginated, unlike list(). Filterable by tagId and q, same semantics as list().")
@@ -96,15 +97,15 @@ public class QuoteController {
     @ApiResponse(responseCode = "400", description = "Invalid request parameters", content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     @GetMapping(value = "/api/quotes/timeline", produces = MediaType.APPLICATION_JSON_VALUE)
     public TimelineResponse timeline(
-        @Parameter(description = "Only return quotes tagged with this tag id. A tagId that doesn't exist or belongs to another user yields an empty quotes list, not an error.", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
-        @RequestParam(required = false) UUID tagId,
+        @Parameter(description = "Repeat tagId to require all listed tags. Unknown or inaccessible tags yield no results.")
+        @RequestParam(name = "tagId", required = false) Set<UUID> tagIds,
 
         @Parameter(description = "Case-insensitive substring match against the quote's own saved text. Blank/omitted means no text filter.", example = "madeleine")
         @RequestParam(required = false) @Size(max = 500, message = "q must be at most {max} characters") String q,
 
         Authentication authentication
     ) {
-        return service.getTimeline(currentUser.resolveUuid(authentication), tagId, q);
+        return service.getTimeline(currentUser.resolveUuid(authentication), tagIds, q);
     }
 
     @Operation(summary = "Delete a quote selection", description = "Deletes a quote and all its tag associations. 404 if it doesn't exist or doesn't belong to the authenticated user.")

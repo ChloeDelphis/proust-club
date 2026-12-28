@@ -1,166 +1,123 @@
-import { useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useRef, useState, useSyncExternalStore } from 'react'
+import { Dialog } from '@base-ui/react/dialog'
+import dialog from '../../../components/Dialog/Dialog.module.css'
 import { useTranslation } from 'react-i18next'
-import { deleteTag, MAX_TAG_NAME_LENGTH, renameTag } from '../../../api/tag'
-import { ApiError } from '../../../api/client'
 import { useTags } from '../../../hooks/useTags'
-import { useToast } from '../../../components/Toast/useToast'
-import FilterButton from '../../../components/FilterButton/FilterButton'
-import ErrorMessage from '../../../components/ErrorMessage/ErrorMessage'
 import Spinner from '../../../components/Spinner/Spinner'
+import ErrorMessage from '../../../components/ErrorMessage/ErrorMessage'
+import TagManager from './TagManager'
+import { TagSearch } from './TagSearch'
+import { filteredTags } from './filteredTags'
 import type { TagFilterBarProps } from './TagFilterBar.types'
 import styles from './TagFilterBar.module.css'
 
-export default function TagFilterBar({ scope, activeTagId, onSelectSavedScope, onSelectTag, onSelectCorpusScope }: TagFilterBarProps) {
+const narrow = window.matchMedia?.('(width < 40rem)')
+
+function subscribeToWidth(notify: () => void) {
+  narrow?.addEventListener('change', notify)
+  return () => narrow?.removeEventListener('change', notify)
+}
+
+export default function TagFilterBar({ scope, hasOtherFilters, activeTagIds, onSelectTags, onSelectCorpusScope }: TagFilterBarProps) {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
-  const showToast = useToast()
-  const { data: tags, isPending: tagsPending, isError: tagsError } = useTags()
+  const { data: tags = [], isPending, isError } = useTags()
+  const [open, setOpen] = useState(false)
+  const [managing, setManaging] = useState(false)
+  const [search, setSearch] = useState('')
+  const saved = scope === 'saved'
+  const savedLabel = activeTagIds.length || hasOtherFilters ? 'tagFilterBar.myQuotes' : 'tagFilterBar.allQuotes'
+  const trigger = useRef<HTMLButtonElement>(null)
+  const isNarrow = useSyncExternalStore(subscribeToWidth, () => narrow?.matches)
+  const limit = isNarrow ? 1 : 2
+  const extra = activeTagIds.length - limit
+  const visible = open ? filteredTags(tags, search) : []
 
-  const [editingTagId, setEditingTagId] = useState<string | null>(null)
-  const [editingValue, setEditingValue] = useState('')
-  // Enter/Escape both resolve the edit before the input's blur handler also fires —
-  // this flag lets that following blur be ignored instead of double-committing.
-  const suppressNextBlurRef = useRef(false)
-
-  const renameMutation = useMutation({
-    mutationFn: ({ id, name }: { id: string; name: string }) => renameTag(id, { name }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tags'] })
-      queryClient.invalidateQueries({ queryKey: ['quotes'] })
-      setEditingTagId(null)
-    },
-    onError: error => {
-      showToast(
-        error instanceof ApiError && error.status === 409
-          ? t('tagFilterBar.duplicateNameError')
-          : t('tagFilterBar.renameErrorToast'),
-        { variant: 'error' },
-      )
-    },
-  })
-
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => deleteTag(id),
-    onSuccess: (_result, id) => {
-      const wasActiveFilter = activeTagId === id
-      queryClient.invalidateQueries({ queryKey: ['tags'] })
-      // If this tag was the active filter, onSelectSavedScope() below already triggers a fresh
-      // fetch under the new query key — refetching the about-to-be-abandoned key too would
-      // just be a wasted request. Other cached quote pages are still marked stale either way.
-      queryClient.invalidateQueries({ queryKey: ['quotes'], refetchType: wasActiveFilter ? 'none' : 'active' })
-      // Falls back to "saved, no tag" rather than all the way to corpus scope — deleting the
-      // active filter shouldn't also kick the user out of the citations view they were in.
-      if (wasActiveFilter) onSelectSavedScope()
-    },
-    onError: () => {
-      showToast(t('tagFilterBar.deleteErrorToast'), { variant: 'error' })
-    },
-  })
-
-  function startEditing(id: string, currentName: string) {
-    suppressNextBlurRef.current = false
-    setEditingTagId(id)
-    setEditingValue(currentName)
+  function toggle(id: string) {
+    onSelectTags(activeTagIds.includes(id) ? activeTagIds.filter(value => value !== id) : [...activeTagIds, id])
   }
 
-  function commitEditing(id: string) {
-    const name = editingValue.trim()
-    if (!name) {
-      setEditingTagId(null)
-      return
-    }
-    renameMutation.mutate({ id, name })
+  function changeOpen(next: boolean) {
+    if (next && !saved) onSelectTags([])
+    setSearch('')
+    setOpen(next)
   }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>, id: string) {
-    if (event.key === 'Enter') {
-      suppressNextBlurRef.current = true
-      commitEditing(id)
-    } else if (event.key === 'Escape') {
-      suppressNextBlurRef.current = true
-      setEditingTagId(null)
-    }
-  }
-
-  function handleBlur(id: string) {
-    if (suppressNextBlurRef.current) {
-      suppressNextBlurRef.current = false
-      return
-    }
-    commitEditing(id)
-  }
-
-  function handleDelete(id: string) {
-    if (!window.confirm(t('tagFilterBar.deleteConfirm'))) return
-    deleteMutation.mutate(id)
-  }
-
-  // Shared by the "saved citations" entry (tagId null) and real tag entries — clicking the
-  // already-active one toggles back to corpus scope, otherwise selects it.
-  function handleEntryClick(tagId: string | null) {
-    if (scope === 'saved' && activeTagId === tagId) {
-      onSelectCorpusScope()
-    } else if (tagId === null) {
-      onSelectSavedScope()
-    } else {
-      onSelectTag(tagId)
-    }
-  }
-
-  const tagList = tags ?? []
 
   return (
     <nav className={styles.root} aria-label={t('tagFilterBar.ariaLabel')}>
-      {tagsPending && <Spinner />}
-      {tagsError && <ErrorMessage message={t('common.genericError')} />}
-      <FilterButton active={scope === 'saved' && activeTagId === null} onClick={() => handleEntryClick(null)}>
-        {t('tagFilterBar.savedScopeFilter')}
-      </FilterButton>
-      {tagList.length > 0 && (
-        <ul className={styles.list}>
-          {tagList.map(tag => (
-            <li key={tag.id} className={styles.item}>
-              {editingTagId === tag.id ? (
-                <input
-                  type="text"
-                  className={styles.editInput}
-                  value={editingValue}
-                  autoFocus
-                  aria-label={t('tagFilterBar.renameTag', { name: tag.name })}
-                  maxLength={MAX_TAG_NAME_LENGTH}
-                  onChange={event => setEditingValue(event.target.value)}
-                  onBlur={() => handleBlur(tag.id)}
-                  onKeyDown={event => handleKeyDown(event, tag.id)}
-                />
-              ) : (
-                <>
-                  <FilterButton active={scope === 'saved' && activeTagId === tag.id} onClick={() => handleEntryClick(tag.id)}>
-                    {tag.name}
-                  </FilterButton>
-                  <button
-                    type="button"
-                    className={styles.iconButton}
-                    onClick={() => startEditing(tag.id, tag.name)}
-                    aria-label={t('tagFilterBar.renameTag', { name: tag.name })}
-                  >
-                    ✎
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.iconButton}
-                    onClick={() => handleDelete(tag.id)}
-                    disabled={deleteMutation.isPending}
-                    aria-label={t('tagFilterBar.deleteTag', { name: tag.name })}
-                  >
-                    ×
-                  </button>
-                </>
+      <Dialog.Root open={open} onOpenChange={changeOpen}>
+        <div className={styles.group} data-saved={saved}>
+          <button type="button" className={styles.scope} aria-pressed={saved}
+            title={saved ? t('tagFilterBar.returnToCorpus') : undefined}
+            onClick={() => {
+              changeOpen(false)
+              if (saved) onSelectCorpusScope()
+              else onSelectTags([])
+            }}>
+            {t(saved ? savedLabel : 'tagFilterBar.savedScopeFilter')}
+          </button>
+          <Dialog.Trigger ref={trigger} className={styles.trigger} aria-label={t('tagFilterBar.ariaLabel')}
+            title={t('tagFilterBar.ariaLabel')} />
+        </div>
+        <Dialog.Portal>
+          <Dialog.Backdrop className={dialog.backdrop} />
+          <Dialog.Popup className={[dialog.popup, styles.panel].join(' ')} finalFocus={managing ? false : trigger}>
+            <Dialog.Title className={dialog.title}>{t('tagFilterBar.ariaLabel')}</Dialog.Title>
+            <Dialog.Close className={dialog.closeButton} aria-label={t('tagFilterBar.close')}>×</Dialog.Close>
+            {isPending && <Spinner />}
+            {isError && <ErrorMessage message={t('common.genericError')} />}
+            <TagSearch value={search} onChange={setSearch} />
+            {tags.length > 0 && (
+              <div className={styles.filterHeading}>
+                <span aria-live="polite">
+                  {activeTagIds.length
+                    ? t('tagFilterBar.hint', { count: activeTagIds.length })
+                    : t(hasOtherFilters ? 'tagFilterBar.anyTag' : 'tagFilterBar.unfiltered')}
+                </span>
+                {activeTagIds.length > 0 && (
+                  <button type="button" onClick={() => onSelectTags([])}>{t('tagFilterBar.clear')}</button>
+                )}
+              </div>
+            )}
+            {!isPending && !isError && !visible.length && (
+              <p role="status">{t(tags.length ? 'tagFilterBar.noMatch' : 'tagFilterBar.noTags')}</p>
+            )}
+            <div className={styles.options}>
+              {visible.map(tag => (
+                <label key={tag.id}>
+                  <input type="checkbox" checked={activeTagIds.includes(tag.id)} onChange={() => toggle(tag.id)} />
+                  {tag.name}
+                </label>
+              ))}
+            </div>
+            <div className={styles.actions}>
+              {tags.length > 0 && (
+                <button type="button" onClick={() => { changeOpen(false); setManaging(true) }}>
+                  {t('tagFilterBar.manage')}
+                </button>
               )}
-            </li>
-          ))}
-        </ul>
+              <Dialog.Close className={styles.view}>{t('tagFilterBar.view')}</Dialog.Close>
+            </div>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+      {activeTagIds.slice(0, limit).map(id => {
+        const tag = tags.find(item => item.id === id)
+        return tag && (
+          <button type="button" key={id} title={tag.name} className={styles.chip} onClick={() => toggle(id)}
+            aria-label={t('tagFilterBar.remove', { name: tag.name })}>
+            <span>{tag.name}</span><span aria-hidden="true">×</span>
+          </button>
+        )
+      })}
+      {extra > 0 && (
+        <button type="button" className={styles.more} onClick={() => changeOpen(true)}
+          aria-label={t('tagFilterBar.more', { count: extra })}>
+          {t('tagFilterBar.moreCount', { count: extra })}
+        </button>
+      )}
+      {managing && (
+        <TagManager tags={tags} trigger={trigger} onClose={() => setManaging(false)}
+          onDeleted={id => { if (activeTagIds.includes(id)) toggle(id) }} />
       )}
     </nav>
   )

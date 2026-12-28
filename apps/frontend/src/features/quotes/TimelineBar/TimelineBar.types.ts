@@ -2,7 +2,8 @@ import type { SearchOverviewResponse } from '../../../api/search'
 
 export interface TimelineBarProps {
   isConnected: boolean
-  activeTagId: string | null
+  activeTagIds: string[]
+  timelineText?: string
   selectedVolumeId: number | null
   selectedPartId: number | null
   corpusSearchActive?: boolean

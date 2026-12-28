@@ -5,6 +5,7 @@ import org.jooq.Condition;
 import com.proustclub.jooq.library.tables.QuoteSelections;
 import org.jooq.impl.DSL;
 
+import java.util.Set;
 import java.util.UUID;
 
 import static com.proustclub.jooq.corpus.Tables.PARAGRAPHS;
@@ -15,14 +16,16 @@ public final class QuoteQueryConditions {
     private QuoteQueryConditions() {}
 
     // Shared by paginated quote queries and the unpaginated timeline query.
-    public static Condition forUser(QuoteSelections quoteSelections, UUID userId, UUID tagId, String q, Integer volumeId, Integer partId) {
+    public static Condition forUser(QuoteSelections quoteSelections, UUID userId, Set<UUID> tagIds, String q, Integer volumeId, Integer partId) {
         Condition condition = quoteSelections.USER_ID.eq(userId);
 
-        if (tagId != null) {
+        if (tagIds != null && !tagIds.isEmpty()) {
             condition = condition.and(quoteSelections.ID.in(
                     DSL.select(QUOTE_SELECTION_TAGS.QUOTE_SELECTION_ID)
                             .from(QUOTE_SELECTION_TAGS)
-                            .where(QUOTE_SELECTION_TAGS.TAG_ID.eq(tagId))
+                            .where(QUOTE_SELECTION_TAGS.TAG_ID.in(tagIds))
+                            .groupBy(QUOTE_SELECTION_TAGS.QUOTE_SELECTION_ID)
+                            .having(DSL.countDistinct(QUOTE_SELECTION_TAGS.TAG_ID).eq(tagIds.size()))
             ));
         }
 

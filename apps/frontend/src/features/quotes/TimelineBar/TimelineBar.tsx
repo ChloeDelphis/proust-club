@@ -30,7 +30,8 @@ const EMPTY_COUNTS = new Map<number, number>()
 
 export default function TimelineBar({
   isConnected,
-  activeTagId,
+  activeTagIds,
+  timelineText = '',
   selectedVolumeId,
   selectedPartId,
   corpusSearchActive = false,
@@ -43,10 +44,10 @@ export default function TimelineBar({
   const [hoveredPreview, setHoveredPreview] = useState<TimelinePreview | null>(null)
 
   const volumesQuery = useVolumes()
-  const timelineQuery = useTimeline(activeTagId, isConnected && !corpusSearchActive)
+  const timelineQuery = useTimeline(activeTagIds, timelineText, isConnected && !corpusSearchActive)
   const volumes = volumesQuery.data ?? EMPTY_VOLUMES
   const quotes = isConnected && !corpusSearchActive ? timelineQuery.data?.quotes ?? EMPTY_QUOTES : EMPTY_QUOTES
-  const isPending = volumesQuery.isPending || (isConnected && !corpusSearchActive && timelineQuery.isPending)
+  const isPending = volumesQuery.isPending
   const isError = volumesQuery.isError || (isConnected && !corpusSearchActive && timelineQuery.isError)
 
   // Hooks below must run unconditionally (before the isPending/isError/empty early returns).
