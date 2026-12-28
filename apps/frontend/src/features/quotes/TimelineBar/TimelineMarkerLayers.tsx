@@ -6,11 +6,10 @@ import styles from './TimelineBar.module.css'
 import { activateOnEnterOrSpace } from './timelineLayerUtils'
 import type { TimelinePreview } from './TimelineBar.types'
 import {
-  BOOKMARK_HEIGHT_EXTENDED,
-  BOOKMARK_HEIGHT_NORMAL,
-  BOOKMARK_WIDTH,
+  MARKER_TRACK_HEIGHT,
+  TITLE_TRACK_HEIGHT,
   VIEWBOX_HEIGHT,
-  percentToX,
+  markerTarget,
 } from './timelineSvgLayout'
 
 type TranslateFn = ReturnType<typeof useTranslation>['t']
@@ -21,12 +20,14 @@ export function Bookmarks({
   onHoverChange,
   t,
   viewBoxWidth,
+  viewBoxScale,
 }: {
   groups: TimelineGroup<TimelineQuote>[]
   onOpen: (id: string) => void
   onHoverChange: (preview: TimelinePreview | null) => void
   t: TranslateFn
   viewBoxWidth: number
+  viewBoxScale: number
 }) {
   const pageCounts = new Map<number, number>()
   for (const group of groups) {
@@ -37,33 +38,23 @@ export function Bookmarks({
 
   return (
     <>
-      {groups.map(group => {
+      {groups.map((group, index) => {
         const quote = group.quotes[0]
         const page = quote.pageNumber
         const pageIndex = (pageIndexes.get(page) ?? 0) + 1
         pageIndexes.set(page, pageIndex)
         const pageCount = pageCounts.get(page) ?? 1
-        const x = percentToX(group.offsetPercent, viewBoxWidth)
-        const height = group.isExtended ? BOOKMARK_HEIGHT_EXTENDED : BOOKMARK_HEIGHT_NORMAL
         return (
-          <rect
+          <Marker
             key={quote.id}
-            x={x - BOOKMARK_WIDTH / 2}
-            y={VIEWBOX_HEIGHT - height}
-            width={BOOKMARK_WIDTH}
-            height={height}
-            className={styles.bookmark}
-            role="button"
-            tabIndex={0}
-            aria-label={pageCount > 1
+            target={markerTarget(groups, index, viewBoxWidth, viewBoxScale)}
+            scale={viewBoxScale}
+            label={pageCount > 1
               ? t('timelineBar.bookmarkDuplicatePageAriaLabel', { page, index: pageIndex, total: pageCount })
               : t('timelineBar.bookmarkAriaLabel', { page })}
-            onClick={() => onOpen(quote.id)}
-            onKeyDown={activateOnEnterOrSpace(() => onOpen(quote.id))}
-            onMouseEnter={() => onHoverChange({ text: quote.selectedText, offsetPercent: group.offsetPercent })}
-            onMouseLeave={() => onHoverChange(null)}
-            onFocus={() => onHoverChange({ text: quote.selectedText, offsetPercent: group.offsetPercent })}
-            onBlur={() => onHoverChange(null)}
+            onOpen={() => onOpen(quote.id)}
+            onHoverChange={onHoverChange}
+            preview={{ text: quote.selectedText, offsetPercent: group.offsetPercent }}
           />
         )
       })}
@@ -76,37 +67,59 @@ export function SearchMatches({
   onHoverChange,
   t,
   viewBoxWidth,
+  viewBoxScale,
 }: {
   groups: TimelineGroup<SearchOverviewMarker>[]
   onHoverChange: (preview: TimelinePreview | null) => void
   t: TranslateFn
   viewBoxWidth: number
+  viewBoxScale: number
 }) {
   return (
     <>
-      {groups.map(group => {
+      {groups.map((group, index) => {
         const marker = group.quotes[0]
-        const x = percentToX(group.offsetPercent, viewBoxWidth)
-        const height = group.isExtended ? BOOKMARK_HEIGHT_EXTENDED : BOOKMARK_HEIGHT_NORMAL
         const preview = { text: marker.previewText, offsetPercent: group.offsetPercent }
         return (
-          <rect
+          <Marker
             key={marker.paragraphId}
-            x={x - BOOKMARK_WIDTH / 2}
-            y={VIEWBOX_HEIGHT - height}
-            width={BOOKMARK_WIDTH}
-            height={height}
-            className={styles.searchMatch}
-            role="img"
-            tabIndex={0}
-            aria-label={t('timelineBar.searchMatchAriaLabel', { page: marker.pageNumber, preview: marker.previewText })}
-            onMouseEnter={() => onHoverChange(preview)}
-            onMouseLeave={() => onHoverChange(null)}
-            onFocus={() => onHoverChange(preview)}
-            onBlur={() => onHoverChange(null)}
+            target={markerTarget(groups, index, viewBoxWidth, viewBoxScale)}
+            scale={viewBoxScale}
+            label={t('timelineBar.searchMatchAriaLabel', { page: marker.pageNumber, preview: marker.previewText })}
+            onHoverChange={onHoverChange}
+            preview={preview}
           />
         )
       })}
+    </>
+  )
+}
+
+function Marker({  target, scale, label, onOpen, onHoverChange, preview }: {
+  target: ReturnType<typeof markerTarget>
+  scale: number
+  label: string
+  onOpen?: () => void
+  onHoverChange: (preview: TimelinePreview | null) => void
+  preview: TimelinePreview
+}) {
+  const height = MARKER_TRACK_HEIGHT * 0.6
+  const width = 1 / scale
+  return (
+    <>
+      <rect
+        className={onOpen ? styles.bookmark : styles.searchMatch}
+        x={target.left} width={target.width} y={TITLE_TRACK_HEIGHT} height={MARKER_TRACK_HEIGHT}
+        role={onOpen ? 'button' : 'img'} tabIndex={0} aria-label={label}
+        onClick={onOpen}
+        onKeyDown={onOpen && activateOnEnterOrSpace(onOpen)}
+        onMouseEnter={() => onHoverChange(preview)}
+        onMouseLeave={() => onHoverChange(null)}
+        onFocus={() => onHoverChange(preview)}
+        onBlur={() => onHoverChange(null)}
+      />
+      <rect className={styles.marker} aria-hidden="true"
+        x={target.x - width / 2} width={width} y={VIEWBOX_HEIGHT - height} height={height} />
     </>
   )
 }

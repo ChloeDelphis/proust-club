@@ -1,3 +1,4 @@
+import { markerTarget } from './timelineSvgLayout'
 import { describe, expect, it } from 'vitest'
 import { positionTimelineQuotes } from './positionTimelineQuotes'
 import type { TimelineQuote } from '../../../api/quote'
@@ -41,21 +42,20 @@ describe('positionTimelineQuotes', () => {
     expect(groups.map(group => group.offsetPercent)).toEqual([0, 1.6, 3.2])
   })
 
-  it('marks close quotes as extended, alternating so consecutive close bars differ', () => {
-    const groups = positionTimelineQuotes(
-      [quote(1, 100), quote(2, 101), quote(3, 102)],
-      { minPage: 1, maxPage: 486 },
-      5,
-    )
-    expect(groups[0].isExtended).toBe(false)
-    expect(groups[1].isExtended).toBe(true)
-    expect(groups[2].isExtended).toBe(false)
+  it('keeps duplicate pages in order beside another dense page', () => {
+    const groups = positionTimelineQuotes([quote(1, 1), quote(2, 1), quote(3, 2), quote(4, 2)], { minPage: 1, maxPage: 486 })
+    const positions = groups.map(group => group.offsetPercent)
+    expect(positions.every((x, i) => !i || x > positions[i - 1])).toBe(true)
   })
 
-  it('does not mark far-apart quotes as extended', () => {
-    const groups = positionTimelineQuotes([quote(1, 10), quote(2, 400)], { minPage: 1, maxPage: 486 })
-    expect(groups[0].isExtended).toBe(false)
-    expect(groups[1].isExtended).toBe(false)
+  it('splits nearby targets at their midpoint and caps isolated targets at 20 CSS pixels', () => {
+    const groups = [0, 40, 41, 90, 100].map(offsetPercent => ({ offsetPercent }))
+    const targets = groups.map((_, i) => markerTarget(groups, i, 500, 2))
+    expect(targets[0]).toEqual({ x: 0, left: 0, width: 5 })
+    expect(targets[1]).toEqual({ x: 200, left: 195, width: 7.5 })
+    expect(targets[2]).toEqual({ x: 205, left: 202.5, width: 7.5 })
+    expect(targets[3].width).toBe(10)
+    expect(targets[4]).toEqual({ x: 500, left: 495, width: 5 })
   })
 
   it('returns an empty list for no quotes', () => {

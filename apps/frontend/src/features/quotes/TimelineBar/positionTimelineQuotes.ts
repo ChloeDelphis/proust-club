@@ -12,10 +12,8 @@ export type PageRange = { minPage: number; maxPage: number }
 export interface TimelineGroup<T extends { pageNumber: number } = TimelineQuote> {
   quotes: T[]
   offsetPercent: number
-  isExtended: boolean
 }
 
-const DEFAULT_OVERLAP_THRESHOLD_PERCENT = 1.5
 const SAME_PAGE_BOOKMARK_SPACING_PERCENT = 1.6
 
 // Shared by bookmark positioning and volume delimiter placement — both are "where does this
@@ -25,20 +23,15 @@ export function pageToPercent(page: number, pageRange: PageRange): number {
   return Math.min(100, Math.max(0, ((page - pageRange.minPage) / span) * 100))
 }
 
-// Pure by design: no DOM measurement (no getBoundingClientRect/ResizeObserver anywhere in
-// this codebase yet) — the component converts offsetPercent to a CSS `left` percentage,
-// this function never needs to know the container's actual pixel width.
 export function positionTimelineQuotes<T extends { pageNumber: number }>(
   quotes: T[],
   pageRange: PageRange,
-  overlapThresholdPercent = DEFAULT_OVERLAP_THRESHOLD_PERCENT,
 ): TimelineGroup<T>[] {
   const sorted = [...quotes].sort((a, b) => a.pageNumber - b.pageNumber)
 
   const groups: TimelineGroup<T>[] = sorted.map((quote) => ({
     quotes: [quote],
     offsetPercent: pageToPercent(quote.pageNumber, pageRange),
-    isExtended: false,
   }))
 
   // A group stays one quote wide, but quotes on the same page need distinct hit targets. Spread
@@ -50,21 +43,18 @@ export function positionTimelineQuotes<T extends { pageNumber: number }>(
 
     const count = end - start
     if (count > 1) {
-      const span = (count - 1) * SAME_PAGE_BOOKMARK_SPACING_PERCENT
       const center = groups[start].offsetPercent
-      const firstOffset = Math.min(Math.max(center - span / 2, 0), 100 - span)
+      // Keep each run within its page's midpoint boundaries, even next to another run.
+      const left = start ? (center + pageToPercent(sorted[start - 1].pageNumber, pageRange)) / 2 : 0
+      const right = end < groups.length ? (center + groups[end].offsetPercent) / 2 : 100
+      const spacing = Math.min(SAME_PAGE_BOOKMARK_SPACING_PERCENT, (right - left) / count)
+      const span = (count - 1) * spacing
+      const firstOffset = Math.min(Math.max(center - span / 2, left), right - span)
       for (let index = start; index < end; index++) {
-        groups[index].offsetPercent = firstOffset + (index - start) * SAME_PAGE_BOOKMARK_SPACING_PERCENT
+        groups[index].offsetPercent = firstOffset + (index - start) * spacing
       }
     }
     start = end
-  }
-
-  for (let i = 1; i < groups.length; i++) {
-    const distance = groups[i].offsetPercent - groups[i - 1].offsetPercent
-    if (distance < overlapThresholdPercent) {
-      groups[i].isExtended = !groups[i - 1].isExtended
-    }
   }
 
   return groups

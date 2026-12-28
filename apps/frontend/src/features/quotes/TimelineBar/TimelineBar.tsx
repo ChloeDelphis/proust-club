@@ -197,9 +197,9 @@ export default function TimelineBar({
           />
         )}
         {corpusSearchActive ? (
-          <SearchMatches groups={searchGroups} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} />
+          <SearchMatches groups={searchGroups} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} viewBoxScale={viewBoxScale} />
         ) : isConnected && (
-          <Bookmarks groups={quoteGroups} onOpen={onOpenQuote} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} />
+          <Bookmarks groups={quoteGroups} onOpen={onOpenQuote} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} viewBoxScale={viewBoxScale} />
         )}
 
         {hoveredPreview && (
