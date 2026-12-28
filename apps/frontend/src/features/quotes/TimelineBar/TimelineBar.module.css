@@ -268,12 +268,12 @@
   fill: var(--color-accent);
 }
 
-:is(.bookmark, .searchMatch):is(:hover, :focus-visible) + .marker {
+:is(.bookmark, .searchMatch):is(:hover, :focus-visible, [data-highlighted]) + .marker {
   transform: scale(2, 1.5);
   fill: var(--color-accent-hover);
 }
 
-.searchMatch:is(:hover, :focus-visible) + .marker {
+.searchMatch:is(:hover, :focus-visible, [data-highlighted]) + .marker {
   fill: var(--color-interactive-highlight-fg);
 }
 

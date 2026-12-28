@@ -57,6 +57,7 @@ export default function SearchPage() {
   const [selectedDetailQuote, setSelectedDetailQuote] = useState<{ userId: string; quote: QuoteDetailModalQuote } | null>(null)
   const timelineText = scope === 'saved' ? query : ''
   const timelineQuery = useTimeline(tagIds, timelineText, isConnected && (scope === 'saved' || !isQueryValid))
+  const [hoveredResult, setHoveredResult] = useState<string | number | null>(null)
   const [detailHit, setDetailHit] = useState<SearchHit | null>(null)
 
   function setPage(nextPage: number) {
@@ -163,6 +164,7 @@ export default function SearchPage() {
       content = (
         <ResultList
           results={corpusQuery.data.results}
+          onHover={setHoveredResult}
           getKey={hit => hit.paragraphId}
           renderItem={hit => (
             <ParagraphCard
@@ -190,6 +192,7 @@ export default function SearchPage() {
     content = (
       <ResultList
         results={savedQuery.data.results}
+        onHover={setHoveredResult}
         getKey={quote => quote.id}
         renderItem={quote => <QuoteCard quote={quote} onOpenDetail={handleOpenSavedQuote} />}
         total={savedQuery.data.total}
@@ -210,6 +213,7 @@ export default function SearchPage() {
         selectedVolumeId={selectedVolumeId}
         selectedPartId={selectedPartId}
         corpusSearchActive={scope === 'corpus' && isQueryValid}
+        hoveredResultId={hoveredResult}
         corpusSearchOverview={corpusOverviewQuery.data}
         onSelectVolume={handleSelectVolume}
         onSelectPart={handleSelectPart}

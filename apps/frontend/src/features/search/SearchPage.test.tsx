@@ -84,6 +84,24 @@ beforeEach(() => {
 })
 
 describe('SearchPage', () => {
+  it('highlights a corpus marker without duplicating its preview on result hover', async () => {
+    vi.mocked(searchApi.searchParagraphs).mockResolvedValue(mockResponse)
+    vi.mocked(searchApi.getSearchOverview).mockResolvedValue({
+      total: 1, volumeCounts: [], partCounts: [],
+      markers: [{ paragraphId: 1, volumeId: 1, partId: 11, pageNumber: 1, previewText: 'Aperçu du passage' }],
+    })
+    const user = userEvent.setup()
+    render(<SearchPage />, { wrapper })
+    await user.type(screen.getByRole('searchbox'), 'Longtemps{Enter}')
+    const marker = await screen.findByRole('img', { name: /Passage trouvé page 1/ })
+    const card = await screen.findByText('Du côté de chez Swann · Combray')
+    await user.hover(card)
+    expect(marker).toHaveAttribute('data-highlighted')
+    expect(screen.queryByText('Aperçu du passage')).not.toBeInTheDocument()
+    await user.unhover(card)
+    expect(marker).not.toHaveAttribute('data-highlighted')
+  })
+
   it('restores the guest draft search, page, and volume after authentication', async () => {
     vi.mocked(searchApi.searchParagraphs).mockResolvedValue(mockResponse)
     const draft: GuestQuoteSaveDraft = {
@@ -353,6 +371,25 @@ describe('connected', () => {
     expect(screen.getByRole('button', { name: 'Mes citations enregistrées' })).toBeInTheDocument()
     expect(screen.getByText("Explorez l'oeuvre au fil des mots")).toBeInTheDocument()
     expect(quoteApi.listQuotes).not.toHaveBeenCalled()
+  })
+
+  it('highlights only the hovered saved quote when two share a page', async () => {
+    const results = [makeQuote(1), makeQuote(2)]
+    vi.mocked(quoteApi.listQuotes).mockResolvedValue({ results, total: 2, page: 0, size: 10 })
+    vi.mocked(quoteApi.getQuoteTimeline).mockResolvedValue({
+      volumes: [], quotes: results.map(quote => ({ ...quote, volumeId: 1, pageNumber: 1 })),
+    })
+    const user = userEvent.setup()
+    render(<SearchPage />, { wrapper })
+    await user.click(await screen.findByRole('button', { name: 'Mes citations enregistrées' }))
+    const card = await screen.findByText('citation 2')
+    await user.hover(card)
+    expect(screen.getByRole('button', { name: 'Citation page 1, 1 sur 2' })).not.toHaveAttribute('data-highlighted')
+    const marker = screen.getByRole('button', { name: 'Citation page 1, 2 sur 2' })
+    expect(marker).toHaveAttribute('data-highlighted')
+    expect(screen.getAllByText('citation 2')).toHaveLength(1)
+    await user.unhover(card)
+    expect(marker).not.toHaveAttribute('data-highlighted')
   })
 
   it('switches to the saved-citations scope and lists them', async () => {

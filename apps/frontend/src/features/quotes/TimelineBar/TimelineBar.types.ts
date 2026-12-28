@@ -6,6 +6,7 @@ export interface TimelineBarProps {
   timelineText?: string
   selectedVolumeId: number | null
   selectedPartId: number | null
+  hoveredResultId?: number | string | null
   corpusSearchActive?: boolean
   corpusSearchOverview?: SearchOverviewResponse
   onSelectVolume: (id: number | null) => void

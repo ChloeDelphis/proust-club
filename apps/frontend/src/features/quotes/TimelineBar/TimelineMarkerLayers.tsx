@@ -15,6 +15,7 @@ import {
 type TranslateFn = ReturnType<typeof useTranslation>['t']
 
 export function Bookmarks({
+  hoveredResultId,
   groups,
   onOpen,
   onHoverChange,
@@ -22,6 +23,7 @@ export function Bookmarks({
   viewBoxWidth,
   viewBoxScale,
 }: {
+  hoveredResultId?: string | number | null
   groups: TimelineGroup<TimelineQuote>[]
   onOpen: (id: string) => void
   onHoverChange: (preview: TimelinePreview | null) => void
@@ -47,6 +49,7 @@ export function Bookmarks({
         return (
           <Marker
             key={quote.id}
+            highlighted={hoveredResultId === quote.id}
             target={markerTarget(groups, index, viewBoxWidth, viewBoxScale)}
             scale={viewBoxScale}
             label={pageCount > 1
@@ -63,12 +66,14 @@ export function Bookmarks({
 }
 
 export function SearchMatches({
+  hoveredResultId,
   groups,
   onHoverChange,
   t,
   viewBoxWidth,
   viewBoxScale,
 }: {
+  hoveredResultId?: string | number | null
   groups: TimelineGroup<SearchOverviewMarker>[]
   onHoverChange: (preview: TimelinePreview | null) => void
   t: TranslateFn
@@ -83,6 +88,7 @@ export function SearchMatches({
         return (
           <Marker
             key={marker.paragraphId}
+            highlighted={hoveredResultId === marker.paragraphId}
             target={markerTarget(groups, index, viewBoxWidth, viewBoxScale)}
             scale={viewBoxScale}
             label={t('timelineBar.searchMatchAriaLabel', { page: marker.pageNumber, preview: marker.previewText })}
@@ -95,7 +101,8 @@ export function SearchMatches({
   )
 }
 
-function Marker({  target, scale, label, onOpen, onHoverChange, preview }: {
+function Marker({ highlighted, target, scale, label, onOpen, onHoverChange, preview }: {
+  highlighted: boolean
   target: ReturnType<typeof markerTarget>
   scale: number
   label: string
@@ -108,6 +115,7 @@ function Marker({  target, scale, label, onOpen, onHoverChange, preview }: {
   return (
     <>
       <rect
+        data-highlighted={highlighted || undefined}
         className={onOpen ? styles.bookmark : styles.searchMatch}
         x={target.left} width={target.width} y={TITLE_TRACK_HEIGHT} height={MARKER_TRACK_HEIGHT}
         role={onOpen ? 'button' : 'img'} tabIndex={0} aria-label={label}

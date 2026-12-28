@@ -34,6 +34,7 @@ export default function TimelineBar({
   timelineText = '',
   selectedVolumeId,
   selectedPartId,
+  hoveredResultId,
   corpusSearchActive = false,
   corpusSearchOverview,
   onSelectVolume,
@@ -197,9 +198,9 @@ export default function TimelineBar({
           />
         )}
         {corpusSearchActive ? (
-          <SearchMatches groups={searchGroups} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} viewBoxScale={viewBoxScale} />
+          <SearchMatches hoveredResultId={hoveredResultId} groups={searchGroups} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} viewBoxScale={viewBoxScale} />
         ) : isConnected && (
-          <Bookmarks groups={quoteGroups} onOpen={onOpenQuote} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} viewBoxScale={viewBoxScale} />
+          <Bookmarks hoveredResultId={hoveredResultId} groups={quoteGroups} onOpen={onOpenQuote} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} viewBoxScale={viewBoxScale} />
         )}
 
         {hoveredPreview && (
