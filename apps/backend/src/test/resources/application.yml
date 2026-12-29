@@ -1,13 +1,3 @@
-# spring.mail.host must be set for Spring Boot's mail autoconfiguration to register a
-# JavaMailSender bean at all — MailService (constructor-injected) fails the whole application
-# context otherwise, breaking every @SpringBootTest, not just password-reset ones. No test sends
-# a real email (MailService is mocked wherever a test needs to assert on it), so these values
-# never need to resolve to anything real.
-spring:
-  mail:
-    host: localhost
-    port: 1025
-
 app:
   frontend-base-url: http://localhost:5173
 
