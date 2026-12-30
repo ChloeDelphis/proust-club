@@ -21,7 +21,7 @@ Hardcoded titles and page ranges would duplicate data already stored and maintai
 
 ## Why this decision
 
-The public response is backed by the existing `volumes` and `parts` tables and DTOs that contain only structural fields. The personal timeline continues to resolve its owner from the authenticated session and is requested only after the frontend confirms a connected user.
+The public response is backed by the existing `volumes` and `parts` tables and DTOs that contain only structural fields. The personal timeline resolves its owner from the authenticated session.
 
 ## Tradeoff accepted
 

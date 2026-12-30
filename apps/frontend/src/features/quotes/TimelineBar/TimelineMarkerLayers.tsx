@@ -57,7 +57,7 @@ export function Bookmarks({
               : t('timelineBar.bookmarkAriaLabel', { page })}
             onOpen={() => onOpen(quote.id)}
             onHoverChange={onHoverChange}
-            preview={{ text: quote.selectedText }}
+            preview={{ source: quote, text: quote.selectedText }}
           />
         )
       })}
@@ -86,7 +86,7 @@ export function SearchMatches({
     <>
       {groups.map((group, index) => {
         const marker = group.quotes[0]
-        const preview = { text: marker.previewText }
+        const preview = { source: marker, text: marker.previewText }
         return (
           <Marker
             key={marker.paragraphId}

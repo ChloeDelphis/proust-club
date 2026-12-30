@@ -56,8 +56,9 @@ export default function SearchPage() {
   // It must remain available if removing a tag makes the quote disappear from the frieze/list, or
   // if the frieze request fails after a quote was opened from the saved-citations list.
   const [selectedDetailQuote, setSelectedDetailQuote] = useState<{ userId: string; quote: QuoteDetailModalQuote } | null>(null)
-  const timelineText = scope === 'saved' ? query : ''
-  const timelineQuery = useTimeline(tagIds, timelineText, isConnected && (scope === 'saved' || !isQueryValid))
+  const savedActive = scope === 'saved' && isConnected
+  const corpusActive = scope === 'corpus' && isQueryValid
+  const timelineQuery = useTimeline(tagIds, query, savedActive)
   const [hoveredResult, setHoveredResult] = useState<string | number | null>(null)
   const [detailHit, setDetailHit] = useState<SearchHit | null>(null)
   const [markerDetail, setMarkerDetail] = useState<{ paragraphId: number; page: number } | null>(null)
@@ -123,9 +124,9 @@ export default function SearchPage() {
     volumeId: selectedVolumeId,
     partId: selectedPartId,
     page,
-    enabled: scope === 'corpus' && isQueryValid,
+    enabled: corpusActive,
   })
-  const corpusOverviewQuery = useCorpusSearchOverviewQuery(query, scope === 'corpus' && isQueryValid)
+  const corpusOverviewQuery = useCorpusSearchOverviewQuery(query, corpusActive)
   const markerQuery = useCorpusSearchQuery({
     query,
     volumeId: selectedVolumeId,
@@ -146,8 +147,12 @@ export default function SearchPage() {
     volumeId: selectedVolumeId,
     partId: selectedPartId,
     page,
-    enabled: scope === 'saved' && isConnected,
+    enabled: savedActive,
   })
+
+  // Disabled queries can still expose cached results from the other scope.
+  const showBookmarks = savedActive && savedQuery.isSuccess && savedQuery.data.total > 0 && timelineQuery.isSuccess
+  const showMatches = corpusActive && corpusQuery.isSuccess && corpusQuery.data.total > 0
 
   const activeSelectedQuote = selectedDetailQuote && selectedDetailQuote.userId === currentUser?.uuid
     ? selectedDetailQuote.quote
@@ -219,15 +224,12 @@ export default function SearchPage() {
   return (
     <main className={styles.root}>
       <TimelineBar
-        isConnected={isConnected}
-        activeTagIds={tagIds}
-        timelineText={timelineText}
+        savedQuotes={showBookmarks ? timelineQuery.data.quotes : undefined}
         previewQuery={query}
         selectedVolumeId={selectedVolumeId}
         selectedPartId={selectedPartId}
-        corpusSearchActive={scope === 'corpus' && isQueryValid}
         hoveredResultId={hoveredResult}
-        corpusSearchOverview={corpusOverviewQuery.data}
+        corpusSearchOverview={showMatches ? corpusOverviewQuery.data : undefined}
         onSelectVolume={handleSelectVolume}
         onSelectPart={handleSelectPart}
         onOpenQuote={handleOpenQuote}
@@ -236,6 +238,7 @@ export default function SearchPage() {
           setMarkerDetail({ paragraphId, page: Math.floor(resultIndex / SEARCH_PAGE_SIZE) })
         }}
       />
+      {savedActive && timelineQuery.isError && <ErrorMessage message={t('timelineBar.loadError')} />}
       <div className={styles.searchContent}>
         <div className={styles.mobileBreadcrumb}>
           {selectedVolume && (

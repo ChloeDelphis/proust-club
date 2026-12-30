@@ -1,14 +1,12 @@
-import type { SearchOverviewResponse } from '../../../api/search'
+import type { TimelineQuote } from '../../../api/quote'
+import type { SearchOverviewMarker, SearchOverviewResponse } from '../../../api/search'
 
 export interface TimelineBarProps {
-  isConnected: boolean
-  activeTagIds: string[]
-  timelineText?: string
+  savedQuotes?: TimelineQuote[]
   previewQuery?: string
   selectedVolumeId: number | null
   selectedPartId: number | null
   hoveredResultId?: number | string | null
-  corpusSearchActive?: boolean
   corpusSearchOverview?: SearchOverviewResponse
   onSelectVolume: (id: number | null) => void
   onSelectPart: (partId: number, volumeId: number) => void
@@ -18,4 +16,4 @@ export interface TimelineBarProps {
   onOpenQuote: (id: string) => void
 }
 
-export type TimelinePreview = { text: string; delayed?: boolean }
+export type TimelinePreview = { source: TimelineQuote | SearchOverviewMarker; text: string; delayed?: boolean }

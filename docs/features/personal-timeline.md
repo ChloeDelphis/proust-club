@@ -11,7 +11,7 @@ flowchart LR
     C --> D["Open a citation or filter by location"]
 ~~~
 
-In saved citations, the timeline applies the same text and tag filters as the list. It loads matches across all pages so pagination never hides a bookmark. When filters change, the frieze stays in place and retains the previous bookmarks until the new ones arrive. Volume page bounds are computed at corpus import and stored for reuse.
+The frieze shows the entire filtered result set across all pages. Changing pages leaves the markers in place. Changing the search scope or filters clears obsolete markers while the volume and part structure stays visible.
 
 Opening a bookmark shows the [saved citation](quote-save-tags.md). The [location filters](search-frontend.md#location-filters) determine which bookmarks are visible.
 
@@ -19,7 +19,9 @@ For example, saving two different passages on the same page creates two bookmark
 
 ## Public and personal views
 
-Volume and part structure is public. During a corpus search, the frieze shows public match locations instead of personal bookmarks. Signed-in readers see their bookmarks when no corpus search is active.
+Volume and part structure is public. Signing in alone neither loads nor displays personal bookmarks. An empty or one-character corpus query shows only the structure, as does a search with no results.
+
+Corpus search shows one marker per matching paragraph. Only the saved-citations view requests personal bookmarks. It applies the same text and tag filters as the list, including when the search field is empty. Both views narrow the markers to the selected volume or part.
 
 Clicking anywhere in a marker’s preview area, or pressing Enter or Space while it has focus, opens the corresponding saved citation or search result. For a match outside the current results page, the frieze uses its position in the filtered reading order to load the relevant page without changing the list. The paragraph ID identifies the passage to open.
 

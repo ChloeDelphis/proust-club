@@ -72,6 +72,7 @@ const mockVolumes: volumeApi.VolumeResponse[] = [
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.mocked(searchApi.getSearchOverview).mockResolvedValue({ total: 0, markers: [], volumeCounts: [], partCounts: [] })
   vi.mocked(authApi.getCurrentUser).mockRejectedValue(new ApiError(401))
   vi.mocked(volumeApi.getVolumes).mockResolvedValue(mockVolumes)
   vi.mocked(paragraphApi.getParagraphContext).mockResolvedValue({
@@ -406,13 +407,74 @@ describe('connected', () => {
     vi.mocked(quoteApi.getQuoteTimeline).mockResolvedValue({ volumes: [], quotes: [] })
   })
 
-  it('shows the frieze, the volume sidebar, and the saved-citations scope by default stays on corpus search', async () => {
+  it('shows only the public structure on sign-in and for a one-character corpus query', async () => {
+    const user = userEvent.setup()
     render(<SearchPage />, { wrapper })
 
     expect(await screen.findByRole('navigation', { name: 'Filtrer par tag' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Mes citations enregistrées' })).toBeInTheDocument()
     expect(screen.getByText("Explorez l'oeuvre au fil des mots")).toBeInTheDocument()
+    expect(await screen.findByRole('group', { name: 'Structure des tomes de l’œuvre' })).toBeInTheDocument()
+    await user.type(screen.getByRole('searchbox'), 'a{Enter}')
+    expect(screen.queryByRole('button', { name: /^Citation page/ })).not.toBeInTheDocument()
+    expect(quoteApi.getQuoteTimeline).not.toHaveBeenCalled()
     expect(quoteApi.listQuotes).not.toHaveBeenCalled()
+  })
+
+  it('shows saved bookmarks across pages only while saved citations are selected', async () => {
+    const results = Array.from({ length: 11 }, (_, i) => makeQuote(i + 1))
+    vi.mocked(quoteApi.listQuotes)
+      .mockResolvedValueOnce({ results: results.slice(0, 10), total: 11, page: 0, size: 10 })
+      .mockReturnValueOnce(new Promise(() => {}))
+    vi.mocked(quoteApi.getQuoteTimeline).mockResolvedValue({
+      volumes: [], quotes: results.map((quote, i) => ({ ...quote, volumeId: 1, pageNumber: i + 1 })),
+    })
+    const user = userEvent.setup()
+    render(<SearchPage />, { wrapper })
+    await user.click(await screen.findByRole('button', { name: 'Mes citations enregistrées' }))
+    expect(await screen.findByRole('button', { name: 'Citation page 11' })).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(10)
+    await user.click(screen.getByRole('button', { name: 'Page suivante' }))
+    expect(screen.getAllByRole('button', { name: /^Citation page/ })).toHaveLength(11)
+    await user.click(screen.getByRole('button', { name: 'Toutes mes citations' }))
+    expect(screen.queryByRole('button', { name: /^Citation page/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Structure des tomes de l’œuvre' })).toBeInTheDocument()
+    expect(quoteApi.getQuoteTimeline).toHaveBeenCalledOnce()
+  })
+
+  it('does not fall back to personal bookmarks when a corpus search is cleared', async () => {
+    vi.mocked(searchApi.searchParagraphs).mockResolvedValue(mockResponse)
+    vi.mocked(searchApi.getSearchOverview).mockResolvedValue({
+      total: 1, volumeCounts: [], partCounts: [],
+      markers: [{ paragraphId: 1, volumeId: 1, partId: 11, pageNumber: 1, previewText: 'Longtemps' }],
+    })
+    const user = userEvent.setup()
+    render(<SearchPage />, { wrapper })
+    await screen.findByRole('button', { name: 'Mes citations enregistrées' })
+    await user.type(screen.getByRole('searchbox'), 'Longtemps{Enter}')
+    expect(await screen.findByRole('button', { name: /Passage trouvé page 1/ })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Effacer la recherche' }))
+    expect(screen.queryByRole('button', { name: /Passage trouvé/ })).not.toBeInTheDocument()
+    expect(quoteApi.getQuoteTimeline).not.toHaveBeenCalled()
+  })
+
+  it('keeps the frieze without stale bookmarks when a new filter returns no results', async () => {
+    const quote = makeQuote(1)
+    vi.mocked(quoteApi.listQuotes)
+      .mockResolvedValueOnce({ results: [quote], total: 1, page: 0, size: 10 })
+      .mockResolvedValueOnce({ results: [], total: 0, page: 0, size: 10 })
+    vi.mocked(quoteApi.getQuoteTimeline)
+      .mockResolvedValueOnce({ volumes: [], quotes: [{ ...quote, volumeId: 1, pageNumber: 1 }] })
+      .mockReturnValueOnce(new Promise(() => {}))
+    const user = userEvent.setup()
+    render(<SearchPage />, { wrapper })
+    await user.click(await screen.findByRole('button', { name: 'Mes citations enregistrées' }))
+    const marker = await screen.findByRole('button', { name: 'Citation page 1' })
+    const track = marker.closest('svg')
+    await user.type(screen.getByRole('searchbox'), 'guermantes{Enter}')
+    await screen.findByText('Aucune citation ne correspond à cette recherche.')
+    expect(track).toBeInTheDocument()
+    expect(marker).not.toBeInTheDocument()
   })
 
   it('highlights only the hovered saved quote when two share a page', async () => {

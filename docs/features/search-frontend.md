@@ -19,6 +19,6 @@ The text on the saved-citations button switches between the corpus and personal 
 
 ## Location filters
 
-Volume and part filters combine with the phrase and, for saved citations, all selected tags. Changing location or tags resets pagination. The desktop frieze and the mobile volume drawer share the selection. Selecting a location narrows the list and the visible markers together. Breadcrumbs return to a broader location. Volume and part controls also work with the keyboard.
+Volume and part filters combine with the phrase and, for saved citations, all selected tags. Changing location or tags resets pagination. The desktop frieze and the mobile volume drawer share the selection. Markers reflect the active list across all pages. The initial corpus view has no markers, even after sign-in. Breadcrumbs return to a broader location. Volume and part controls also work with the keyboard.
 
 See [corpus search](search.md), [personal timeline](personal-timeline.md) and [quote selections](quote-save-tags.md) for the related behavior.
