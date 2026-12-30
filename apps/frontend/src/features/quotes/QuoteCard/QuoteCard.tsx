@@ -27,6 +27,7 @@ export default function QuoteCard({ quote, onOpenDetail }: QuoteCardProps) {
     deleteMutation.mutate(quote.id)
   }
 
+  const openDetail = () => onOpenDetail(quote)
   const footer = (
     <>
       {quote.tags.length > 0 && (
@@ -52,8 +53,8 @@ export default function QuoteCard({ quote, onOpenDetail }: QuoteCardProps) {
   )
 
   return (
-    <ResultCard volume={quote.location.volume} part={quote.location.part} footer={footer}>
-      <button type="button" className={cardStyles.text} onClick={() => onOpenDetail(quote)}>{quote.selectedText}</button>
+    <ResultCard volume={quote.location.volume} part={quote.location.part} onOpenDetail={openDetail} footer={footer}>
+      <button type="button" className={cardStyles.text} onClick={openDetail}>{quote.selectedText}</button>
     </ResultCard>
   )
 }

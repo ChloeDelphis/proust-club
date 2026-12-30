@@ -22,6 +22,10 @@
   border-bottom: var(--border-width) solid var(--color-result-divider);
 }
 
+.list > li {
+  border-top: var(--border-width) solid var(--color-result-divider);
+}
+
 .visuallyHidden {
   position: absolute;
   width: 1px;

@@ -75,11 +75,11 @@ it('shows an error toast if deletion fails', async () => {
   expect(await screen.findByText("La citation n'a pas pu être supprimée.")).toBeInTheDocument()
 })
 
-it('passes the selected quote to onOpenDetail when its text is clicked', async () => {
+it.each(['hello world', 'Du côté de chez Swann · Combray'])('opens the selected quote from "%s"', async name => {
   const onOpenDetail = vi.fn()
   render(<QuoteCard quote={quote} onOpenDetail={onOpenDetail} />, { wrapper })
 
-  await userEvent.click(screen.getByRole('button', { name: 'hello world' }))
+  await userEvent.click(screen.getByRole('button', { name }))
 
   expect(onOpenDetail).toHaveBeenCalledWith(quote)
 })

@@ -1,11 +1,27 @@
 .root {
   --color-text-selection-bg: var(--color-result-card-selection);
-  padding-block: var(--space-5);
-  border-top: var(--border-width) solid var(--color-result-divider);
+  margin-inline: calc(-1 * var(--space-3));
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.root:has(:is(.location, .text):is(:hover, :focus-visible)) {
+  background-color: var(--color-result-hover);
+}
+
+.location,
+.text {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
 }
 
 .location {
-  margin-bottom: var(--space-1-5);
+  padding: var(--space-5) var(--space-3) var(--space-1-5);
   color: var(--color-accent);
   font-family: var(--font-brand);
   font-size: var(--text-preview);
@@ -13,33 +29,25 @@
 }
 
 .text {
-  display: block;
-  width: calc(100% + 2 * var(--space-3));
-  margin: 0 calc(-1 * var(--space-3));
   padding: var(--space-2-5) var(--space-3);
-  border: none;
-  background: none;
   color: var(--color-text);
   font-family: var(--font-reading);
   font-size: var(--text-excerpt);
   line-height: var(--line-height-excerpt);
-  text-align: left;
   text-wrap: pretty;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-  transition: background-color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
-.text:is(:hover, :focus-visible) {
-  background-color: var(--color-result-text-hover);
+.root:not(:has(> .footer)) .text {
+  padding-bottom: calc(var(--space-2-5) + var(--space-5));
 }
 
+.location:focus-visible,
 .text:focus-visible {
   outline: 2px solid var(--color-accent);
 }
 
 .footer {
-  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-5);
   display: flex;
   align-items: center;
   gap: var(--space-3);

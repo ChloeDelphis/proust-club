@@ -17,8 +17,10 @@ export default function ParagraphCard({ hit, onOpenDetail, resumeDraft = null, s
   const { paragraphId, text, startOffset, endOffset, volume, part } = hit
   const excerpt = createSearchExcerpt(text, { start: startOffset, end: endOffset })
   const excerptText = text.slice(excerpt.start, excerpt.end)
+  const openDetail = () => onOpenDetail(hit)
+
   return (
-    <ResultCard volume={volume} part={part}>
+    <ResultCard volume={volume} part={part} onOpenDetail={openDetail}>
       <QuoteSelection
         paragraphId={paragraphId}
         text={excerptText}
@@ -26,7 +28,7 @@ export default function ParagraphCard({ hit, onOpenDetail, resumeDraft = null, s
         sourceOffset={excerpt.start}
         hasLeadingEllipsis={excerpt.hasLeadingEllipsis}
         hasTrailingEllipsis={excerpt.hasTrailingEllipsis}
-        onOpenDetail={() => onOpenDetail(hit)}
+        onOpenDetail={openDetail}
         resumeDraft={resumeDraft}
         searchContext={searchContext}
       />

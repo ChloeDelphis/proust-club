@@ -13,7 +13,7 @@ flowchart LR
     D --> F["Open and manage a citation"]
 ~~~
 
-Corpus search starts at two characters and returns ten results per page. Each result shows about 400 characters centered on the match, keeping words intact and favoring nearby punctuation. Opening it reveals the full paragraph and reading context.
+Corpus search starts at two characters and returns ten results per page. Each result shows about 400 characters centered on the match, keeping words intact and favoring nearby punctuation. In both search results and saved quotes, readers can open the full paragraph and its surrounding context from the passage or its volume and part heading.
 
 The text on the saved-citations button switches between the corpus and personal citations. The adjacent arrow opens a tag selection dialog and switches to saved citations if needed. Changes apply immediately. Closing the dialog keeps the selection. With no tags checked, results include untagged citations. Typing in the tag search only narrows the available choices. Each checked tag narrows the results to citations with every selected tag. Clearing the last tag keeps the reader in saved citations. Returning to the corpus clears the tags. Both transitions preserve the phrase and location.
 

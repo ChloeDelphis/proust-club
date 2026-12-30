@@ -20,7 +20,6 @@
 
   /* Neutral passive border */
   --border-subtle: #e4dce0;
-  --pearl: #f6f5f6;
 
   /* Mauves into plum */
   --mauve-2: #947581;
@@ -64,7 +63,7 @@
   --color-surface: var(--white);
   --color-surface-blush: var(--blush-surface);
   --color-result-divider: var(--linen);
-  --color-result-text-hover: var(--pearl);
+  --color-result-hover: var(--blush-1);
   --color-result-card-selection: var(--rose-2);
   --color-selection-bg: var(--blush-2);
   --color-text-selection-bg: var(--blush-2);

@@ -133,7 +133,7 @@ describe('SearchPage', () => {
     )
   })
 
-  it('affiche les résultats après une recherche', async () => {
+  it.each([/Longtemps/, /Du côté de chez Swann · Combray/])('ouvre le détail depuis %s', async name => {
     vi.mocked(searchApi.searchParagraphs).mockResolvedValue(mockResponse)
 
     render(<SearchPage />, { wrapper })
@@ -146,7 +146,7 @@ describe('SearchPage', () => {
     const resultLocation = /Du côté de chez Swann · Combray/
     expect(screen.getByText(resultLocation)).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: /Longtemps/ }))
+    await userEvent.click(screen.getByRole('button', { name }))
     const detailModal = await screen.findByRole('dialog', { name: 'Résultat de recherche' })
     expect(within(detailModal).getByText('Du côté de chez Swann')).toBeInTheDocument()
     expect(within(detailModal).getByText('Combray')).toBeInTheDocument()
