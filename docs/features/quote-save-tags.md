@@ -24,7 +24,7 @@ The saved text and its location stay fixed. If a phrase occurs twice in the same
 
 ## Managing saved citations
 
-- Readers can browse and filter their quotes by text, tag, volume or part. The [personal timeline](personal-timeline.md) locates quotes in the work.
+- Readers can browse and filter their quotes by text, tag, volume or part. The [timeline](timeline.md) locates quotes in the work.
 - The detail view shows the saved text and can reveal neighboring paragraphs using the [reading context](paragraph-context.md). It also lets readers edit the private comment and change tags. Comment changes are saved when the view closes.
 - A quote can have up to 20 tags. Tag names are trimmed and unique per user, ignoring case. Adding a tag to a quote reuses an existing name or creates it. Explicitly creating a new tag with an existing name returns a conflict. Changes to tags on a saved quote are applied immediately.
 - From **Mes citations enregistrées**, **Gérer mes tags** lets readers search, rename or delete tags. A renamed tag stays selected. Confirming deletion removes only that tag from the current filters and all its associations, leaving the quotes intact. Deleting a quote removes its associations. Deleting the account removes its personal quotes and tags.

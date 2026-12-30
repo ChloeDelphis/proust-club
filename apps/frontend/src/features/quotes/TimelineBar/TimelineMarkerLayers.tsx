@@ -1,3 +1,4 @@
+import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SearchOverviewMarker } from '../../../api/search'
 import type { TimelineQuote } from '../../../api/quote'
@@ -13,6 +14,44 @@ import {
 } from './timelineSvgLayout'
 
 type TranslateFn = ReturnType<typeof useTranslation>['t']
+
+function markerId(source: TimelinePreview['source']) {
+  return 'id' in source ? source.id : source.paragraphId
+}
+
+function useMarkerTabStop(groups: TimelineGroup<TimelinePreview['source']>[]) {
+  const [lastFocused, setLastFocused] = useState<string | number | null>(null)
+  const active = groups.some(group => markerId(group.quotes[0]) === lastFocused)
+    ? lastFocused
+    : groups.length ? markerId(groups[0].quotes[0]) : null
+  return { active, setLastFocused }
+}
+
+function navigateMarkers(event: KeyboardEvent<SVGGElement>) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+  const buttons = Array.from(event.currentTarget.querySelectorAll<SVGRectElement>('[role="button"]'))
+  const index = buttons.findIndex(button => button === event.target)
+  if (index < 0) return
+  event.preventDefault()
+  switch (event.key) {
+    case 'ArrowLeft': buttons[index - 1]?.focus(); break
+    case 'ArrowRight': buttons[index + 1]?.focus(); break
+    case 'Home': buttons[0].focus(); break
+    case 'End': buttons.at(-1)?.focus(); break
+  }
+}
+
+function MarkerToolbar({ label, children }: { label: string; children: ReactNode }) {
+  const { t } = useTranslation()
+  const hintId = useId()
+  return (
+    <g role="toolbar" aria-label={label} aria-describedby={hintId} onKeyDown={navigateMarkers}>
+      <desc id={hintId}>{t('timelineBar.markerNavigationHint')}</desc>
+      {children}
+    </g>
+  )
+}
 
 export function Bookmarks({
   hoveredResultId,
@@ -31,37 +70,29 @@ export function Bookmarks({
   viewBoxWidth: number
   viewBoxScale: number
 }) {
-  const pageCounts = new Map<number, number>()
-  for (const group of groups) {
-    const page = group.quotes[0].pageNumber
-    pageCounts.set(page, (pageCounts.get(page) ?? 0) + 1)
-  }
-  const pageIndexes = new Map<number, number>()
+  const { active, setLastFocused } = useMarkerTabStop(groups)
+  if (!groups.length) return null
 
   return (
-    <>
+    <MarkerToolbar label={t('timelineBar.savedMarkers')}>
       {groups.map((group, index) => {
         const quote = group.quotes[0]
-        const page = quote.pageNumber
-        const pageIndex = (pageIndexes.get(page) ?? 0) + 1
-        pageIndexes.set(page, pageIndex)
-        const pageCount = pageCounts.get(page) ?? 1
         return (
           <Marker
             key={quote.id}
+            tabIndex={active === quote.id ? 0 : -1}
+            onFocus={() => setLastFocused(quote.id)}
             highlighted={hoveredResultId === quote.id}
             target={markerTarget(groups, index, viewBoxWidth, viewBoxScale)}
             scale={viewBoxScale}
-            label={pageCount > 1
-              ? t('timelineBar.bookmarkDuplicatePageAriaLabel', { page, index: pageIndex, total: pageCount })
-              : t('timelineBar.bookmarkAriaLabel', { page })}
+            label={t('timelineBar.bookmarkAriaLabel', { page: quote.pageNumber, index: index + 1, total: groups.length })}
             onOpen={() => onOpen(quote.id)}
             onHoverChange={onHoverChange}
             preview={{ source: quote, text: quote.selectedText }}
           />
         )
       })}
-    </>
+    </MarkerToolbar>
   )
 }
 
@@ -82,30 +113,38 @@ export function SearchMatches({
   viewBoxWidth: number
   viewBoxScale: number
 }) {
+  const { active, setLastFocused } = useMarkerTabStop(groups)
+  if (!groups.length) return null
   return (
-    <>
+    <MarkerToolbar label={t('timelineBar.searchMarkers')}>
       {groups.map((group, index) => {
         const marker = group.quotes[0]
         const preview = { source: marker, text: marker.previewText }
         return (
           <Marker
             key={marker.paragraphId}
+            tabIndex={active === marker.paragraphId ? 0 : -1}
+            onFocus={() => setLastFocused(marker.paragraphId)}
             searchMatch
             highlighted={hoveredResultId === marker.paragraphId}
             target={markerTarget(groups, index, viewBoxWidth, viewBoxScale)}
             scale={viewBoxScale}
-            label={t('timelineBar.searchMatchAriaLabel', { page: marker.pageNumber, preview: marker.previewText })}
+            label={t('timelineBar.searchMatchAriaLabel', {
+              page: marker.pageNumber, index: index + 1, total: groups.length, preview: marker.previewText,
+            })}
             onHoverChange={onHoverChange}
             onOpen={() => onOpen(marker)}
             preview={preview}
           />
         )
       })}
-    </>
+    </MarkerToolbar>
   )
 }
 
-function Marker({ searchMatch, highlighted, target, scale, label, onOpen, onHoverChange, preview }: {
+function Marker({ searchMatch, highlighted, target, scale, label, onOpen, onHoverChange, preview, tabIndex, onFocus }: {
+  tabIndex: number
+  onFocus: () => void
   searchMatch?: boolean
   highlighted: boolean
   target: ReturnType<typeof markerTarget>
@@ -123,12 +162,15 @@ function Marker({ searchMatch, highlighted, target, scale, label, onOpen, onHove
         data-highlighted={highlighted || undefined}
         className={searchMatch ? styles.searchMatch : styles.bookmark}
         x={target.left} width={target.width} y={TITLE_TRACK_HEIGHT} height={MARKER_TRACK_HEIGHT}
-        role="button" tabIndex={0} aria-label={label}
+        role="button" tabIndex={tabIndex} aria-label={label}
         onClick={onOpen}
         onKeyDown={activateOnEnterOrSpace(onOpen)}
         onMouseEnter={() => onHoverChange({ ...preview, delayed: true })}
         onMouseLeave={() => onHoverChange(null)}
-        onFocus={() => onHoverChange(preview)}
+        onFocus={() => {
+          onFocus()
+          onHoverChange(preview)
+        }}
         onBlur={() => onHoverChange(null)}
       />
       <rect className={styles.marker} aria-hidden="true"

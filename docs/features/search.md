@@ -20,6 +20,6 @@ Match offsets use UTF-16 code units, as in Java and JavaScript. They let the int
 
 ## Results and overview
 
-The [search interface](search-frontend.md) uses full paragraphs for reading and selecting text. The [frieze](personal-timeline.md#public-and-personal-views) receives lightweight markers independently of the current page. [ADR-023](../architecture/ADR-023-search-overview-for-frieze.md) explains why the overview uses a separate query.
+The [search interface](search-frontend.md) uses full paragraphs for reading and selecting text. The [frieze](timeline.md#results-and-filters) receives lightweight markers independently of the current page. [ADR-023](../architecture/ADR-023-search-overview-for-frieze.md) explains why the overview uses a separate query.
 
 Both requests share the [per-IP limit](rate-limiting.md#default-limits).

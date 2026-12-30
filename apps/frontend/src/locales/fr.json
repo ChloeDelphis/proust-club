@@ -442,6 +442,9 @@
     "returnToVolumeFromPart": "Désélectionner {{partTitle}} et revenir au tome {{volumeTitle}}"
   },
   "timelineBar": {
+    "savedMarkers": "Signets des citations enregistrées",
+    "searchMarkers": "Signets des résultats de recherche",
+    "markerNavigationHint": "Utilisez les flèches gauche et droite pour parcourir les signets et appuyez sur Entrée pour ouvrir un passage.",
     "loadError": "La frise n'a pas pu être chargée.",
     "ariaLabel": "Frise des tomes",
     "volumeFilterAriaLabel": "Filtrer par tome",
@@ -462,8 +465,7 @@
     "returnToVolumeWithCount": "Revenir au tome {{title}} ; {{count}} passages trouvés dans cette partie",
     "partTrackAriaLabel": "Partie {{title}} du tome {{volume}} et positions de mes citations",
     "corpusPartTrackAriaLabel": "Partie {{title}} du tome {{volume}}",
-    "bookmarkAriaLabel": "Citation page {{page}}",
-    "bookmarkDuplicatePageAriaLabel": "Citation page {{page}}, {{index}} sur {{total}}",
-    "searchMatchAriaLabel": "Passage trouvé page {{page}} : {{preview}}"
+    "bookmarkAriaLabel": "Citation page {{page}}, signet {{index}} sur {{total}}",
+    "searchMatchAriaLabel": "Passage trouvé page {{page}}, signet {{index}} sur {{total}} : {{preview}}"
   }
 }

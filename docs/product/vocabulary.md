@@ -32,6 +32,6 @@ A label used when preparing a new collection of citations. The saved name become
 
 ## Frieze and bookmark
 
-The frieze is the interactive timeline of volumes and parts. A bookmark represents a saved citation at its source page. During corpus search, match markers show the distribution of results. See the [personal timeline](../features/personal-timeline.md).
+The frieze is the interactive timeline of volumes and parts. A bookmark represents a saved citation at its source page. During corpus search, match markers show the distribution of results. See the [timeline](../features/timeline.md).
 
 See the [data model](../architecture/data-model.md) for table relationships.

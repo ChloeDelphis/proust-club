@@ -10,7 +10,7 @@ Start with the [product vision](product/vision.md) and [vocabulary](product/voca
 | --- | --- | --- |
 | Finding a passage | [Search interface](features/search-frontend.md) | [Corpus search](features/search.md) · [Paragraph context](features/paragraph-context.md) |
 | The structure of the work | [Corpus import](features/corpus-import.md) | [Corpus tables](architecture/data-model.md#corpus) |
-| Building a personal library | [Quotes and tags](features/quote-save-tags.md) | [Personal timeline](features/personal-timeline.md) |
+| Building a personal library | [Quotes and tags](features/quote-save-tags.md) | [Timeline](features/timeline.md) |
 | Accounts and sessions | [Authentication](features/auth.md) | [Password management](features/password-management.md) · [Rate limits](features/rate-limiting.md) |
 | Administrative access | [Admin console](features/admin-console.md) | [Email delivery](features/email-notifications.md) · [Scheduled jobs](features/scheduled-jobs.md) |
 | How data reaches the application | [Database schemas](features/database-schemas.md) | [jOOQ generation](features/jooq-code-generation.md) · [API types](../apps/frontend/README.md#api-contracts) |
