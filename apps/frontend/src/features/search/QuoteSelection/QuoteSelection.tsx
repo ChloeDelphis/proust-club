@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useCurrentUser } from '../../auth/useCurrentUser'
 import { ApiError } from '../../../api/client'
+import cardStyles from '../../../components/ResultCard/ResultCard.module.css'
 import { useToast } from '../../../components/Toast/useToast'
 import { computeSelectionPhase } from '../computeSelectionPhase'
 import { buildSelectionSegments } from '../selectionSegments'
@@ -200,9 +201,9 @@ export default function QuoteSelection({
   }
 
   return (
-    <div className={styles.root}>
+    <>
       <p
-        className={styles.text}
+        className={cardStyles.text}
         role={onOpenDetail ? 'button' : undefined}
         tabIndex={onOpenDetail ? 0 : undefined}
         onClick={onOpenDetail ? handleTextClick : undefined}
@@ -254,6 +255,6 @@ export default function QuoteSelection({
           onCancel={handleCancelAuthPrompt}
         />
       )}
-    </div>
+    </>
   )
 }

@@ -274,6 +274,6 @@
       var(--space-2)
       calc(env(safe-area-inset-left, 0px) + var(--space-4));
     border-top: var(--border-width) solid var(--color-border);
-    background: var(--color-result-card);
+    background: var(--color-surface-blush);
   }
 }

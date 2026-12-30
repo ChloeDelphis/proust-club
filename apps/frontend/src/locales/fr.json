@@ -197,7 +197,6 @@
   },
   "searchPage": {
     "title": "Proust Club",
-    "resultLocation": "{{volume}} · {{part}}",
     "emptyState": "Aucun résultat pour « {{query}} ».",
     "typeToSearch": "Explorez l'oeuvre au fil des mots",
     "emptyStateNoQuotes": "Aucune citation sauvegardée pour le moment.",
@@ -372,6 +371,9 @@
     "successMessage": "Votre adresse email a été confirmée.",
     "expiredLinkError": "Ce lien de confirmation est invalide ou a expiré.",
     "backHomeLink": "Retour à l’accueil"
+  },
+  "resultCard": {
+    "location": "{{volume}} · {{part}}"
   },
   "quoteCard": {
     "deleteErrorToast": "La citation n'a pas pu être supprimée.",

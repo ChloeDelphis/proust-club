@@ -10,13 +10,22 @@ describe('createSearchExcerpt', () => {
     })
   })
 
+  it('shows 400 characters when both edges fall on word boundaries', () => {
+    const passage = `${'mot '.repeat(49)}passages${' mot'.repeat(49)}`
+    const text = `avant ${passage} après`
+    const start = text.indexOf('passages')
+    const excerpt = createSearchExcerpt(text, { start, end: start + 'passages'.length })
+
+    expect(text.slice(excerpt.start, excerpt.end)).toBe(passage)
+  })
+
   it('centers a long excerpt around the match and keeps word boundaries', () => {
     const text = `${'avant '.repeat(40)}correspondance${' après'.repeat(40)}`
     const start = text.indexOf('correspondance')
     const excerpt = createSearchExcerpt(text, { start, end: start + 'correspondance'.length })
 
     expect(text.slice(excerpt.start, excerpt.end)).toContain('correspondance')
-    expect(excerpt.end - excerpt.start).toBeGreaterThanOrEqual(200)
+    expect(excerpt.end - excerpt.start).toBeGreaterThanOrEqual(400)
     expect(excerpt.hasLeadingEllipsis).toBe(true)
     expect(excerpt.hasTrailingEllipsis).toBe(true)
     expect(excerpt.start === 0 || /\s/.test(text[excerpt.start - 1])).toBe(true)
@@ -24,7 +33,7 @@ describe('createSearchExcerpt', () => {
   })
 
   it('keeps a match at the beginning and marks only the truncated end', () => {
-    const text = `needle ${'suite '.repeat(50)}`
+    const text = `needle ${'suite '.repeat(80)}`
     const excerpt = createSearchExcerpt(text, { start: 0, end: 6 })
 
     expect(excerpt.start).toBe(0)
@@ -34,7 +43,7 @@ describe('createSearchExcerpt', () => {
   })
 
   it('keeps a match at the end and marks only the truncated beginning', () => {
-    const text = `${'début '.repeat(50)}needle`
+    const text = `${'début '.repeat(80)}needle`
     const excerpt = createSearchExcerpt(text, { start: text.length - 6, end: text.length })
 
     expect(excerpt.end).toBe(text.length)
@@ -44,7 +53,7 @@ describe('createSearchExcerpt', () => {
   })
 
   it('expands past the target length when the match itself is longer', () => {
-    const match = 'mot '.repeat(70).trimEnd()
+    const match = 'mot '.repeat(110).trimEnd()
     const text = `${'avant '.repeat(50)}${match}${' après'.repeat(50)}`
     const start = text.indexOf(match)
     const excerpt = createSearchExcerpt(text, { start, end: start + match.length })
@@ -54,7 +63,7 @@ describe('createSearchExcerpt', () => {
   })
 
   it('clamps match offsets that extend beyond the paragraph', () => {
-    const text = `début ${'suite '.repeat(50)}`
+    const text = `début ${'suite '.repeat(80)}`
     const excerpt = createSearchExcerpt(text, { start: text.length + 5, end: text.length + 10 })
 
     expect(excerpt.end).toBe(text.length)
@@ -62,7 +71,7 @@ describe('createSearchExcerpt', () => {
   })
 
   it('does not produce a negative match range when offsets are reversed', () => {
-    const text = `début ${'suite '.repeat(50)}`
+    const text = `début ${'suite '.repeat(80)}`
     const excerpt = createSearchExcerpt(text, { start: 170, end: 120 })
 
     expect(excerpt.start).toBeLessThanOrEqual(170)
@@ -71,7 +80,7 @@ describe('createSearchExcerpt', () => {
   })
 
   it('prefers nearby sentence boundaries when choosing the excerpt edges', () => {
-    const text = `${'a'.repeat(120)}. ${'pont '.repeat(20)}needle ${'suite '.repeat(40)}`
+    const text = `${'a'.repeat(120)}. ${'pont '.repeat(40)}needle ${'suite '.repeat(40)}`
     const start = text.indexOf('needle')
     const excerpt = createSearchExcerpt(text, { start, end: start + 6 })
     const displayed = text.slice(excerpt.start, excerpt.end)

@@ -1,4 +1,4 @@
-const TARGET_EXCERPT_LENGTH = 200
+const TARGET_EXCERPT_LENGTH = 400
 const SENTENCE_BOUNDARY_WINDOW = 36
 const SENTENCE_END = /[.!?…;:]["'’”»)]*\s+/g
 const SENTENCE_END_AFTER = /[.!?…;:]["'’”»)]*(?=\s)/

@@ -1,88 +1,47 @@
-.root {
-  width: 100%;
-  min-width: 0;
-  padding: var(--space-5) var(--space-8);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-result-card);
-}
-
-@media (width < 48rem) {
-  .root {
-    padding-inline: var(--space-3);
-  }
-}
-
-.header {
-  display: flex;
-  align-items: baseline;
-  margin-bottom: var(--space-3);
-}
-
-.location {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  letter-spacing: var(--font-tracking-wide);
-}
-
-.text {
-  display: block;
-  width: 100%;
-  max-width: 110ch;
-  margin: 0 0 var(--space-3);
-  padding: 0;
-  border: none;
-  background: none;
-  text-align: left;
-  color: inherit;
-  font-family: var(--font-reading);
-  font-size: var(--text-md);
-  line-height: var(--line-height-loose);
-  cursor: pointer;
-}
-
-.text:hover {
-  color: var(--color-accent);
-}
-
-.footer {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-}
-
 .tags {
+  --color-tag-bg: var(--color-surface);
+  --color-tag-border: var(--color-result-divider);
+  flex: 1 1 17rem;
+  min-width: 0;
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   gap: var(--space-2);
   flex-wrap: wrap;
-  margin-right: auto;
 }
 
 .tag {
   composes: chip from '../../../styles/tags.module.css';
-  padding: var(--space-0-5) var(--space-2);
+  padding: var(--space-0-5) var(--space-2-5);
 }
 
 .deleteButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
   margin-left: auto;
-  padding: var(--space-1-5) var(--space-3);
+  padding: var(--space-1-5) 0;
   background: none;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
+  border: none;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
   cursor: pointer;
-  transition-property: color, border-color;
+  transition-property: color;
   transition-duration: var(--motion-duration-fast);
   transition-timing-function: var(--motion-ease-standard);
 }
 
 .deleteButton:hover:not(:disabled) {
-  border-color: var(--color-danger-accent);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
   color: var(--color-danger-accent);
+}
+
+@media (pointer: coarse) {
+  .deleteButton {
+    min-height: 2.75rem;
+  }
 }
 
 .deleteButton:disabled {
