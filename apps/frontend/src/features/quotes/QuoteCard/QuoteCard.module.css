@@ -34,7 +34,6 @@
 
 .deleteButton:hover:not(:disabled) {
   text-decoration: underline;
-  text-underline-offset: var(--space-1);
   color: var(--color-danger-accent);
 }
 

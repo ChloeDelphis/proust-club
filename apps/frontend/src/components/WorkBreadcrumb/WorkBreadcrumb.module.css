@@ -68,7 +68,6 @@
 .link:hover,
 .link:focus-visible {
   text-decoration: underline;
-  text-underline-offset: var(--space-1);
 }
 
 .link:focus-visible {

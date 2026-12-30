@@ -192,7 +192,6 @@
   font-size: inherit;
   cursor: pointer;
   text-decoration: underline;
-  text-underline-offset: var(--space-1);
 }
 
 .panel :focus-visible {
