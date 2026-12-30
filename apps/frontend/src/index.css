@@ -17,6 +17,7 @@ body {
   color: var(--color-text);
   font-family: var(--font-ui);
   line-height: var(--line-height-normal);
+  text-underline-offset: var(--space-1);
 }
 
 :where(button, input, textarea, select) {

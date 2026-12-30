@@ -13,7 +13,6 @@
     "tooManyAttempts": "Trop de tentatives. Réessayez dans quelques minutes."
   },
   "adminJobs": {
-    "admin": "Administration",
     "title": "Traitements planifiés",
     "parisTime": "Horaires affichés en heure de Paris (Europe/Paris).",
     "token-cleanup": {
@@ -40,9 +39,11 @@
       "age_one": "({{count}} jour)",
       "age_other": "({{count}} jours)",
       "oldest": "Plus ancienne exécution terminée",
-      "helpLabel": "Comment est calculée la durée de conservation ?",
       "help": "Cette date sert de référence pour calculer la durée de conservation. Pour une exécution interrompue, elle correspond à la date de détection de l’interruption.",
-      "none": "Aucune exécution terminée"
+      "none": "Aucune exécution terminée",
+      "a11y": {
+        "help": "Comment est calculée la durée de conservation ?"
+      }
     },
     "enabled": "Planification active",
     "disabled": "Planification désactivée",
@@ -70,7 +71,6 @@
     "duration": "Durée",
     "result": "Résultat",
     "detail": "Détail",
-    "detailOf": "Détail du {{date}} — {{job}}",
     "detected": "Interruption détectée le",
     "trigger": {
       "CRON": "Automatique",
@@ -92,7 +92,6 @@
     "refresh": "Actualiser",
     "refreshing": "Actualisation…",
     "loading": "Chargement des traitements…",
-    "close": "Fermer",
     "execute": "Exécuter",
     "confirmTitle": "Exécuter le nettoyage des tokens ?",
     "warning": "Ce traitement supprimera définitivement les tokens expirés ou déjà utilisés de tous les comptes. Les tokens encore utilisables seront conservés.",
@@ -101,7 +100,6 @@
     "executing": "Nettoyage en cours…",
     "completed": "Nettoyage terminé",
     "receipt": "{{time}} · {{duration}}",
-    "dismiss": "Masquer le résultat",
     "reset": "Tokens de réinitialisation supprimés",
     "verification": "Tokens de vérification supprimés",
     "total": "Total supprimé",
@@ -126,7 +124,13 @@
     "invalid": "La date de début doit précéder ou égaler la date de fin.",
     "denied": "Accès refusé. Vérifiez votre session administrateur.",
     "loadError": "Impossible de récupérer les données.",
-    "manualError": "Le résultat du nettoyage n’a pas pu être confirmé. Consultez l’historique avant de réessayer."
+    "manualError": "Le résultat du nettoyage n’a pas pu être confirmé. Consultez l’historique avant de réessayer.",
+    "a11y": {
+      "admin": "Administration",
+      "detailOf": "Détail du {{date}} — {{job}}",
+      "close": "Fermer",
+      "dismiss": "Masquer le résultat"
+    }
   },
   "adminDashboard": {
     "eyebrow": "Espace privé",
@@ -135,7 +139,6 @@
     "loadError": "Les données de l’administration n’ont pas pu être chargées.",
     "saveError": "Le réglage n’a pas pu être enregistré. Réessayez.",
     "logout": "Se déconnecter",
-    "statsLabel": "Statistiques générales",
     "registeredUsers": "Comptes utilisateurs",
     "savedQuotes": "Citations enregistrées",
     "tags": "Tags",
@@ -148,37 +151,48 @@
     "notificationsTitle": "Notifications par email",
     "notificationsDescription": "Choisissez les événements pour lesquels recevoir un message.",
     "registrationNotifications": "M’avertir à chaque nouvelle inscription",
-    "deletionNotifications": "M’avertir à chaque suppression de compte"
+    "deletionNotifications": "M’avertir à chaque suppression de compte",
+    "a11y": {
+      "stats": "Statistiques générales"
+    }
   },
   "components": {
     "spinner": {
-      "loadingLabel": "Chargement"
+      "a11y": {
+        "loading": "Chargement"
+      }
     },
     "pagination": {
-      "ariaLabel": "Pagination",
       "previous": "Précédent",
-      "previousAriaLabel": "Page précédente",
       "next": "Suivant",
-      "nextAriaLabel": "Page suivante"
+      "a11y": {
+        "label": "Pagination",
+        "previous": "Page précédente",
+        "next": "Page suivante"
+      }
     },
     "toast": {
-      "closeButton": "Fermer le message"
+      "a11y": {
+        "closeButton": "Fermer le message"
+      }
     }
   },
   "header": {
     "brand": "Proust Club",
     "tagline": "À la recherche du temps perdu",
     "accountLink": "Mon compte",
-    "accountLinkUnverified": "Mon compte, adresse e-mail à confirmer",
-    "emailNeedsConfirmation": "adresse e-mail à confirmer",
-    "loggedInAs": "Connecté en tant que {{username}}",
     "logout": "Se déconnecter",
-    "accountMenuLabel": "Ouvrir le menu du compte",
-    "openNavigation": "Ouvrir la navigation dans l’œuvre",
-    "navigationLabel": "Navigation dans l’œuvre et le compte",
     "navigationTitle": "Explorer l’œuvre",
     "login": "Se connecter",
-    "register": "Créer un compte"
+    "register": "Créer un compte",
+    "a11y": {
+      "accountLinkUnverified": "Mon compte, adresse e-mail à confirmer",
+      "emailNeedsConfirmation": "adresse e-mail à confirmer",
+      "loggedInAs": "Connecté en tant que {{username}}",
+      "accountMenu": "Ouvrir le menu du compte",
+      "openNavigation": "Ouvrir la navigation dans l’œuvre",
+      "navigation": "Navigation dans l’œuvre et le compte"
+    }
   },
   "emailVerification": {
     "resentToast": "Email de confirmation renvoyé.",
@@ -191,13 +205,14 @@
   },
   "searchForm": {
     "placeholder": "Un mot ou une phrase…",
-    "ariaLabel": "Rechercher un passage",
-    "clearButton": "Effacer la recherche",
-    "submitButton": "Chercher"
+    "submitButton": "Chercher",
+    "a11y": {
+      "label": "Rechercher un passage",
+      "clearButton": "Effacer la recherche"
+    }
   },
   "searchPage": {
     "title": "Proust Club",
-    "resultLocation": "{{volume}} · {{part}}",
     "emptyState": "Aucun résultat pour « {{query}} ».",
     "typeToSearch": "Explorez l'oeuvre au fil des mots",
     "emptyStateNoQuotes": "Aucune citation sauvegardée pour le moment.",
@@ -205,23 +220,29 @@
     "emptyStateNoTextMatch": "Aucune citation ne correspond à cette recherche."
   },
   "detailModal": {
-    "showMoreBefore": "Afficher le paragraphe précédent",
-    "showMoreAfter": "Afficher le paragraphe suivant",
     "contextLoadError": "Le contexte du paragraphe n'a pas pu être chargé.",
-    "retryContext": "Réessayer"
+    "retryContext": "Réessayer",
+    "a11y": {
+      "showMoreBefore": "Afficher le paragraphe précédent",
+      "showMoreAfter": "Afficher le paragraphe suivant"
+    }
   },
   "searchResultDetailModal": {
-    "ariaLabel": "Résultat de recherche",
     "selectionHint": "Sélectionnez un passage dans le texte pour le conserver.",
     "savePassageButton": "Enregistrer ce passage",
     "authenticationTitle": "Enregistrer ce passage",
     "authenticationMessage": "Connectez-vous ou créez un compte pour conserver ce passage dans vos listes.",
-    "registerButton": "Créer un compte"
+    "registerButton": "Créer un compte",
+    "a11y": {
+      "label": "Résultat de recherche"
+    }
   },
   "resultList": {
     "resultCount_one": "{{count}} résultat",
     "resultCount_other": "{{count}} résultats",
-    "refreshing": "Mise à jour des résultats…"
+    "a11y": {
+      "refreshing": "Mise à jour des résultats…"
+    }
   },
   "quoteSelection": {
     "savedToast": "Citation enregistrée.",
@@ -234,18 +255,20 @@
     "duplicateListNameError": "Ce nom de liste est déjà utilisé. Choisissez un autre nom."
   },
   "tagPicker": {
-    "ariaLabel": "Choisir des tags",
-    "close": "Fermer",
-    "removeTag": "Retirer {{name}}",
     "searchPlaceholder": "Chercher un tag...",
-    "searchAriaLabel": "Chercher un tag",
     "createButton": "Créer « {{name}} »",
     "maxTagsReached": "Maximum : {{max}} tags par citation.",
     "saveButton": "Enregistrer",
     "saveWithoutTagButton": "Enregistrer sans tag",
     "cancelButton": "Annuler",
     "emptyState": "Aucun tag pour le moment. Saisissez un nom pour en créer un.",
-    "newListLabel": "Nom de la liste"
+    "newListLabel": "Nom de la liste",
+    "a11y": {
+      "label": "Choisir des tags",
+      "close": "Fermer",
+      "removeTag": "Retirer {{name}}",
+      "search": "Chercher un tag"
+    }
   },
   "auth": {
     "passwordCompromisedError": "Ce mot de passe est trop facile à deviner. Veuillez en choisir un autre."
@@ -258,16 +281,20 @@
     "matchesEmailError": "Le mot de passe ne peut pas être identique à votre adresse e-mail."
   },
   "formField": {
-    "showPassword": "Afficher le mot de passe",
-    "hidePassword": "Masquer le mot de passe"
+    "a11y": {
+      "showPassword": "Afficher le mot de passe",
+      "hidePassword": "Masquer le mot de passe"
+    }
   },
   "passwordValidation": {
     "passphraseSuggestion": "Vous pouvez utiliser plusieurs mots choisis au hasard.",
     "tooShortError": "{{label}} doit contenir au moins {{min}} caractères — $t(passwordValidation.passphraseSuggestion)",
     "defaultLabel": "Le mot de passe",
     "minLengthHint": "Choisissez un mot de passe d’au moins {{min}} caractères. Vous pouvez utiliser plusieurs mots choisis au hasard.",
-    "lengthInsufficient": "Longueur insuffisante.",
-    "lengthSatisfied": "Longueur suffisante."
+    "a11y": {
+      "lengthInsufficient": "Longueur insuffisante.",
+      "lengthSatisfied": "Longueur suffisante."
+    }
   },
   "loginForm": {
     "submitting": "Connexion en cours…",
@@ -373,6 +400,9 @@
     "expiredLinkError": "Ce lien de confirmation est invalide ou a expiré.",
     "backHomeLink": "Retour à l’accueil"
   },
+  "resultCard": {
+    "location": "{{volume}} · {{part}}"
+  },
   "quoteCard": {
     "deleteErrorToast": "La citation n'a pas pu être supprimée.",
     "deleteConfirm": "Supprimer cette citation ?",
@@ -380,16 +410,20 @@
   },
   "quoteDetailModal": {
     "commentSaveErrorToast": "Le commentaire n'a pas pu être enregistré.",
-    "ariaLabel": "Citation",
     "commentPlaceholder": "Ajouter un commentaire personnel...",
-    "commentAriaLabel": "Commentaire personnel",
-    "meta": "{{volumePrefix}}page {{page}} · {{date}}"
+    "meta": "{{volumePrefix}}page {{page}} · {{date}}",
+    "a11y": {
+      "label": "Citation",
+      "comment": "Commentaire personnel"
+    }
   },
   "quoteTagEditor": {
     "addErrorToast": "Le tag n'a pas pu être ajouté.",
     "removeErrorToast": "Le tag n'a pas pu être retiré.",
     "addPlaceholder": "Ajouter un tag...",
-    "addAriaLabel": "Ajouter un tag"
+    "a11y": {
+      "add": "Ajouter un tag"
+    }
   },
   "tagFilterBar": {
     "duplicateNameError": "Ce nom de tag est déjà utilisé.",
@@ -405,10 +439,6 @@
     "title": "Mes tags",
     "search": "Rechercher un tag…",
     "clear": "Tout décocher",
-    "clearSearch": "Effacer la recherche de tags",
-    "remove": "Retirer le filtre {{name}}",
-    "more_one": "Afficher l’autre tag sélectionné",
-    "more_other": "Afficher les {{count}} autres tags sélectionnés",
     "moreCount": "+{{count}}",
     "noMatch": "Aucun tag trouvé.",
     "noTags": "Vous n’avez pas encore de tags.",
@@ -419,49 +449,63 @@
     "close": "Fermer",
     "save": "Valider",
     "emptyName": "Saisissez un nom de tag.",
-    "ariaLabel": "Filtrer par tag",
+    "filterTitle": "Filtrer par tag",
     "allQuotes": "Toutes mes citations",
     "myQuotes": "Mes citations",
     "savedScopeFilter": "Mes citations enregistrées",
-    "renameTag": "Renommer {{name}}",
-    "deleteTag": "Supprimer {{name}}"
+    "a11y": {
+      "clearSearch": "Effacer la recherche de tags",
+      "remove": "Retirer le filtre {{name}}",
+      "more_one": "Afficher l’autre tag sélectionné",
+      "more_other": "Afficher les {{count}} autres tags sélectionnés",
+      "renameTag": "Renommer {{name}}",
+      "deleteTag": "Supprimer {{name}}"
+    }
   },
   "volumeList": {
     "allWork": "Toute l’œuvre",
-    "expandParts": "Afficher les parties de {{title}}",
-    "collapseParts": "Masquer les parties de {{title}}"
+    "a11y": {
+      "expandParts": "Afficher les parties de {{title}}",
+      "collapseParts": "Masquer les parties de {{title}}"
+    }
   },
   "workBreadcrumb": {
-    "ariaLabel": "Lieu sélectionné dans l’œuvre",
     "allWorkCompact": "L’œuvre",
-    "returnToAllWork": "Revenir à toute l’œuvre",
-    "returnToAllWorkFromVolume": "Revenir à toute l’œuvre depuis le tome {{title}}",
-    "returnToVolume": "Revenir au tome {{title}}",
-    "returnToVolumeFromPart": "Désélectionner {{partTitle}} et revenir au tome {{volumeTitle}}"
+    "a11y": {
+      "label": "Lieu sélectionné dans l’œuvre",
+      "returnToAllWork": "Revenir à toute l’œuvre",
+      "returnToAllWorkFromVolume": "Revenir à toute l’œuvre depuis le tome {{title}}",
+      "returnToVolume": "Revenir au tome {{title}}",
+      "returnToVolumeFromPart": "Désélectionner {{partTitle}} et revenir au tome {{volumeTitle}}"
+    }
   },
   "timelineBar": {
     "loadError": "La frise n'a pas pu être chargée.",
-    "ariaLabel": "Frise des tomes",
-    "volumeFilterAriaLabel": "Filtrer par tome",
-    "trackAriaLabel": "Structure des tomes et positions de mes citations",
-    "corpusTrackAriaLabel": "Structure des tomes de l’œuvre",
-    "zoomedTrackAriaLabel": "Tome {{title}}, parties : {{parts}}, et positions de mes citations",
-    "zoomedCorpusTrackAriaLabel": "Tome {{title}}, parties : {{parts}}",
-    "searchTrackAriaLabel": "Résultats de recherche dans les sept tomes",
-    "searchZoomedTrackAriaLabel": "{{count}} passages trouvés dans le tome {{title}} et ses parties : {{parts}}",
-    "searchPartTrackAriaLabel": "{{count}} passages trouvés dans la partie {{title}} du tome {{volume}}",
-    "zoomOnVolume": "Filtrer les résultats sur {{title}} et zoomer sur ce tome",
-    "zoomOnVolumeWithCount": "Filtrer sur {{title}}, {{count}} passages trouvés, et zoomer sur ce tome",
-    "zoomOutOfVolume": "Afficher les résultats de tous les tomes",
-    "zoomOutOfVolumeWithCount": "Afficher tous les résultats ; {{count}} passages trouvés dans ce tome",
-    "zoomOnPart": "Filtrer les résultats sur {{title}} et zoomer sur cette partie",
-    "zoomOnPartWithCount": "Filtrer sur {{title}}, {{count}} passages trouvés, et zoomer sur cette partie",
-    "returnToVolume": "Revenir au tome {{title}}",
-    "returnToVolumeWithCount": "Revenir au tome {{title}} ; {{count}} passages trouvés dans cette partie",
-    "partTrackAriaLabel": "Partie {{title}} du tome {{volume}} et positions de mes citations",
-    "corpusPartTrackAriaLabel": "Partie {{title}} du tome {{volume}}",
-    "bookmarkAriaLabel": "Citation page {{page}}",
-    "bookmarkDuplicatePageAriaLabel": "Citation page {{page}}, {{index}} sur {{total}}",
-    "searchMatchAriaLabel": "Passage trouvé page {{page}} : {{preview}}"
+    "a11y": {
+      "savedMarkers": "Signets des citations enregistrées",
+      "searchMarkers": "Signets des résultats de recherche",
+      "markerNavigationHint": "Utilisez les flèches gauche et droite pour parcourir les signets et appuyez sur Entrée pour ouvrir un passage.",
+      "label": "Frise des tomes",
+      "volumeFilter": "Filtrer par tome",
+      "track": "Structure des tomes et positions de mes citations",
+      "corpusTrack": "Structure des tomes de l’œuvre",
+      "zoomedTrack": "Tome {{title}}, parties : {{parts}}, et positions de mes citations",
+      "zoomedCorpusTrack": "Tome {{title}}, parties : {{parts}}",
+      "searchTrack": "Résultats de recherche dans les sept tomes",
+      "searchZoomedTrack": "{{count}} passages trouvés dans le tome {{title}} et ses parties : {{parts}}",
+      "searchPartTrack": "{{count}} passages trouvés dans la partie {{title}} du tome {{volume}}",
+      "zoomOnVolume": "Filtrer les résultats sur {{title}} et zoomer sur ce tome",
+      "zoomOnVolumeWithCount": "Filtrer sur {{title}}, {{count}} passages trouvés, et zoomer sur ce tome",
+      "zoomOutOfVolume": "Afficher les résultats de tous les tomes",
+      "zoomOutOfVolumeWithCount": "Afficher tous les résultats ; {{count}} passages trouvés dans ce tome",
+      "zoomOnPart": "Filtrer les résultats sur {{title}} et zoomer sur cette partie",
+      "zoomOnPartWithCount": "Filtrer sur {{title}}, {{count}} passages trouvés, et zoomer sur cette partie",
+      "returnToVolume": "Revenir au tome {{title}}",
+      "returnToVolumeWithCount": "Revenir au tome {{title}} ; {{count}} passages trouvés dans cette partie",
+      "partTrack": "Partie {{title}} du tome {{volume}} et positions de mes citations",
+      "corpusPartTrack": "Partie {{title}} du tome {{volume}}",
+      "bookmark": "Citation page {{page}}, signet {{index}} sur {{total}}",
+      "searchMatch": "Passage trouvé page {{page}}, signet {{index}} sur {{total}} : {{preview}}"
+    }
   }
 }

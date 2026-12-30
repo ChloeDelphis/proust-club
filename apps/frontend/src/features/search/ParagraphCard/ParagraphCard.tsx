@@ -1,8 +1,7 @@
-import { useTranslation } from 'react-i18next'
 import type { SearchHit } from '../../../api/search'
+import ResultCard from '../../../components/ResultCard/ResultCard'
 import QuoteSelection from '../QuoteSelection/QuoteSelection'
 import { createSearchExcerpt } from '../createSearchExcerpt'
-import styles from './ParagraphCard.module.css'
 import type { GuestQuoteSaveDraft } from '../guestQuoteSaveContext'
 
 interface ParagraphCardProps {
@@ -15,17 +14,13 @@ interface ParagraphCardProps {
 // The excerpt opens details on click, while an active native selection remains reserved for
 // QuoteSelection's "Sauvegarder" flow.
 export default function ParagraphCard({ hit, onOpenDetail, resumeDraft = null, searchContext = { query: '', page: 0, volumeId: null, partId: null } }: ParagraphCardProps) {
-  const { t } = useTranslation()
   const { paragraphId, text, startOffset, endOffset, volume, part } = hit
   const excerpt = createSearchExcerpt(text, { start: startOffset, end: endOffset })
   const excerptText = text.slice(excerpt.start, excerpt.end)
+  const openDetail = () => onOpenDetail(hit)
+
   return (
-    <article className={styles.root}>
-      <header className={styles.header}>
-        <span className={styles.location}>
-          {t('searchPage.resultLocation', { volume, part })}
-        </span>
-      </header>
+    <ResultCard volume={volume} part={part} onOpenDetail={openDetail}>
       <QuoteSelection
         paragraphId={paragraphId}
         text={excerptText}
@@ -33,10 +28,10 @@ export default function ParagraphCard({ hit, onOpenDetail, resumeDraft = null, s
         sourceOffset={excerpt.start}
         hasLeadingEllipsis={excerpt.hasLeadingEllipsis}
         hasTrailingEllipsis={excerpt.hasTrailingEllipsis}
-        onOpenDetail={() => onOpenDetail(hit)}
+        onOpenDetail={openDetail}
         resumeDraft={resumeDraft}
         searchContext={searchContext}
       />
-    </article>
+    </ResultCard>
   )
 }

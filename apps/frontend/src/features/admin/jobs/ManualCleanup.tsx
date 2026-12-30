@@ -48,7 +48,7 @@ export default function ManualCleanup() {
     {result && <section role="status" className={styles.receipt}>
       <div className={styles.heading}>
         <strong>{t('adminJobs.completed')}</strong>
-        <button className={styles.dismiss} onClick={() => cleanup.reset()} aria-label={t('adminJobs.dismiss')}>×</button>
+        <button className={styles.dismiss} onClick={() => cleanup.reset()} aria-label={t('adminJobs.a11y.dismiss')}>×</button>
       </div>
       <p>{t('adminJobs.receipt', { time: dateTime(result.finishedAt, true), duration: duration(result.durationMs) })}</p>
       <Counts result={result} total={result.totalDeleted} />

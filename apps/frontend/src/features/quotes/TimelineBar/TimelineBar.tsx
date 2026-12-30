@@ -7,7 +7,6 @@ import Spinner from '../../../components/Spinner/Spinner'
 import ErrorMessage from '../../../components/ErrorMessage/ErrorMessage'
 import WorkBreadcrumb from '../../../components/WorkBreadcrumb/WorkBreadcrumb'
 import QuoteHoverPreview from '../QuoteHoverPreview/QuoteHoverPreview'
-import { useTimeline } from '../useTimeline'
 import { useVolumes } from '../useVolumes'
 import { positionTimelineQuotes } from './positionTimelineQuotes'
 import type { TimelineBarProps, TimelinePreview } from './TimelineBar.types'
@@ -26,28 +25,26 @@ const EMPTY_SEARCH_MARKERS: SearchOverviewMarker[] = []
 const EMPTY_COUNTS = new Map<number, number>()
 
 export default function TimelineBar({
-  isConnected,
-  activeTagIds,
-  timelineText = '',
+  savedQuotes,
   previewQuery,
   selectedVolumeId,
   selectedPartId,
   hoveredResultId,
-  corpusSearchActive = false,
   corpusSearchOverview,
   onSelectVolume,
   onSelectPart,
+  onOpenSearchMatch,
   onOpenQuote,
 }: TimelineBarProps) {
   const { t } = useTranslation()
   const [hoveredPreview, setHoveredPreview] = useState<TimelinePreview | null>(null)
 
   const volumesQuery = useVolumes()
-  const timelineQuery = useTimeline(activeTagIds, timelineText, isConnected && !corpusSearchActive)
+  const corpusSearchActive = corpusSearchOverview !== undefined
   const volumes = volumesQuery.data ?? EMPTY_VOLUMES
-  const quotes = isConnected && !corpusSearchActive ? timelineQuery.data?.quotes ?? EMPTY_QUOTES : EMPTY_QUOTES
+  const quotes = savedQuotes ?? EMPTY_QUOTES
   const isPending = volumesQuery.isPending
-  const isError = volumesQuery.isError || (isConnected && !corpusSearchActive && timelineQuery.isError)
+  const isError = volumesQuery.isError
 
   // Hooks below must run unconditionally (before the isPending/isError/empty early returns).
   const volumesById = useMemo(
@@ -75,13 +72,13 @@ export default function TimelineBar({
     [corpusSearchOverview],
   )
   const visibleSearchMarkers = useMemo(() => {
-    if (!corpusSearchActive || !corpusSearchOverview) return EMPTY_SEARCH_MARKERS
+    if (!corpusSearchOverview) return EMPTY_SEARCH_MARKERS
     return corpusSearchOverview.markers.filter(marker => {
       if (selectedVolume && marker.volumeId !== selectedVolume.id) return false
-      if (selectedPart && (marker.pageNumber < selectedPart.startPage || marker.pageNumber >= (selectedPartEndExclusive ?? Number.POSITIVE_INFINITY))) return false
+      if (selectedPart && marker.partId !== selectedPart.id) return false
       return true
     })
-  }, [corpusSearchActive, corpusSearchOverview, selectedVolume, selectedPart, selectedPartEndExclusive])
+  }, [corpusSearchOverview, selectedVolume, selectedPart])
 
   const range = useMemo(() => {
     if (volumes.length === 0) return { minPage: 0, maxPage: 0 }
@@ -112,12 +109,19 @@ export default function TimelineBar({
     [visibleSearchMarkers, animatedRange],
   )
 
+  // Removing a focused or hovered marker does not necessarily fire blur or mouseleave.
+  const source = hoveredPreview?.source
+  if (source && !visibleSearchMarkers.some(marker => marker === source)
+    && !quoteGroups.some(group => group.quotes[0] === source)) {
+    setHoveredPreview(null)
+  }
+
   if (isPending) return <Spinner />
   if (isError) return <ErrorMessage message={t('timelineBar.loadError')} />
   if (volumes.length === 0) return null
 
   return (
-    <section className={styles.root} aria-label={t('timelineBar.ariaLabel')}>
+    <section className={styles.root} aria-label={t('timelineBar.a11y.label')}>
       <div className={styles.zoomTitle}>
         {selectedVolume && (
           <WorkBreadcrumb
@@ -137,23 +141,23 @@ export default function TimelineBar({
         role="group"
         aria-label={selectedPart
           ? t(corpusSearchActive
-            ? 'timelineBar.searchPartTrackAriaLabel'
-            : isConnected ? 'timelineBar.partTrackAriaLabel' : 'timelineBar.corpusPartTrackAriaLabel', {
+            ? 'timelineBar.a11y.searchPartTrack'
+            : savedQuotes ? 'timelineBar.a11y.partTrack' : 'timelineBar.a11y.corpusPartTrack', {
             title: selectedPart.title,
             volume: selectedVolume?.title,
             count: partCounts.get(selectedPart.id) ?? 0,
           })
           : selectedVolume
             ? t(corpusSearchActive
-              ? 'timelineBar.searchZoomedTrackAriaLabel'
-              : isConnected ? 'timelineBar.zoomedTrackAriaLabel' : 'timelineBar.zoomedCorpusTrackAriaLabel', {
+              ? 'timelineBar.a11y.searchZoomedTrack'
+              : savedQuotes ? 'timelineBar.a11y.zoomedTrack' : 'timelineBar.a11y.zoomedCorpusTrack', {
               title: selectedVolume.title,
               parts: selectedVolume.parts.map(part => part.title).join(', '),
               count: volumeCounts.get(selectedVolume.id) ?? 0,
             })
           : t(corpusSearchActive
-            ? 'timelineBar.searchTrackAriaLabel'
-            : isConnected ? 'timelineBar.trackAriaLabel' : 'timelineBar.corpusTrackAriaLabel')}
+            ? 'timelineBar.a11y.searchTrack'
+            : savedQuotes ? 'timelineBar.a11y.track' : 'timelineBar.a11y.corpusTrack')}
       >
         <rect x={0} y={0} width={viewBoxWidth} height={TITLE_TRACK_HEIGHT} className={styles.titleTrackBackground} />
         <rect
@@ -196,8 +200,16 @@ export default function TimelineBar({
           />
         )}
         {corpusSearchActive ? (
-          <SearchMatches hoveredResultId={hoveredResultId} groups={searchGroups} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} viewBoxScale={viewBoxScale} />
-        ) : isConnected && (
+          <SearchMatches
+            hoveredResultId={hoveredResultId}
+            groups={searchGroups}
+            onOpen={marker => onOpenSearchMatch(marker.paragraphId, visibleSearchMarkers.indexOf(marker))}
+            onHoverChange={setHoveredPreview}
+            t={t}
+            viewBoxWidth={viewBoxWidth}
+            viewBoxScale={viewBoxScale}
+          />
+        ) : savedQuotes && (
           <Bookmarks hoveredResultId={hoveredResultId} groups={quoteGroups} onOpen={onOpenQuote} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} viewBoxScale={viewBoxScale} />
         )}
       </svg>

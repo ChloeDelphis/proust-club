@@ -69,12 +69,12 @@ export default function TagManager({ tags, trigger, onClose, onDeleted }: Props)
                 ) : (
                   <div className={styles.actions}>
                     <span>{tag.name}</span>
-                    <button type="button" disabled={mutation.isPending} aria-label={t('tagFilterBar.renameTag', { name: tag.name })}
+                    <button type="button" disabled={mutation.isPending} aria-label={t('tagFilterBar.a11y.renameTag', { name: tag.name })}
                       onClick={() => { mutation.reset(); setAction({ kind: 'rename', id: tag.id, name: tag.name }) }}>
                       {t('tagFilterBar.rename')}
                     </button>
                     <button type="button" disabled={mutation.isPending} className={styles.danger}
-                      aria-label={t('tagFilterBar.deleteTag', { name: tag.name })}
+                      aria-label={t('tagFilterBar.a11y.deleteTag', { name: tag.name })}
                       onClick={() => { mutation.reset(); setAction({ kind: 'delete', id: tag.id }) }}>
                       {t('tagFilterBar.delete')}
                     </button>
@@ -113,7 +113,7 @@ function TagAction({ tag, action, onChange, onCancel, onSubmit, pending, error }
       {deleting ? <p>{t('tagFilterBar.deleteConfirm', { name: tag.name })}</p> : (
         <input autoFocus onFocus={event => event.target.select()} className={styles.input}
           value={action.name} onChange={event => onChange({ ...action, name: event.target.value })}
-          maxLength={MAX_RENAMED_TAG_LENGTH} disabled={pending} aria-label={t('tagFilterBar.renameTag', { name: tag.name })} />
+          maxLength={MAX_RENAMED_TAG_LENGTH} disabled={pending} aria-label={t('tagFilterBar.a11y.renameTag', { name: tag.name })} />
       )}
       {(empty || error) && <p role="alert" className={styles.danger}>{t(empty ? 'tagFilterBar.emptyName' : message)}</p>}
       <div className={styles.actions}>

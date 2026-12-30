@@ -86,14 +86,14 @@ export function VolumeZones({
               aria-label={resultCount !== undefined
                 ? isActive
                   ? selectedPartId !== null
-                    ? t('timelineBar.returnToVolumeWithCount', { title: volume.title, count: resultCount })
-                    : t('timelineBar.zoomOutOfVolumeWithCount', { count: resultCount })
-                  : t('timelineBar.zoomOnVolumeWithCount', { title: volume.title, count: resultCount })
+                    ? t('timelineBar.a11y.returnToVolumeWithCount', { title: volume.title, count: resultCount })
+                    : t('timelineBar.a11y.zoomOutOfVolumeWithCount', { count: resultCount })
+                  : t('timelineBar.a11y.zoomOnVolumeWithCount', { title: volume.title, count: resultCount })
                 : isActive
                   ? selectedPartId !== null
-                    ? t('timelineBar.returnToVolume', { title: volume.title })
-                    : t('timelineBar.zoomOutOfVolume')
-                  : t('timelineBar.zoomOnVolume', { title: volume.title })}
+                    ? t('timelineBar.a11y.returnToVolume', { title: volume.title })
+                    : t('timelineBar.a11y.zoomOutOfVolume')
+                  : t('timelineBar.a11y.zoomOnVolume', { title: volume.title })}
               onClick={() => onSelect(volume.id)}
               onKeyDown={activateOnEnterOrSpace(() => onSelect(volume.id))}
             />
@@ -208,11 +208,11 @@ export function PartStructure({
               aria-hidden={isHidden}
               aria-label={resultCount !== undefined
                 ? isSelected
-                  ? t('timelineBar.returnToVolumeWithCount', { title: volume.title, count: resultCount })
-                  : t('timelineBar.zoomOnPartWithCount', { title: part.title, count: resultCount })
+                  ? t('timelineBar.a11y.returnToVolumeWithCount', { title: volume.title, count: resultCount })
+                  : t('timelineBar.a11y.zoomOnPartWithCount', { title: part.title, count: resultCount })
                 : isSelected
-                  ? t('timelineBar.returnToVolume', { title: volume.title })
-                  : t('timelineBar.zoomOnPart', { title: part.title })}
+                  ? t('timelineBar.a11y.returnToVolume', { title: volume.title })
+                  : t('timelineBar.a11y.zoomOnPart', { title: part.title })}
               aria-pressed={isSelected}
               onClick={() => onSelectPart(part.id, volume.id)}
               onKeyDown={activateOnEnterOrSpace(() => onSelectPart(part.id, volume.id))}

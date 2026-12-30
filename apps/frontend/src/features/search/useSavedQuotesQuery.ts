@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
+import { keepPreviousPage } from './keepPreviousPage'
 import { listQuotes } from '../../api/quote'
 import { SEARCH_PAGE_SIZE } from './searchConstants'
 
@@ -12,8 +13,9 @@ type SavedQuotesQueryParams = {
 }
 
 export function useSavedQuotesQuery({ tagIds, query, volumeId, partId, page, enabled }: SavedQuotesQueryParams) {
+  const filters = ['quotes', tagIds, query, volumeId, partId]
   return useQuery({
-    queryKey: ['quotes', tagIds, query, volumeId, partId, page],
+    queryKey: [...filters, page],
     queryFn: async ({ signal }) => {
       const params = {
         tagId: tagIds.length ? tagIds : undefined,
@@ -31,6 +33,6 @@ export function useSavedQuotesQuery({ tagIds, query, volumeId, partId, page, ena
       return response
     },
     enabled,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousPage(filters),
   })
 }

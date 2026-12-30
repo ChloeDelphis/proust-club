@@ -20,4 +20,4 @@ The paginated search still supplies full paragraphs for reading, highlighting an
 - PostgreSQL still examines candidate paragraphs. Both search requests share the [per-IP limit](../features/rate-limiting.md#default-limits).
 - Revisit the unpaginated marker response if the corpus grows substantially.
 
-See [corpus search](../features/search.md) and [the personal timeline](../features/personal-timeline.md).
+See [corpus search](../features/search.md) and [the timeline](../features/timeline.md).

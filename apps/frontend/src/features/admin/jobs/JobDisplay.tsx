@@ -52,7 +52,7 @@ export function JobDialog({ title, onClose, children, busy }: DialogProps) {
       <Dialog.Portal>
         <Dialog.Backdrop className={dialog.backdrop} />
         <Dialog.Popup className={dialog.popup}>
-          <Dialog.Close className={dialog.closeButton} disabled={busy} aria-label={t('adminJobs.close')}>×</Dialog.Close>
+          <Dialog.Close className={dialog.closeButton} disabled={busy} aria-label={t('adminJobs.a11y.close')}>×</Dialog.Close>
           <Dialog.Title className={dialog.title}>{title}</Dialog.Title>
           {children}
         </Dialog.Popup>

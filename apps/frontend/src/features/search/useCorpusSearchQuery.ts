@@ -1,4 +1,5 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
+import { keepPreviousPage } from './keepPreviousPage'
 import { searchParagraphs } from '../../api/search'
 import { SEARCH_PAGE_SIZE } from './searchConstants'
 
@@ -11,8 +12,9 @@ type CorpusSearchQueryParams = {
 }
 
 export function useCorpusSearchQuery({ query, volumeId, partId, page, enabled }: CorpusSearchQueryParams) {
+  const filters = ['search', query, volumeId, partId]
   return useQuery({
-    queryKey: ['search', query, volumeId, partId, page],
+    queryKey: [...filters, page],
     queryFn: ({ signal }) => searchParagraphs({
       q: query,
       volumeId: volumeId ?? undefined,
@@ -21,6 +23,6 @@ export function useCorpusSearchQuery({ query, volumeId, partId, page, enabled }:
       size: SEARCH_PAGE_SIZE,
     }, signal),
     enabled,
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousPage(filters),
   })
 }

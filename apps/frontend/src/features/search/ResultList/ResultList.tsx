@@ -23,7 +23,7 @@ export default function ResultList<T>({ results, getKey, onHover, renderItem, to
     <>
       {isFetching && (
         <span className={styles.visuallyHidden} role="status">
-          {t('resultList.refreshing')}
+          {t('resultList.a11y.refreshing')}
         </span>
       )}
       <section

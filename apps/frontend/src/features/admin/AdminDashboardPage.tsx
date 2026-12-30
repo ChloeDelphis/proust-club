@@ -36,7 +36,7 @@ export default function AdminDashboardPage() {
     <>
       <h1 className={styles.title}>{t('adminDashboard.title')}</h1>
 
-      <section className={styles.stats} aria-label={t('adminDashboard.statsLabel')}>
+      <section className={styles.stats} aria-label={t('adminDashboard.a11y.stats')}>
         <article className={styles.statCard}>
           <span className={styles.statLabel}>{t('adminDashboard.registeredUsers')}</span>
           <strong>{dashboard.registeredUsers.toLocaleString()}</strong>

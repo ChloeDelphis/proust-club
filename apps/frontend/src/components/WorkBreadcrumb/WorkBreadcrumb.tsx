@@ -11,13 +11,13 @@ export default function WorkBreadcrumb({ volume, part, onSelectAllWork, onSelect
   const rootClassName = part ? `${styles.root} ${styles.hasSelectedPart}` : styles.root
 
   return (
-    <nav className={rootClassName} aria-label={t('workBreadcrumb.ariaLabel')}>
+    <nav className={rootClassName} aria-label={t('workBreadcrumb.a11y.label')}>
       <ol className={styles.list}>
         <li className={`${styles.item} ${styles.rootItem}`}>
           <button
             type="button"
             className={styles.link}
-            aria-label={volume ? t('workBreadcrumb.returnToAllWork') : t('volumeList.allWork')}
+            aria-label={volume ? t('workBreadcrumb.a11y.returnToAllWork') : t('volumeList.allWork')}
             aria-current={volume ? undefined : 'page'}
             onClick={onSelectAllWork}
           >
@@ -33,8 +33,8 @@ export default function WorkBreadcrumb({ volume, part, onSelectAllWork, onSelect
                 type="button"
                 className={styles.link}
                 aria-label={part
-                  ? t('workBreadcrumb.returnToVolume', { title: volume.title })
-                  : t('workBreadcrumb.returnToAllWorkFromVolume', { title: volume.title })}
+                  ? t('workBreadcrumb.a11y.returnToVolume', { title: volume.title })
+                  : t('workBreadcrumb.a11y.returnToAllWorkFromVolume', { title: volume.title })}
                 aria-current={part ? undefined : 'page'}
                 onClick={onSelectVolume}
               >
@@ -52,7 +52,7 @@ export default function WorkBreadcrumb({ volume, part, onSelectAllWork, onSelect
               <button
                 type="button"
                 className={`${styles.link} ${styles.partLink}`}
-                aria-label={t('workBreadcrumb.returnToVolumeFromPart', { partTitle: part.title, volumeTitle: volume.title })}
+                aria-label={t('workBreadcrumb.a11y.returnToVolumeFromPart', { partTitle: part.title, volumeTitle: volume.title })}
                 aria-current="page"
                 onClick={() => onSelectPart(part.id, volume.id)}
               >

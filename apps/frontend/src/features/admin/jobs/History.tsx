@@ -130,7 +130,7 @@ function ExecutionTable({ rows, open, showJob }: { rows: Execution[]; showJob: b
           <td className={styles.runDuration}><span className={styles.mobileLabel}>{t('adminJobs.duration')} </span>{duration(run.durationMs)}</td>
           <td className={styles.runResult}>{summary(run)}</td>
           <td><button className={styles.detail} onClick={() => open(run)}
-            aria-label={t('adminJobs.detailOf', { date: dateTime(run.startedAt, true), job: t('adminJobs.' + run.jobName + '.tab') })}>
+            aria-label={t('adminJobs.a11y.detailOf', { date: dateTime(run.startedAt, true), job: t('adminJobs.' + run.jobName + '.tab') })}>
             {t('adminJobs.detail')}
           </button></td>
         </tr>

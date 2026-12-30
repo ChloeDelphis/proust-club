@@ -50,7 +50,7 @@ export default function FormField({ label, hint, error, feedback, reserveErrorSp
           <button
             className={styles.visibilityToggle}
             type="button"
-            aria-label={t(isPasswordVisible ? 'formField.hidePassword' : 'formField.showPassword')}
+            aria-label={t(isPasswordVisible ? 'formField.a11y.hidePassword' : 'formField.a11y.showPassword')}
             onClick={() => setIsPasswordVisible(visible => !visible)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -81,8 +81,8 @@ export default function FormField({ label, hint, error, feedback, reserveErrorSp
                 {hintStatus === 'idle'
                   ? ''
                   : t(hintStatus === 'success'
-                    ? 'passwordValidation.lengthSatisfied'
-                    : 'passwordValidation.lengthInsufficient')}
+                    ? 'passwordValidation.a11y.lengthSatisfied'
+                    : 'passwordValidation.a11y.lengthInsufficient')}
               </span>
             </>
           )}

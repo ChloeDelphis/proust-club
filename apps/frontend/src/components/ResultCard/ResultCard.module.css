@@ -1,0 +1,65 @@
+.root {
+  --color-text-selection-bg: var(--color-result-card-selection);
+  margin-inline: calc(-1 * var(--space-3));
+  transition: background-color var(--motion-duration-fast) var(--motion-ease-standard);
+}
+
+.root:has(:is(.location, .text):is(:hover, :focus-visible)) {
+  background-color: var(--color-result-hover);
+}
+
+.location,
+.text {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.location {
+  padding: var(--space-5) var(--space-3) var(--space-1-5);
+  color: var(--color-accent);
+  font-family: var(--font-brand);
+  font-size: var(--text-preview);
+  line-height: var(--line-height-snug);
+}
+
+.text {
+  padding: var(--space-2-5) var(--space-3);
+  color: var(--color-text);
+  font-family: var(--font-reading);
+  font-size: var(--text-excerpt);
+  line-height: var(--line-height-excerpt);
+  text-wrap: pretty;
+}
+
+.root:not(:has(> .footer)) .text {
+  padding-bottom: calc(var(--space-2-5) + var(--space-5));
+}
+
+.location:focus-visible,
+.text:focus-visible {
+  outline: 2px solid var(--color-accent);
+}
+
+.footer {
+  padding: var(--space-2) var(--space-3) var(--space-5);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+@media (width < 33rem) {
+  .location {
+    font-size: var(--text-sm);
+  }
+
+  .text {
+    font-size: var(--text-preview);
+  }
+}

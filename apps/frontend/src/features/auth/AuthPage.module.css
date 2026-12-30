@@ -81,7 +81,6 @@
 .root a:visited {
   color: var(--color-accent);
   text-decoration-color: var(--color-border);
-  text-underline-offset: var(--space-1);
 }
 
 .root a:hover {

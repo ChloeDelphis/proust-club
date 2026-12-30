@@ -63,7 +63,7 @@ export default function QuoteDetailModal({ quote, volumeTitle, onTagsChange, onC
   return (
     <DetailModal
       paragraphId={quote?.paragraphId ?? null}
-      ariaLabel={t('quoteDetailModal.ariaLabel')}
+      ariaLabel={t('quoteDetailModal.a11y.label')}
       onOpenChange={open => { if (!open) handleClose() }}
       closeDisabled={updateCommentMutation.isPending}
       centerContent={quote && <p className={styles.text}>{quote.selectedText}</p>}
@@ -75,7 +75,7 @@ export default function QuoteDetailModal({ quote, volumeTitle, onTagsChange, onC
             onChange={event => setCommentDraft(event.target.value)}
             maxLength={COMMENT_MAX_LENGTH}
             placeholder={t('quoteDetailModal.commentPlaceholder')}
-            aria-label={t('quoteDetailModal.commentAriaLabel')}
+            aria-label={t('quoteDetailModal.a11y.comment')}
           />
 
           <QuoteTagEditor quoteId={quote.id} tags={quote.tags} onTagsChange={onTagsChange} />

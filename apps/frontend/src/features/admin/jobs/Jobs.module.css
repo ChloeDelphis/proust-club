@@ -39,7 +39,7 @@ article.card { container-type: inline-size; margin-top: var(--space-4); padding:
 }
 .historyLink:hover { color: var(--color-accent-hover); border-color: currentColor; text-decoration: underline; }
 .historyLink svg { flex-shrink: 0; }
-.secondary:hover, .detail:hover { background: var(--color-result-card); border-color: var(--color-accent); }
+.secondary:hover, .detail:hover { background: var(--color-surface-blush); border-color: var(--color-accent); }
 .primary:disabled, .secondary:disabled { opacity: .7; cursor: wait; }
 .schedule, .status {
   display: inline-flex;
@@ -127,7 +127,7 @@ article.card { container-type: inline-size; margin-top: var(--space-4); padding:
 .results > [role="alert"], .receipt { flex-basis: 100%; }
 .receipt {
   padding: var(--space-4);
-  background: var(--color-result-card);
+  background: var(--color-surface-blush);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
 }

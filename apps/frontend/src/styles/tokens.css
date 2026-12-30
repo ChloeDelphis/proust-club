@@ -29,6 +29,7 @@
 
   /* Sand, apricot, orange and yellow */
   --sand: #f3dec4;
+  --linen: #ded8d2;
   --apricot: #f7e8d4;
   --ochre: #bc874f;
 
@@ -60,7 +61,10 @@
 
   --color-page-bg: var(--white);
   --color-surface: var(--white);
-  --color-result-card: var(--blush-surface);
+  --color-surface-blush: var(--blush-surface);
+  --color-result-divider: var(--linen);
+  --color-result-hover: var(--blush-1);
+  --color-result-card-selection: var(--rose-2);
   --color-selection-bg: var(--blush-2);
   --color-text-selection-bg: var(--blush-2);
   --color-surface-subtle: var(--sand);
@@ -133,6 +137,7 @@
   --text-sm: 1rem;
   --text-preview: 1.0625rem;
   --text-md: 1.125rem;
+  --text-excerpt: 1.1875rem;
   --text-lg: 1.25rem;
   --text-xl: 1.5rem;
   --text-2xl: 1.875rem;
@@ -143,6 +148,7 @@
   --line-height-snug: 1.4;
   --line-height-normal: 1.5;
   --line-height-relaxed: 1.6;
+  --line-height-excerpt: 1.66;
   --line-height-loose: 1.75;
 
   /* Typography — letter spacing */

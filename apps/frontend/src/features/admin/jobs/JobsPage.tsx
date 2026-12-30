@@ -181,7 +181,7 @@ function RetentionHelp() {
   }, [mode])
 
   return <span ref={root} onPointerLeave={() => { if (mode === 'preview') setMode(null) }}>
-    <button type="button" className={styles.info} aria-label={t('adminJobs.retention.helpLabel')}
+    <button type="button" className={styles.info} aria-label={t('adminJobs.retention.a11y.help')}
       aria-describedby={id} onFocus={() => setMode('preview')} onBlur={() => setMode(null)}
       onPointerEnter={event => { if (event.pointerType === 'mouse') setMode(mode ?? 'preview') }}
       onClick={() => setMode(mode === 'pinned' ? null : 'pinned')}>
