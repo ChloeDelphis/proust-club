@@ -17,10 +17,10 @@ export default function Pagination({ page, size, total, onPageChange }: Paginati
   const hasNext = page < totalPages - 1
 
   return (
-    <nav className={styles.root} aria-label={t('components.pagination.ariaLabel')}>
+    <nav className={styles.root} aria-label={t('components.pagination.a11y.label')}>
       <button
         className={styles.pageButton}
-        aria-label={t('components.pagination.previousAriaLabel')}
+        aria-label={t('components.pagination.a11y.previous')}
         onClick={() => onPageChange(page - 1)}
         disabled={!hasPrev}
       >
@@ -30,7 +30,7 @@ export default function Pagination({ page, size, total, onPageChange }: Paginati
       <span className={styles.pageInfo}>{page + 1} / {totalPages}</span>
       <button
         className={styles.pageButton}
-        aria-label={t('components.pagination.nextAriaLabel')}
+        aria-label={t('components.pagination.a11y.next')}
         onClick={() => onPageChange(page + 1)}
         disabled={!hasNext}
       >

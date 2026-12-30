@@ -265,7 +265,7 @@ export default function SearchResultDetailModal({
   return (
     <DetailModal
       paragraphId={hit?.paragraphId ?? unresolvedMarker?.paragraphId ?? null}
-      ariaLabel={t('searchResultDetailModal.ariaLabel')}
+      ariaLabel={t('searchResultDetailModal.a11y.label')}
       contextTextClassName={styles.text}
       closeDisabled={createQuoteMutation.isPending}
       isDimmed={phase === 'authPrompt'}

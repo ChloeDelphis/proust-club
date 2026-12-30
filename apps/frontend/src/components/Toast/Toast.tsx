@@ -47,7 +47,7 @@ export default function Toast({ toast, onDismiss }: ToastProps) {
       <button
         type="button"
         className={styles.closeButton}
-        aria-label={t('components.toast.closeButton')}
+        aria-label={t('components.toast.a11y.closeButton')}
         onClick={onDismiss}
       >
         <span aria-hidden="true">×</span>

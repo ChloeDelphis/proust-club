@@ -48,7 +48,7 @@ export default function DeleteAccountDialog({
         <Dialog.Popup className={dialog.popup} aria-labelledby={titleId} aria-describedby={descriptionId}>
           <Dialog.Close
             className={dialog.closeButton}
-            aria-label={t('tagPicker.close')}
+            aria-label={t('tagPicker.a11y.close')}
             disabled={isDeleting}
           >
             ×

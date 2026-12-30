@@ -121,7 +121,7 @@ export default function TimelineBar({
   if (volumes.length === 0) return null
 
   return (
-    <section className={styles.root} aria-label={t('timelineBar.ariaLabel')}>
+    <section className={styles.root} aria-label={t('timelineBar.a11y.label')}>
       <div className={styles.zoomTitle}>
         {selectedVolume && (
           <WorkBreadcrumb
@@ -141,23 +141,23 @@ export default function TimelineBar({
         role="group"
         aria-label={selectedPart
           ? t(corpusSearchActive
-            ? 'timelineBar.searchPartTrackAriaLabel'
-            : savedQuotes ? 'timelineBar.partTrackAriaLabel' : 'timelineBar.corpusPartTrackAriaLabel', {
+            ? 'timelineBar.a11y.searchPartTrack'
+            : savedQuotes ? 'timelineBar.a11y.partTrack' : 'timelineBar.a11y.corpusPartTrack', {
             title: selectedPart.title,
             volume: selectedVolume?.title,
             count: partCounts.get(selectedPart.id) ?? 0,
           })
           : selectedVolume
             ? t(corpusSearchActive
-              ? 'timelineBar.searchZoomedTrackAriaLabel'
-              : savedQuotes ? 'timelineBar.zoomedTrackAriaLabel' : 'timelineBar.zoomedCorpusTrackAriaLabel', {
+              ? 'timelineBar.a11y.searchZoomedTrack'
+              : savedQuotes ? 'timelineBar.a11y.zoomedTrack' : 'timelineBar.a11y.zoomedCorpusTrack', {
               title: selectedVolume.title,
               parts: selectedVolume.parts.map(part => part.title).join(', '),
               count: volumeCounts.get(selectedVolume.id) ?? 0,
             })
           : t(corpusSearchActive
-            ? 'timelineBar.searchTrackAriaLabel'
-            : savedQuotes ? 'timelineBar.trackAriaLabel' : 'timelineBar.corpusTrackAriaLabel')}
+            ? 'timelineBar.a11y.searchTrack'
+            : savedQuotes ? 'timelineBar.a11y.track' : 'timelineBar.a11y.corpusTrack')}
       >
         <rect x={0} y={0} width={viewBoxWidth} height={TITLE_TRACK_HEIGHT} className={styles.titleTrackBackground} />
         <rect

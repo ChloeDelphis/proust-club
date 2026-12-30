@@ -26,7 +26,7 @@ export default function AdminLayout() {
     <div className={styles.root}>
       <header className={styles.topbar}>
         <span className={styles.brand}>{t('header.brand')}</span>
-        <nav className={styles.nav} aria-label={t('adminJobs.admin')}>
+        <nav className={styles.nav} aria-label={t('adminJobs.a11y.admin')}>
           <NavLink to="/admin" end>{t('adminDashboard.title')}</NavLink>
           <NavLink to="/admin/jobs">{t('adminJobs.title')}</NavLink>
         </nav>

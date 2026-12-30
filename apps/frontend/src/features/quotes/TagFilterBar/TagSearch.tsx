@@ -10,7 +10,7 @@ export function TagSearch({ value, onChange }: { value: string; onChange: (value
       <input ref={input} type="search" value={value} className={styles.input} onChange={e => onChange(e.target.value)}
         aria-label={t('tagFilterBar.search')} placeholder={t('tagFilterBar.search')} />
       {value && (
-        <button type="button" className={styles.clearSearch} aria-label={t('tagFilterBar.clearSearch')}
+        <button type="button" className={styles.clearSearch} aria-label={t('tagFilterBar.a11y.clearSearch')}
           onClick={() => {
             onChange('')
             input.current?.focus()

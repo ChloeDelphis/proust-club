@@ -74,7 +74,7 @@ export default function TagPickerContent({ onSave, onCancel, isSaving, initialNe
           {Array.from(selectedNames).map(name => (
             <li key={name} className={styles.selectedChip}>
               {name}
-              <button type="button" onClick={() => toggleTag(name)} aria-label={t('tagPicker.removeTag', { name })}>
+              <button type="button" onClick={() => toggleTag(name)} aria-label={t('tagPicker.a11y.removeTag', { name })}>
                 ×
               </button>
             </li>
@@ -100,7 +100,7 @@ export default function TagPickerContent({ onSave, onCancel, isSaving, initialNe
         }}
         placeholder={t('tagPicker.searchPlaceholder')}
         className={styles.searchInput}
-        aria-label={t('tagPicker.searchAriaLabel')}
+        aria-label={t('tagPicker.a11y.search')}
         maxLength={MAX_TAG_NAME_LENGTH}
       />
 

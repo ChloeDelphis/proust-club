@@ -17,7 +17,7 @@ export default function VolumeList(props: VolumeListProps) {
   if (isPending || isError || !volumes || volumes.length === 0) return null
 
   return (
-    <nav aria-label={t('timelineBar.volumeFilterAriaLabel')}>
+    <nav aria-label={t('timelineBar.a11y.volumeFilter')}>
       <ul className={styles.list}>
         <li key="all-work">
           <FilterButton variant="list" active={selectedVolumeId === null} onClick={() => onSelectVolume(null)}>
@@ -39,7 +39,7 @@ export default function VolumeList(props: VolumeListProps) {
                   <button
                     type="button"
                     className={styles.expandButton}
-                    aria-label={t(isExpanded ? 'volumeList.collapseParts' : 'volumeList.expandParts', { title: volume.title })}
+                    aria-label={t(isExpanded ? 'volumeList.a11y.collapseParts' : 'volumeList.a11y.expandParts', { title: volume.title })}
                     aria-expanded={isExpanded}
                     aria-controls={`volume-parts-${volume.id}`}
                     onClick={() => setExpandedVolumeId(current => current === volume.id ? null : volume.id)}

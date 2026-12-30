@@ -69,7 +69,7 @@ export default function QuoteTagEditor({ quoteId, tags, onTagsChange }: QuoteTag
                 type="button"
                 onClick={() => removeMutation.mutate(tag.id)}
                 disabled={removeMutation.isPending}
-                aria-label={t('tagPicker.removeTag', { name: tag.name })}
+                aria-label={t('tagPicker.a11y.removeTag', { name: tag.name })}
               >
                 ×
               </button>
@@ -90,7 +90,7 @@ export default function QuoteTagEditor({ quoteId, tags, onTagsChange }: QuoteTag
         onChange={event => setSearch(event.target.value)}
         placeholder={t('quoteTagEditor.addPlaceholder')}
         className={styles.searchInput}
-        aria-label={t('quoteTagEditor.addAriaLabel')}
+        aria-label={t('quoteTagEditor.a11y.add')}
         disabled={tagLimitReached || addMutation.isPending}
         maxLength={MAX_TAG_NAME_LENGTH}
       />

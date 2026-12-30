@@ -22,8 +22,8 @@ export default function Header({ showEmailVerificationReminder = false }: { show
   const isSearchPage = location.pathname === '/'
   const hasUnverifiedEmail = showEmailVerificationReminder && Boolean(user && !user.emailVerified)
   const accountMenuLabel = user?.username
-    ? t('header.loggedInAs', { username: user.username })
-    : t('header.accountMenuLabel')
+    ? t('header.a11y.loggedInAs', { username: user.username })
+    : t('header.a11y.accountMenu')
 
   function handleDrawerTouchStart(event: React.TouchEvent<HTMLDivElement>) {
     const touch = event.touches[0]
@@ -53,21 +53,21 @@ export default function Header({ showEmailVerificationReminder = false }: { show
     <header className={styles.root}>
       {isSearchPage && (
         <Dialog.Root open={isNavigationOpen} onOpenChange={setIsNavigationOpen}>
-          <Dialog.Trigger className={styles.tomeMenuTrigger} aria-label={t('header.openNavigation')}>
+          <Dialog.Trigger className={styles.tomeMenuTrigger} aria-label={t('header.a11y.openNavigation')}>
             <span className={styles.menuIcon} aria-hidden="true" />
           </Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Backdrop className={styles.drawerBackdrop} />
             <Dialog.Popup
               className={styles.navigationDrawer}
-              aria-label={t('header.navigationLabel')}
+              aria-label={t('header.a11y.navigation')}
               onTouchStart={handleDrawerTouchStart}
               onTouchEnd={handleDrawerTouchEnd}
               onTouchCancel={() => { touchOrigin.current = null }}
             >
               <div className={styles.drawerHeading}>
                 <Dialog.Title className={styles.drawerTitle}>{t('header.navigationTitle')}</Dialog.Title>
-                <Dialog.Close className={styles.drawerClose} aria-label={t('tagPicker.close')}>×</Dialog.Close>
+                <Dialog.Close className={styles.drawerClose} aria-label={t('tagPicker.a11y.close')}>×</Dialog.Close>
               </div>
               <div className={styles.drawerVolumes}>
                 <VolumeList
@@ -86,7 +86,7 @@ export default function Header({ showEmailVerificationReminder = false }: { show
                 />
               </div>
               {isSuccess && user === null && (
-                <nav className={styles.drawerActions} aria-label={t('header.accountMenuLabel')}>
+                <nav className={styles.drawerActions} aria-label={t('header.a11y.accountMenu')}>
                   <Link className={styles.drawerActionPrimary} to="/login" onClick={() => setIsNavigationOpen(false)}>
                     {t('header.login')}
                   </Link>
@@ -120,7 +120,7 @@ export default function Header({ showEmailVerificationReminder = false }: { show
             <Menu.Trigger
               className={user.username ? styles.avatar : styles.accountTrigger}
               aria-label={hasUnverifiedEmail
-                ? `${accountMenuLabel}, ${t('header.emailNeedsConfirmation')}`
+                ? `${accountMenuLabel}, ${t('header.a11y.emailNeedsConfirmation')}`
                 : accountMenuLabel}
             >
               {user.username
@@ -134,7 +134,7 @@ export default function Header({ showEmailVerificationReminder = false }: { show
                   <Menu.Item
                     className={styles.menuItem}
                     render={<Link to="/account" />}
-                    aria-label={hasUnverifiedEmail ? t('header.accountLinkUnverified') : undefined}
+                    aria-label={hasUnverifiedEmail ? t('header.a11y.accountLinkUnverified') : undefined}
                   >
                     {t('header.accountLink')}
                     {hasUnverifiedEmail && <span className={styles.verificationDot} aria-hidden="true" />}
@@ -151,7 +151,7 @@ export default function Header({ showEmailVerificationReminder = false }: { show
       {isSuccess && user === null && (
         <div className={styles.actions}>
           <Menu.Root>
-            <Menu.Trigger className={styles.accountTrigger} aria-label={t('header.accountMenuLabel')}>
+            <Menu.Trigger className={styles.accountTrigger} aria-label={t('header.a11y.accountMenu')}>
               <span className={styles.accountIcon} aria-hidden="true" />
             </Menu.Trigger>
             <Menu.Portal>

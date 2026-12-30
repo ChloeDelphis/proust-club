@@ -38,7 +38,7 @@ export default function SearchForm({ initialValue = '', onSubmit }: SearchFormPr
             value={value}
             onChange={e => setValue(e.target.value)}
             placeholder={t('searchForm.placeholder')}
-            aria-label={t('searchForm.ariaLabel')}
+            aria-label={t('searchForm.a11y.label')}
             maxLength={queryConstraints.maxLength}
           />
           <svg className={styles.searchIcon} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -46,7 +46,7 @@ export default function SearchForm({ initialValue = '', onSubmit }: SearchFormPr
             <path d="m16 16 4.2 4.2" />
           </svg>
           {value && (
-            <button type="button" className={styles.clearButton} onClick={handleClear} aria-label={t('searchForm.clearButton')}>
+            <button type="button" className={styles.clearButton} onClick={handleClear} aria-label={t('searchForm.a11y.clearButton')}>
               ×
             </button>
           )}

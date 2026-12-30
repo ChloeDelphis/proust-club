@@ -38,7 +38,7 @@ export default function TagFilterBar({ scope, hasOtherFilters, activeTagIds, onS
   }
 
   return (
-    <nav className={styles.root} aria-label={t('tagFilterBar.ariaLabel')}>
+    <nav className={styles.root} aria-label={t('tagFilterBar.filterTitle')}>
       <Dialog.Root open={open} onOpenChange={changeOpen}>
         <div className={styles.group} data-saved={saved}>
           <button type="button" className={styles.scope} aria-pressed={saved}
@@ -50,13 +50,13 @@ export default function TagFilterBar({ scope, hasOtherFilters, activeTagIds, onS
             }}>
             {t(saved ? savedLabel : 'tagFilterBar.savedScopeFilter')}
           </button>
-          <Dialog.Trigger ref={trigger} className={styles.trigger} aria-label={t('tagFilterBar.ariaLabel')}
-            title={t('tagFilterBar.ariaLabel')} />
+          <Dialog.Trigger ref={trigger} className={styles.trigger} aria-label={t('tagFilterBar.filterTitle')}
+            title={t('tagFilterBar.filterTitle')} />
         </div>
         <Dialog.Portal>
           <Dialog.Backdrop className={dialog.backdrop} />
           <Dialog.Popup className={[dialog.popup, styles.panel].join(' ')} finalFocus={managing ? false : trigger}>
-            <Dialog.Title className={dialog.title}>{t('tagFilterBar.ariaLabel')}</Dialog.Title>
+            <Dialog.Title className={dialog.title}>{t('tagFilterBar.filterTitle')}</Dialog.Title>
             <Dialog.Close className={dialog.closeButton} aria-label={t('tagFilterBar.close')}>×</Dialog.Close>
             {isPending && <Spinner />}
             {isError && <ErrorMessage message={t('common.genericError')} />}
@@ -100,13 +100,13 @@ export default function TagFilterBar({ scope, hasOtherFilters, activeTagIds, onS
           {selected.map((tag, index) => (
             <button type="button" key={tag.id} title={tag.name} className={styles.chip}
               data-overflow={index >= limit} onClick={() => toggle(tag.id)}
-              aria-label={t('tagFilterBar.remove', { name: tag.name })}>
+              aria-label={t('tagFilterBar.a11y.remove', { name: tag.name })}>
               <span>{tag.name}</span><span aria-hidden="true">×</span>
             </button>
           ))}
           {extra > 0 && (
             <button type="button" className={styles.more} onClick={() => changeOpen(true)}
-              aria-label={t('tagFilterBar.more', { count: extra })}>
+              aria-label={t('tagFilterBar.a11y.more', { count: extra })}>
               {t('tagFilterBar.moreCount', { count: extra })}
             </button>
           )}

@@ -49,7 +49,7 @@ export default function DetailModal({
       <Dialog.Portal>
         <Dialog.Backdrop className={styles.backdrop} />
         <Dialog.Popup className={popupClassName} aria-label={ariaLabel} initialFocus={mainRef}>
-          <Dialog.Close className={styles.closeButton} aria-label={t('tagPicker.close')} disabled={closeDisabled}>×</Dialog.Close>
+          <Dialog.Close className={styles.closeButton} aria-label={t('tagPicker.a11y.close')} disabled={closeDisabled}>×</Dialog.Close>
 
           {paragraphId !== null && (
             <div className={layoutClassName}>
@@ -66,7 +66,7 @@ export default function DetailModal({
                   className={styles.contextArrow}
                   disabled={isFetching || before >= MAX_PARAGRAPH_CONTEXT || !context?.hasMoreBefore}
                   onClick={() => setBefore(count => count + 1)}
-                  aria-label={t('detailModal.showMoreBefore')}
+                  aria-label={t('detailModal.a11y.showMoreBefore')}
                 >
                   ▲
                 </button>
@@ -96,7 +96,7 @@ export default function DetailModal({
                   className={styles.contextArrow}
                   disabled={isFetching || after >= MAX_PARAGRAPH_CONTEXT || !context?.hasMoreAfter}
                   onClick={() => setAfter(count => count + 1)}
-                  aria-label={t('detailModal.showMoreAfter')}
+                  aria-label={t('detailModal.a11y.showMoreAfter')}
                 >
                   ▼
                 </button>

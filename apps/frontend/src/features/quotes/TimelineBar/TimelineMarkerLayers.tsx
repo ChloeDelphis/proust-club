@@ -47,7 +47,7 @@ function MarkerToolbar({ label, children }: { label: string; children: ReactNode
   const hintId = useId()
   return (
     <g role="toolbar" aria-label={label} aria-describedby={hintId} onKeyDown={navigateMarkers}>
-      <desc id={hintId}>{t('timelineBar.markerNavigationHint')}</desc>
+      <desc id={hintId}>{t('timelineBar.a11y.markerNavigationHint')}</desc>
       {children}
     </g>
   )
@@ -74,7 +74,7 @@ export function Bookmarks({
   if (!groups.length) return null
 
   return (
-    <MarkerToolbar label={t('timelineBar.savedMarkers')}>
+    <MarkerToolbar label={t('timelineBar.a11y.savedMarkers')}>
       {groups.map((group, index) => {
         const quote = group.quotes[0]
         return (
@@ -85,7 +85,7 @@ export function Bookmarks({
             highlighted={hoveredResultId === quote.id}
             target={markerTarget(groups, index, viewBoxWidth, viewBoxScale)}
             scale={viewBoxScale}
-            label={t('timelineBar.bookmarkAriaLabel', { page: quote.pageNumber, index: index + 1, total: groups.length })}
+            label={t('timelineBar.a11y.bookmark', { page: quote.pageNumber, index: index + 1, total: groups.length })}
             onOpen={() => onOpen(quote.id)}
             onHoverChange={onHoverChange}
             preview={{ source: quote, text: quote.selectedText }}
@@ -116,7 +116,7 @@ export function SearchMatches({
   const { active, setLastFocused } = useMarkerTabStop(groups)
   if (!groups.length) return null
   return (
-    <MarkerToolbar label={t('timelineBar.searchMarkers')}>
+    <MarkerToolbar label={t('timelineBar.a11y.searchMarkers')}>
       {groups.map((group, index) => {
         const marker = group.quotes[0]
         const preview = { source: marker, text: marker.previewText }
@@ -129,7 +129,7 @@ export function SearchMatches({
             highlighted={hoveredResultId === marker.paragraphId}
             target={markerTarget(groups, index, viewBoxWidth, viewBoxScale)}
             scale={viewBoxScale}
-            label={t('timelineBar.searchMatchAriaLabel', {
+            label={t('timelineBar.a11y.searchMatch', {
               page: marker.pageNumber, index: index + 1, total: groups.length, preview: marker.previewText,
             })}
             onHoverChange={onHoverChange}

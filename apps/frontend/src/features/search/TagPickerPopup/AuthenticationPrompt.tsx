@@ -36,7 +36,7 @@ export default function AuthenticationPrompt({
           className={dimBackground ? styles.backdrop : styles.readerBackdrop}
         />
         <Dialog.Popup className={styles.popup} aria-labelledby={titleId} aria-describedby={messageId}>
-          <Dialog.Close className={styles.closeButton} aria-label={t('tagPicker.close')}>×</Dialog.Close>
+          <Dialog.Close className={styles.closeButton} aria-label={t('tagPicker.a11y.close')}>×</Dialog.Close>
           <div className={styles.copy}>
             <h2 id={titleId} className={styles.title}>
               {title ?? t('quoteSelection.authenticationPromptTitle')}

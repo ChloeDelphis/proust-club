@@ -17,8 +17,8 @@ export default function TagPickerPopup({ onSave, onCancel, isSaving, initialNewL
     <Dialog.Root open onOpenChange={open => { if (!open && !isSaving) onCancel() }}>
       <Dialog.Portal>
         <Dialog.Backdrop className={styles.backdrop} data-testid="tag-picker-backdrop" />
-        <Dialog.Popup className={styles.popup} aria-label={t('tagPicker.ariaLabel')}>
-          <Dialog.Close className={styles.closeButton} aria-label={t('tagPicker.close')} disabled={isSaving}>×</Dialog.Close>
+        <Dialog.Popup className={styles.popup} aria-label={t('tagPicker.a11y.label')}>
+          <Dialog.Close className={styles.closeButton} aria-label={t('tagPicker.a11y.close')} disabled={isSaving}>×</Dialog.Close>
           <TagPickerContent onSave={onSave} onCancel={onCancel} isSaving={isSaving} initialNewListName={initialNewListName} errorMessage={errorMessage} />
         </Dialog.Popup>
       </Dialog.Portal>
