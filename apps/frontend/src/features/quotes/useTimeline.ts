@@ -6,7 +6,6 @@ export function useTimeline(activeTagIds: string[], query: string, enabled: bool
   return useQuery({
     queryKey: ['quotes', 'timeline', activeTagIds, query],
     queryFn: ({ signal }) => getQuoteTimeline({ tagId: activeTagIds.length ? activeTagIds : undefined, q: query || undefined }, signal),
-    staleTime: 60_000,
     enabled,
   })
 }

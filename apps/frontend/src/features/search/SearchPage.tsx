@@ -94,6 +94,13 @@ function SearchSession() {
     setPage(0)
   }
 
+  // Discard the private search on session expiry without submitting it to the corpus.
+  if (scope === 'saved' && !isConnected) {
+    selectScope('corpus')
+    setQuery('')
+    setSelectedDetailQuote(null)
+  }
+
   function handleSelectVolume(id: number | null) {
     selectVolume(id)
     setPage(0)
@@ -169,7 +176,7 @@ function SearchSession() {
 
   let content: ReactNode = null
 
-  if (scope === 'corpus') {
+  if (!savedActive) {
     if (!isQueryValid) {
       content = (
         <div className={styles.searchPrompt}>

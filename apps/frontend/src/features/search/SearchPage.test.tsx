@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
 import type { ReactNode } from 'react'
 import SearchPage from './SearchPage'
@@ -445,6 +445,46 @@ describe('connected', () => {
     expect(screen.queryByRole('button', { name: /^Citation page/ })).not.toBeInTheDocument()
     expect(quoteApi.getQuoteTimeline).not.toHaveBeenCalled()
     expect(quoteApi.listQuotes).not.toHaveBeenCalled()
+  })
+
+  it('refreshes both bookmarks and cards when returning to saved citations within a minute', async () => {
+    const quotes = [makeQuote(1), makeQuote(2)]
+    const markers = quotes.map((quote, i) => ({ ...quote, volumeId: 1, pageNumber: i + 1 }))
+    vi.mocked(quoteApi.listQuotes)
+      .mockResolvedValueOnce({ results: quotes.slice(0, 1), total: 1, page: 0, size: 10 })
+      .mockResolvedValueOnce({ results: quotes, total: 2, page: 0, size: 10 })
+    vi.mocked(quoteApi.getQuoteTimeline)
+      .mockResolvedValueOnce({ volumes: [], quotes: markers.slice(0, 1) })
+      .mockResolvedValueOnce({ volumes: [], quotes: markers })
+    const user = userEvent.setup()
+    render(<SearchPage />, { wrapper })
+    await user.click(await screen.findByRole('button', { name: 'Mes citations enregistrées' }))
+    await screen.findByRole('button', { name: 'Citation page 1' })
+    await user.click(screen.getByRole('button', { name: 'Toutes mes citations' }))
+    await user.click(screen.getByRole('button', { name: 'Mes citations enregistrées' }))
+    expect(await screen.findByRole('button', { name: 'Citation page 2' })).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(2)
+  })
+
+  it('hides cached private results as soon as the session expires during a refresh', async () => {
+    vi.mocked(quoteApi.listQuotes).mockResolvedValue({ results: [makeQuote(1)], total: 1, page: 0, size: 10 })
+    const user = userEvent.setup()
+    render(<SearchPage />, { wrapper })
+    await user.click(await screen.findByRole('button', { name: 'Mes citations enregistrées' }))
+    await user.type(screen.getByRole('searchbox'), 'citation{Enter}')
+    await screen.findByRole('article')
+    vi.mocked(authApi.getCurrentUser).mockRejectedValue(new ApiError(401))
+    vi.mocked(quoteApi.listQuotes).mockReturnValueOnce(new Promise(() => {}))
+    try {
+      act(() => focusManager.setFocused(false))
+      act(() => focusManager.setFocused(true))
+      expect(await screen.findByText("Explorez l'oeuvre au fil des mots")).toBeInTheDocument()
+      expect(screen.queryByRole('article')).not.toBeInTheDocument()
+      expect(screen.getByRole('searchbox')).toHaveValue('')
+      expect(searchApi.searchParagraphs).not.toHaveBeenCalled()
+    } finally {
+      focusManager.setFocused(undefined)
+    }
   })
 
   it('shows saved bookmarks across pages only while saved citations are selected', async () => {
