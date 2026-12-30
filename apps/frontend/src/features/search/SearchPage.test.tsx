@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
 import type { ReactNode } from 'react'
 import SearchPage from './SearchPage'
+import Header from '../../components/Header/Header'
 import * as searchApi from '../../api/search'
 import * as authApi from '../../api/auth'
 import * as quoteApi from '../../api/quote'
@@ -405,6 +406,31 @@ describe('connected', () => {
     vi.mocked(authApi.getCurrentUser).mockResolvedValue(connectedUser)
     vi.mocked(tagApi.listTags).mockResolvedValue([{ id: COMBRAY_TAG_ID, name: 'Combray', colorIndex: 0 }])
     vi.mocked(quoteApi.getQuoteTimeline).mockResolvedValue({ volumes: [], quotes: [] })
+  })
+
+  it('returns to an empty corpus search when the reader activates the brand link', async () => {
+    vi.mocked(quoteApi.listQuotes).mockResolvedValue({ results: [makeQuote(1)], total: 1, page: 0, size: 10 })
+    const user = userEvent.setup()
+    render(<><Header /><SearchPage /></>, { wrapper })
+    await user.click(await screen.findByRole('button', { name: /Filtrer les résultats sur Du côté de chez Swann/ }))
+    await user.click(screen.getByRole('button', { name: /Filtrer les résultats sur Un amour de Swann/ }))
+    await user.click(screen.getByRole('button', { name: 'Filtrer par tag' }))
+    await user.click(await screen.findByRole('checkbox', { name: 'Combray' }))
+    await user.keyboard('{Escape}')
+    await user.type(screen.getByRole('searchbox'), 'citation{Enter} brouillon')
+    expect(await screen.findByRole('article')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: 'Proust Club' }))
+    expect(screen.getByRole('searchbox')).toHaveValue('')
+    expect(screen.getByRole('group', { name: 'Structure des tomes de l’œuvre' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mes citations enregistrées' })).toBeInTheDocument()
+    expect(screen.getByText("Explorez l'oeuvre au fil des mots")).toBeInTheDocument()
+    expect(screen.queryByRole('article')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Mes citations enregistrées' }))
+    expect(quoteApi.listQuotes).toHaveBeenLastCalledWith(
+      { tagId: undefined, q: undefined, volumeId: undefined, partId: undefined, page: 0, size: 10 },
+      expect.any(AbortSignal),
+    )
   })
 
   it('shows only the public structure on sign-in and for a one-character corpus query', async () => {

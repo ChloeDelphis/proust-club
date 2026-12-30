@@ -16,7 +16,7 @@ export default function Header({ showEmailVerificationReminder = false }: { show
   const queryClient = useQueryClient()
   const location = useLocation()
   const navigate = useNavigate()
-  const { selectedVolumeId, selectedPartId, selectVolume, selectPart } = useVolumeSelection()
+  const { selectedVolumeId, selectedPartId, selectVolume, selectPart, resetSearch } = useVolumeSelection()
   const [isNavigationOpen, setIsNavigationOpen] = useState(false)
   const touchOrigin = useRef<{ x: number; y: number } | null>(null)
   const isSearchPage = location.pathname === '/'
@@ -100,7 +100,17 @@ export default function Header({ showEmailVerificationReminder = false }: { show
         </Dialog.Root>
       )}
       <div className={styles.brandBlock}>
-        <Link className={styles.brand} to="/">{t('header.brand')}</Link>
+        <Link
+          className={styles.brand}
+          to="/"
+          onClick={event => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+            resetSearch()
+            window.scrollTo({ top: 0, behavior: 'instant' })
+          }}
+        >
+          {t('header.brand')}
+        </Link>
         <span className={styles.brandRule} aria-hidden="true" />
         <p className={styles.brandTagline}>{t('header.tagline')}</p>
       </div>

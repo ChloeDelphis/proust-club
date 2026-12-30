@@ -2,6 +2,8 @@
 
 One page brings together corpus search and, for signed-in readers, saved-citation search.
 
+Selecting “Proust Club” in the header returns to the initial search across the entire work. It clears the search field, tag filters, volume and part selection, and returns to the first page without signing the reader out.
+
 ## Reader flow
 
 ~~~mermaid

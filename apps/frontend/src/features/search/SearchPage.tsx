@@ -36,6 +36,11 @@ function savedScopeEmptyStateKey(tagIds: string[], query: string): string {
 }
 
 export default function SearchPage() {
+  const { searchRevision } = useVolumeSelection()
+  return <SearchSession key={searchRevision} />
+}
+
+function SearchSession() {
   const { t } = useTranslation()
   const { draft, clearDraft } = useGuestQuoteSave()
   const { selectedVolumeId, selectedPartId, selectionRevision, selectVolume, selectPart } = useVolumeSelection()

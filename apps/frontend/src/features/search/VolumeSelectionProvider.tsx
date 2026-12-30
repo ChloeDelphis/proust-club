@@ -4,10 +4,17 @@ import { useGuestQuoteSave } from './useGuestQuoteSave'
 import { VolumeSelectionContext } from './volumeSelectionContext'
 
 export default function VolumeSelectionProvider({ children }: { children: ReactNode }) {
-  const { draft } = useGuestQuoteSave()
+  const { draft, clearDraft } = useGuestQuoteSave()
   const [selectedVolumeId, setSelectedVolumeId] = useState<number | null>(() => draft?.volumeId ?? null)
   const [selectedPartId, setSelectedPartId] = useState<number | null>(() => draft?.partId ?? null)
   const [selectionRevision, setSelectionRevision] = useState(0)
+  const [searchRevision, setSearchRevision] = useState(0)
+  const resetSearch = useCallback(() => {
+    clearDraft()
+    setSelectedVolumeId(null)
+    setSelectedPartId(null)
+    setSearchRevision(revision => revision + 1)
+  }, [clearDraft])
   const selectVolume = useCallback((id: number | null) => {
     setSelectionRevision(revision => revision + 1)
     if (id === null) {
@@ -29,8 +36,8 @@ export default function VolumeSelectionProvider({ children }: { children: ReactN
     setSelectedPartId(current => current === partId ? null : partId)
   }, [])
   const value = useMemo(
-    () => ({ selectedVolumeId, selectedPartId, selectionRevision, selectVolume, selectPart }),
-    [selectedVolumeId, selectedPartId, selectionRevision, selectVolume, selectPart],
+    () => ({ selectedVolumeId, selectedPartId, selectionRevision, selectVolume, selectPart, searchRevision, resetSearch }),
+    [selectedVolumeId, selectedPartId, selectionRevision, selectVolume, selectPart, searchRevision, resetSearch],
   )
 
   return (
