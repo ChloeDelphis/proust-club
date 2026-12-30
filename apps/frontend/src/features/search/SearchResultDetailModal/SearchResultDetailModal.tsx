@@ -6,6 +6,8 @@ import { useGuestQuoteSave } from '../useGuestQuoteSave'
 import { useCurrentUser } from '../../auth/useCurrentUser'
 import { useToast } from '../../../components/Toast/useToast'
 import DetailModal from '../../../components/DetailModal/DetailModal'
+import Spinner from '../../../components/Spinner/Spinner'
+import ErrorMessage from '../../../components/ErrorMessage/ErrorMessage'
 import TagPickerContent from '../TagPickerPopup/TagPickerContent'
 import AuthenticationPrompt from '../TagPickerPopup/AuthenticationPrompt'
 import { buildSelectionSegments } from '../selectionSegments'
@@ -58,6 +60,7 @@ function selectionFlowReducer(state: SelectionFlowState, action: SelectionFlowAc
 
 export default function SearchResultDetailModal({
   hit,
+  unresolvedMarker,
   onClose,
   resumeDraft = null,
   searchContext = { query: '', page: 0, volumeId: null, partId: null },
@@ -261,7 +264,7 @@ export default function SearchResultDetailModal({
 
   return (
     <DetailModal
-      paragraphId={hit?.paragraphId ?? null}
+      paragraphId={hit?.paragraphId ?? unresolvedMarker?.paragraphId ?? null}
       ariaLabel={t('searchResultDetailModal.ariaLabel')}
       contextTextClassName={styles.text}
       closeDisabled={createQuoteMutation.isPending}
@@ -275,7 +278,7 @@ export default function SearchResultDetailModal({
         }
         handleClose()
       }}
-      centerContent={hit && (
+      centerContent={hit ? (
         <p ref={textRef} className={styles.text}>
           {segments.map((segment, index) => {
             const className = segment.selected ? styles.selectedText : undefined
@@ -285,7 +288,7 @@ export default function SearchResultDetailModal({
             return <span key={index} className={className} data-selected-passage={segment.selected ? 'true' : undefined}>{segment.text}</span>
           })}
         </p>
-      )}
+      ) : unresolvedMarker?.loading ? <Spinner /> : <ErrorMessage message={t('common.genericError')} />}
       headerContent={hit && (
         <div className={styles.locationBlock}>
           <p className={styles.meta}>

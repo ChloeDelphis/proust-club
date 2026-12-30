@@ -21,6 +21,8 @@ For example, saving two different passages on the same page creates two bookmark
 
 Volume and part structure is public. During a corpus search, the frieze shows public match locations instead of personal bookmarks. Signed-in readers see their bookmarks when no corpus search is active.
 
+Clicking anywhere in a marker’s preview area, or pressing Enter or Space while it has focus, opens the corresponding saved citation or search result. For a match outside the current results page, the frieze uses its position in the filtered reading order to load the relevant page without changing the list. The paragraph ID identifies the passage to open.
+
 In both views, hovering over a result highlights its marker without repeating the text. Hovering near a marker highlights the closest passage immediately and shows a centered excerpt after a short pause. Nearby markers share a boundary halfway between them. Keyboard focus shows the excerpt immediately. When the frieze reaches the top of the screen or displays a breadcrumb, the excerpt moves below it.
 
 See [the corpus structure decision](../architecture/ADR-017-public-corpus-structure.md) and [search](search.md).

@@ -36,7 +36,7 @@ function ControlledTimelineBar({ activeTagIds }: { activeTagIds: string[] }) {
     setSelectedVolumeId(volumeId)
     setSelectedPartId(current => current === partId ? null : partId)
   }
-  return <TimelineBar isConnected={true} activeTagIds={activeTagIds} selectedVolumeId={selectedVolumeId} selectedPartId={selectedPartId} onSelectVolume={selectVolume} onSelectPart={selectPart} onOpenQuote={vi.fn()} />
+  return <TimelineBar isConnected={true} activeTagIds={activeTagIds} selectedVolumeId={selectedVolumeId} selectedPartId={selectedPartId} onSelectVolume={selectVolume} onSelectPart={selectPart} onOpenSearchMatch={vi.fn()} onOpenQuote={vi.fn()} />
 }
 
 vi.mock('../../../api/quote')
@@ -74,7 +74,7 @@ beforeEach(() => {
 })
 
 it('shows the corpus structure without requesting personal bookmarks for a guest', async () => {
-  render(<TimelineBar isConnected={false} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
+  render(<TimelineBar isConnected={false} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenSearchMatch={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
 
   expect(await screen.findByRole('group', { name: 'Structure des tomes de l’œuvre' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /^Citation page/ })).not.toBeInTheDocument()
@@ -85,7 +85,7 @@ it('shows the corpus structure without requesting personal bookmarks for a guest
 it('shows a spinner while loading', () => {
   vi.mocked(quoteApi.getQuoteTimeline).mockReturnValue(new Promise(() => {}))
 
-  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
+  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenSearchMatch={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
 
   expect(screen.getByRole('status')).toBeInTheDocument()
 })
@@ -93,7 +93,7 @@ it('shows a spinner while loading', () => {
 it('shows an error message when the request fails', async () => {
   vi.mocked(quoteApi.getQuoteTimeline).mockRejectedValue(new Error('HTTP 500'))
 
-  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
+  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenSearchMatch={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
 
   expect(await screen.findByRole('alert')).toBeInTheDocument()
 })
@@ -104,7 +104,7 @@ it('renders one bookmark per saved quote', async () => {
     quotes: [makeQuote(1, 9, 1), makeQuote(2, 150, 2)],
   })
 
-  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
+  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenSearchMatch={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
 
   expect(await screen.findByRole('button', { name: 'Citation page 9' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Citation page 150' })).toBeInTheDocument()
@@ -118,7 +118,7 @@ it('keeps multiple bookmarks on the same page independently clickable and identi
   const onOpenQuote = vi.fn()
   const user = userEvent.setup()
 
-  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={onOpenQuote} />, { wrapper })
+  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenSearchMatch={vi.fn()} onOpenQuote={onOpenQuote} />, { wrapper })
 
   const firstBookmark = await screen.findByRole('button', { name: 'Citation page 9, 1 sur 2' })
   const secondBookmark = screen.getByRole('button', { name: 'Citation page 9, 2 sur 2' })
@@ -205,11 +205,11 @@ it('returns to the full view when selectedVolumeId goes back to null', async () 
     quotes: [makeQuote(1, 9, 1), makeQuote(2, 150, 2)],
   })
 
-  const { rerender } = render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={1} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
+  const { rerender } = render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={1} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenSearchMatch={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
   await screen.findByRole('button', { name: 'Citation page 9' })
   expect(screen.queryByRole('button', { name: 'Citation page 150' })).not.toBeInTheDocument()
 
-  rerender(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />)
+  rerender(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenSearchMatch={vi.fn()} onOpenQuote={vi.fn()} />)
 
   expect(screen.getByRole('button', { name: 'Citation page 9' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Citation page 150' })).toBeInTheDocument()
@@ -223,7 +223,7 @@ it('clicking a bookmark reports which quote to the parent, which owns the detail
   const onOpenQuote = vi.fn()
   const user = userEvent.setup()
 
-  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={onOpenQuote} />, { wrapper })
+  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenSearchMatch={vi.fn()} onOpenQuote={onOpenQuote} />, { wrapper })
   await user.click(await screen.findByRole('button', { name: 'Citation page 9' }))
 
   expect(onOpenQuote).toHaveBeenCalledWith(quoteId(1))
@@ -236,7 +236,7 @@ it('hovering a bookmark shows a preview, leaving hides it', async () => {
   })
   const user = userEvent.setup()
 
-  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
+  render(<TimelineBar isConnected={true} activeTagIds={[]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenSearchMatch={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
   const bookmark = await screen.findByRole('button', { name: 'Citation page 9' })
 
   await user.hover(bookmark)
@@ -253,7 +253,7 @@ it('refetches with the active tag filter', async () => {
   vi.mocked(quoteApi.getQuoteTimeline).mockResolvedValue({ volumes, quotes: [] })
   const tagId = '00000000-0000-4000-8000-000000000101'
 
-  render(<TimelineBar isConnected={true} activeTagIds={[tagId]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
+  render(<TimelineBar isConnected={true} activeTagIds={[tagId]} selectedVolumeId={null} selectedPartId={null} onSelectPart={vi.fn()} onSelectVolume={vi.fn()} onOpenSearchMatch={vi.fn()} onOpenQuote={vi.fn()} />, { wrapper })
 
   await waitFor(() => {
     expect(quoteApi.getQuoteTimeline).toHaveBeenCalledWith({ tagId: [tagId] }, expect.anything())
@@ -282,6 +282,7 @@ it('shows corpus search markers, volume counts, and a preview without requesting
       corpusSearchOverview={overview}
       onSelectPart={vi.fn()}
       onSelectVolume={vi.fn()}
+      onOpenSearchMatch={vi.fn()}
       onOpenQuote={vi.fn()}
     />,
     { wrapper },
@@ -289,10 +290,10 @@ it('shows corpus search markers, volume counts, and a preview without requesting
 
   expect(await screen.findByRole('group', { name: 'Résultats de recherche dans les sept tomes' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Filtrer sur Du Côté de Chez Swann, 2 passages trouvés, et zoomer sur ce tome' })).toBeInTheDocument()
-  expect(screen.getByRole('img', { name: 'Passage trouvé page 50 : un passage au milieu' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Passage trouvé page 50 : un passage au milieu' })).toBeInTheDocument()
   expect(quoteApi.getQuoteTimeline).not.toHaveBeenCalled()
 
-  const marker = screen.getByRole('img', { name: 'Passage trouvé page 50 : un passage au milieu' })
+  const marker = screen.getByRole('button', { name: 'Passage trouvé page 50 : un passage au milieu' })
   fireEvent.focus(marker)
   expect(screen.getByRole('tooltip')).toHaveTextContent('un passage au milieu')
   fireEvent.blur(marker)
@@ -300,6 +301,7 @@ it('shows corpus search markers, volume counts, and a preview without requesting
 })
 
 it('filters corpus search markers to the selected part and announces its match count', async () => {
+  const onOpenSearchMatch = vi.fn()
   const overview: SearchOverviewResponse = {
     total: 3,
     markers: [
@@ -321,15 +323,18 @@ it('filters corpus search markers to the selected part and announces its match c
       corpusSearchOverview={overview}
       onSelectPart={vi.fn()}
       onSelectVolume={vi.fn()}
+      onOpenSearchMatch={onOpenSearchMatch}
       onOpenQuote={vi.fn()}
     />,
     { wrapper },
   )
 
   expect(await screen.findByRole('group', { name: '1 passages trouvés dans la partie Un amour de Swann du tome Du Côté de Chez Swann' })).toBeInTheDocument()
-  expect(screen.getByRole('img', { name: 'Passage trouvé page 50 : Un amour de Swann' })).toBeInTheDocument()
-  expect(screen.queryByRole('img', { name: 'Passage trouvé page 9 : Combray' })).not.toBeInTheDocument()
-  expect(screen.queryByRole('img', { name: 'Passage trouvé page 96 : Noms de pays' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Passage trouvé page 50 : Un amour de Swann' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Passage trouvé page 9 : Combray' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Passage trouvé page 96 : Noms de pays' })).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Passage trouvé page 50 : Un amour de Swann' }))
+  expect(onOpenSearchMatch).toHaveBeenCalledWith(102, 0)
 })
 
 it('keeps the frieze mounted while loading bookmarks for a new tag selection', async () => {

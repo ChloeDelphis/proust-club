@@ -19,6 +19,7 @@ import ErrorMessage from '../../components/ErrorMessage/ErrorMessage'
 import EmptyState from '../../components/EmptyState/EmptyState'
 import styles from './SearchPage.module.css'
 import { useCorpusSearchQuery } from './useCorpusSearchQuery'
+import { SEARCH_PAGE_SIZE } from './searchConstants'
 import { useCorpusSearchOverviewQuery } from './useCorpusSearchOverviewQuery'
 import { useSavedQuotesQuery } from './useSavedQuotesQuery'
 import { useGuestQuoteSave } from './useGuestQuoteSave'
@@ -59,6 +60,7 @@ export default function SearchPage() {
   const timelineQuery = useTimeline(tagIds, timelineText, isConnected && (scope === 'saved' || !isQueryValid))
   const [hoveredResult, setHoveredResult] = useState<string | number | null>(null)
   const [detailHit, setDetailHit] = useState<SearchHit | null>(null)
+  const [markerDetail, setMarkerDetail] = useState<{ paragraphId: number; page: number } | null>(null)
 
   function setPage(nextPage: number) {
     setPagination({ selectionRevision, page: nextPage })
@@ -124,6 +126,16 @@ export default function SearchPage() {
     enabled: scope === 'corpus' && isQueryValid,
   })
   const corpusOverviewQuery = useCorpusSearchOverviewQuery(query, scope === 'corpus' && isQueryValid)
+  const markerQuery = useCorpusSearchQuery({
+    query,
+    volumeId: selectedVolumeId,
+    partId: selectedPartId,
+    page: markerDetail?.page ?? page,
+    enabled: markerDetail !== null && markerDetail.page !== page,
+  })
+  const markerHit = markerDetail && !markerQuery.isPlaceholderData
+    ? markerQuery.data?.results.find(hit => hit.paragraphId === markerDetail.paragraphId)
+    : null
   const resumedDetailHit = draft?.resumeInDetail
     ? corpusQuery.data?.results.find(hit => hit.paragraphId === draft.paragraphId) ?? null
     : null
@@ -219,6 +231,10 @@ export default function SearchPage() {
         onSelectVolume={handleSelectVolume}
         onSelectPart={handleSelectPart}
         onOpenQuote={handleOpenQuote}
+        onOpenSearchMatch={(paragraphId, resultIndex) => {
+          // The filtered overview and the paginated results share the same reading order.
+          setMarkerDetail({ paragraphId, page: Math.floor(resultIndex / SEARCH_PAGE_SIZE) })
+        }}
       />
       <div className={styles.searchContent}>
         <div className={styles.mobileBreadcrumb}>
@@ -255,13 +271,17 @@ export default function SearchPage() {
         />
       )}
       <SearchResultDetailModal
-        hit={detailHit ?? resumedDetailHit}
+        hit={markerHit ?? detailHit ?? resumedDetailHit}
+        unresolvedMarker={markerDetail && !markerHit
+          ? { paragraphId: markerDetail.paragraphId, loading: markerQuery.isFetching }
+          : null}
         onClose={() => {
           setDetailHit(null)
+          setMarkerDetail(null)
           if (draft?.resumeInDetail) clearDraft()
         }}
         resumeDraft={draft?.resumeInDetail ? draft : null}
-        searchContext={{ query, page, volumeId: selectedVolumeId, partId: selectedPartId }}
+        searchContext={{ query, page: markerDetail?.page ?? page, volumeId: selectedVolumeId, partId: selectedPartId }}
       />
     </main>
   )

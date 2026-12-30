@@ -243,16 +243,13 @@
 }
 
 .bookmark, .searchMatch {
+  cursor: pointer;
   fill: transparent;
 }
 
 /* Keyboard focus highlights the visible marker, not its wider hit area. */
 .bookmark:focus, .searchMatch:focus {
   outline: none;
-}
-
-.bookmark {
-  cursor: pointer;
 }
 
 .marker {

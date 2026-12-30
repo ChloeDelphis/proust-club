@@ -66,6 +66,7 @@ export function Bookmarks({
 }
 
 export function SearchMatches({
+  onOpen,
   hoveredResultId,
   groups,
   onHoverChange,
@@ -75,6 +76,7 @@ export function SearchMatches({
 }: {
   hoveredResultId?: string | number | null
   groups: TimelineGroup<SearchOverviewMarker>[]
+  onOpen: (marker: SearchOverviewMarker) => void
   onHoverChange: (preview: TimelinePreview | null) => void
   t: TranslateFn
   viewBoxWidth: number
@@ -88,11 +90,13 @@ export function SearchMatches({
         return (
           <Marker
             key={marker.paragraphId}
+            searchMatch
             highlighted={hoveredResultId === marker.paragraphId}
             target={markerTarget(groups, index, viewBoxWidth, viewBoxScale)}
             scale={viewBoxScale}
             label={t('timelineBar.searchMatchAriaLabel', { page: marker.pageNumber, preview: marker.previewText })}
             onHoverChange={onHoverChange}
+            onOpen={() => onOpen(marker)}
             preview={preview}
           />
         )
@@ -101,12 +105,13 @@ export function SearchMatches({
   )
 }
 
-function Marker({ highlighted, target, scale, label, onOpen, onHoverChange, preview }: {
+function Marker({ searchMatch, highlighted, target, scale, label, onOpen, onHoverChange, preview }: {
+  searchMatch?: boolean
   highlighted: boolean
   target: ReturnType<typeof markerTarget>
   scale: number
   label: string
-  onOpen?: () => void
+  onOpen: () => void
   onHoverChange: (preview: TimelinePreview | null) => void
   preview: TimelinePreview
 }) {
@@ -116,11 +121,11 @@ function Marker({ highlighted, target, scale, label, onOpen, onHoverChange, prev
     <>
       <rect
         data-highlighted={highlighted || undefined}
-        className={onOpen ? styles.bookmark : styles.searchMatch}
+        className={searchMatch ? styles.searchMatch : styles.bookmark}
         x={target.left} width={target.width} y={TITLE_TRACK_HEIGHT} height={MARKER_TRACK_HEIGHT}
-        role={onOpen ? 'button' : 'img'} tabIndex={0} aria-label={label}
+        role="button" tabIndex={0} aria-label={label}
         onClick={onOpen}
-        onKeyDown={onOpen && activateOnEnterOrSpace(onOpen)}
+        onKeyDown={activateOnEnterOrSpace(onOpen)}
         onMouseEnter={() => onHoverChange({ ...preview, delayed: true })}
         onMouseLeave={() => onHoverChange(null)}
         onFocus={() => onHoverChange(preview)}

@@ -37,6 +37,7 @@ export default function TimelineBar({
   corpusSearchOverview,
   onSelectVolume,
   onSelectPart,
+  onOpenSearchMatch,
   onOpenQuote,
 }: TimelineBarProps) {
   const { t } = useTranslation()
@@ -78,10 +79,10 @@ export default function TimelineBar({
     if (!corpusSearchActive || !corpusSearchOverview) return EMPTY_SEARCH_MARKERS
     return corpusSearchOverview.markers.filter(marker => {
       if (selectedVolume && marker.volumeId !== selectedVolume.id) return false
-      if (selectedPart && (marker.pageNumber < selectedPart.startPage || marker.pageNumber >= (selectedPartEndExclusive ?? Number.POSITIVE_INFINITY))) return false
+      if (selectedPart && marker.partId !== selectedPart.id) return false
       return true
     })
-  }, [corpusSearchActive, corpusSearchOverview, selectedVolume, selectedPart, selectedPartEndExclusive])
+  }, [corpusSearchActive, corpusSearchOverview, selectedVolume, selectedPart])
 
   const range = useMemo(() => {
     if (volumes.length === 0) return { minPage: 0, maxPage: 0 }
@@ -196,7 +197,15 @@ export default function TimelineBar({
           />
         )}
         {corpusSearchActive ? (
-          <SearchMatches hoveredResultId={hoveredResultId} groups={searchGroups} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} viewBoxScale={viewBoxScale} />
+          <SearchMatches
+            hoveredResultId={hoveredResultId}
+            groups={searchGroups}
+            onOpen={marker => onOpenSearchMatch(marker.paragraphId, visibleSearchMarkers.indexOf(marker))}
+            onHoverChange={setHoveredPreview}
+            t={t}
+            viewBoxWidth={viewBoxWidth}
+            viewBoxScale={viewBoxScale}
+          />
         ) : isConnected && (
           <Bookmarks hoveredResultId={hoveredResultId} groups={quoteGroups} onOpen={onOpenQuote} onHoverChange={setHoveredPreview} t={t} viewBoxWidth={viewBoxWidth} viewBoxScale={viewBoxScale} />
         )}

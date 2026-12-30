@@ -12,6 +12,7 @@ export interface TimelineBarProps {
   corpusSearchOverview?: SearchOverviewResponse
   onSelectVolume: (id: number | null) => void
   onSelectPart: (partId: number, volumeId: number) => void
+  onOpenSearchMatch: (paragraphId: number, resultIndex: number) => void
   // The parent owns the detail modal (QuoteCard, in the results list, opens the same one) — a
   // bookmark click just reports which quote, rather than TimelineBar keeping its own instance.
   onOpenQuote: (id: string) => void

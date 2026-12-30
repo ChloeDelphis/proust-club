@@ -93,13 +93,55 @@ describe('SearchPage', () => {
     const user = userEvent.setup()
     render(<SearchPage />, { wrapper })
     await user.type(screen.getByRole('searchbox'), 'Longtemps{Enter}')
-    const marker = await screen.findByRole('img', { name: /Passage trouvé page 1/ })
+    const marker = await screen.findByRole('button', { name: /Passage trouvé page 1/ })
     const card = await screen.findByText('Du côté de chez Swann · Combray')
     await user.hover(card)
     expect(marker).toHaveAttribute('data-highlighted')
     expect(screen.queryByText('Aperçu du passage')).not.toBeInTheDocument()
     await user.unhover(card)
     expect(marker).not.toHaveAttribute('data-highlighted')
+    await user.click(marker)
+    const dialog = await screen.findByRole('dialog', { name: 'Résultat de recherche' })
+    expect(dialog).toHaveTextContent(mockHit.text)
+    expect(searchApi.searchParagraphs).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows an error instead of opening a different paragraph if the marker is missing', async () => {
+    vi.mocked(searchApi.getSearchOverview).mockResolvedValueOnce({
+      total: 1, volumeCounts: [], partCounts: [],
+      markers: [{ paragraphId: 99, volumeId: 1, partId: 11, pageNumber: 9, previewText: 'Passage absent' }],
+    })
+    vi.mocked(searchApi.searchParagraphs).mockResolvedValueOnce(mockResponse)
+    const user = userEvent.setup()
+    render(<SearchPage />, { wrapper })
+    await user.type(screen.getByRole('searchbox'), 'Longtemps{Enter}')
+    await user.click(await screen.findByRole('button', { name: /Passage trouvé page 9/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Résultat de recherche' })
+    expect(await within(dialog).findByRole('alert')).toBeInTheDocument()
+    expect(dialog).not.toHaveTextContent(mockHit.text)
+  })
+
+  it('opens a marker from another page by keyboard without replacing the current results', async () => {
+    const markers = Array.from({ length: 11 }, (_, i) => ({
+      paragraphId: i + 1, volumeId: 1, partId: 11, pageNumber: i + 1, previewText: 'Longtemps',
+    }))
+    const otherHit = { ...mockHit, paragraphId: 11, text: 'Longtemps encore.' }
+    vi.mocked(searchApi.getSearchOverview).mockResolvedValueOnce({ markers, total: 11, volumeCounts: [], partCounts: [] })
+    vi.mocked(searchApi.searchParagraphs).mockResolvedValueOnce({ ...mockResponse, total: 11 })
+      .mockResolvedValueOnce({ ...mockResponse, total: 11, results: [otherHit], page: 1 })
+    const user = userEvent.setup()
+    render(<SearchPage />, { wrapper })
+    await user.type(screen.getByRole('searchbox'), 'Longtemps{Enter}')
+    const marker = await screen.findByRole('button', { name: /Passage trouvé page 11/ })
+    act(() => marker.focus())
+    await user.keyboard('{Enter}')
+    const dialog = await screen.findByRole('dialog', { name: 'Résultat de recherche' })
+    await waitFor(() => expect(dialog).toHaveTextContent(otherHit.text))
+    expect(searchApi.searchParagraphs).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1, q: 'Longtemps' }), expect.any(AbortSignal),
+    )
+    await user.keyboard('{Escape}')
+    expect(await screen.findByRole('article')).toHaveTextContent(mockHit.text)
   })
 
   it('restores the guest draft search, page, and volume after authentication', async () => {
